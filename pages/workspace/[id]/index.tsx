@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import Overview from "@/components/home/overview";
 import type { pageWithLayout } from "@/layoutTypes";
 import { loginState, workspacestate, dashboardEditingState } from "@/state";
 import Workspace from "@/layouts/workspace";
@@ -290,6 +291,9 @@ const Home: pageWithLayout = () => {
 
   useEffect(() => {
     if (workspace?.groupId && login?.userId) {
+      // Save the timezone once per session, not on every visit to the home page
+      const tzKey = `crewbase_tz_${workspace.groupId}`;
+      try { if (sessionStorage.getItem(tzKey)) return; sessionStorage.setItem(tzKey, "1"); } catch {}
       const detectedTz = detectUserTimezone();
       fetch(`/api/workspace/${workspace.groupId}/timezone`, {
         method: "POST",
@@ -709,6 +713,7 @@ const Home: pageWithLayout = () => {
                 </button>
               )}
           </div>
+          {!isEditing && <Overview />}
           {loading ? (
             <div className="bg-white dark:bg-zinc-800 rounded-2xl shadow-sm p-6 sm:p-12 text-center border border-zinc-100 dark:border-zinc-700">
               <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-6 rounded-full bg-gradient-to-br from-primary/10 to-primary/30 flex items-center justify-center">

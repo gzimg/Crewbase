@@ -149,6 +149,8 @@ const DARK_SAVED_VIEW_ICONS: { [key: string]: any } = {
 };
 
 
+const workspaceCache = new Map<string, { at: number; data: any }>();
+
 const workspace: LayoutProps = ({ children }) => {
 	const [workspace, setWorkspace] = useRecoilState(workspacestate);
 	const [login] = useRecoilState(loginState);
@@ -316,18 +318,34 @@ const workspace: LayoutProps = ({ children }) => {
 		router.events.on("routeChangeComplete", () => setLoading(false));
 	}, [router.events]);
 
+	// Load the workspace once per workspace (not on every page change). A cached copy
+	// shows instantly when you come back, and refreshes quietly in the background.
 	useEffect(() => {
-		async function getworkspace() {
-			try {
-				const res = await axios.get("/api/workspace/" + router.query.id);
+		const id = String(router.query.id || "");
+		if (!id) return;
+		const hit = workspaceCache.get(id);
+		if (hit) setWorkspace(hit.data);
+		if (hit && Date.now() - hit.at < 60_000) return;
+		axios
+			.get("/api/workspace/" + id)
+			.then((res) => {
+				workspaceCache.set(id, { at: Date.now(), data: res.data.workspace });
 				setWorkspace(res.data.workspace);
-			} catch (e: any) {
+			})
+			.catch((e: any) => {
+				workspaceCache.delete(id);
 				// Locked by Crewbase staff: tell the user why they were sent back
 				router.push(e?.response?.status === 423 ? "/workspaces?locked=1" : "/workspaces");
-			}
-		}
-		if (router.query.id) getworkspace();
-	}, [router.query.id, setWorkspace, router]);
+			});
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [router.query.id]);
+
+	// Keep the cached copy in step with changes made on this page (like turning a feature on)
+	useEffect(() => {
+		const id = String(workspace?.groupId || "");
+		const hit = workspaceCache.get(id);
+		if (hit && hit.data !== workspace) workspaceCache.set(id, { at: hit.at, data: workspace });
+	}, [workspace]);
 
 	useEffect(() => {
 		if (workspace && workspace.groupTheme) {
@@ -346,18 +364,20 @@ const workspace: LayoutProps = ({ children }) => {
 			setApiKeyAlertType("none");
 			return;
 		}
+		// Only check the key once per browser session
+		const seenKey = `crewbase_keycheck_${workspace.groupId}`;
+		try {
+			const seen = sessionStorage.getItem(seenKey);
+			if (seen) { setApiKeyAlertType(seen as any); return; }
+		} catch {}
 		const checkApiKey = async () => {
 			try {
 				const res = await axios.get(`/api/workspace/${workspace.groupId}/settings/external?validate=true`);
 				const hasKey = !!res.data?.robloxApiKey && res.data.robloxApiKey !== "";
 				const keyValid = res.data?.robloxApiKeyValid;
-				if (!hasKey) {
-					setApiKeyAlertType("missing");
-				} else if (keyValid === false) {
-					setApiKeyAlertType("invalid");
-				} else {
-					setApiKeyAlertType("none");
-				}
+				const result = !hasKey ? "missing" : keyValid === false ? "invalid" : "none";
+				setApiKeyAlertType(result as any);
+				try { sessionStorage.setItem(seenKey, result); } catch {}
 			} catch {
 				setApiKeyAlertType("none");
 			}

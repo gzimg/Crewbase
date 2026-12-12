@@ -1,8 +1,6 @@
 import { useState } from "react";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { TeamShell, useTeam, Card, Empty, inputClass, btn, btnPrimary, ago } from "@/components/team/teamkit";
 
 const Polls: pageWithLayout = () => {

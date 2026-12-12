@@ -8,6 +8,6 @@
 @custom-variant dark (.dark &);
 
 @theme inline {
-  --color-firefli: #9300df;
+  --color-firefli: #C25E10; /* Crewbase deep orange (was Firefli purple) */
   --color-primary: rgb(var(--group-theme));
 }

@@ -322,14 +322,9 @@ const Sidebar: NextPage = () => {
       href: `/workspace/${workspace.groupId}/hr`,
       icon: Briefcase01Icon,
       accessible: true,
-      matchPaths: [`/workspace/${workspace.groupId}/hr`],
+      // Moderation lives inside HR now
+      matchPaths: [`/workspace/${workspace.groupId}/hr`, `/workspace/${workspace.groupId}/moderation`],
     },
-    ...(moderationEnabled ? [{
-      name: "Moderation",
-      href: `/workspace/${workspace.groupId}/moderation`,
-      icon: UserShield01Icon,
-      accessible: workspace.yourPermission?.includes("view_moderation") || workspace.isAdmin,
-    }] : []),
   ];
   };
 
@@ -423,17 +418,23 @@ const Sidebar: NextPage = () => {
     }
   }, [showChangelog, changelog.length]);
 
+  // Feature switches come with the workspace data, so no extra request is needed
+
   useEffect(() => {
-    fetch(`/api/workspace/${workspace.groupId}/settings/general/configuration`)
-      .then(res => res.json())
-      .then(data => {
-		setAlliesEnabled(data.value.allies?.enabled ?? false);
-		setRecommendationsEnabled(data.value.recommendations?.enabled ?? false);
-		setPoliciesEnabled(data.value.policies?.enabled ?? false);
-		setModerationEnabled(data.value.moderation?.enabled ?? false);
-		setApplicationsEnabled(data.value.applications?.enabled ?? false);
-      })
-  }, [workspace.groupId]);
+
+    const st: any = workspace.settings || {};
+
+    setAlliesEnabled(!!st.alliesEnabled);
+
+    setRecommendationsEnabled(!!st.recommendationsEnabled);
+
+    setPoliciesEnabled(!!st.policiesEnabled);
+
+    setModerationEnabled(!!st.moderationEnabled);
+
+    setApplicationsEnabled(!!st.applicationsEnabled);
+
+  }, [workspace.settings]);
 
   useEffect(() => {
     if (policiesEnabled) {

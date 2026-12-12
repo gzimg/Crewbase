@@ -4,10 +4,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import { Card, Empty, inputClass, btn } from "@/components/team/teamkit";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 const fmt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`);
 

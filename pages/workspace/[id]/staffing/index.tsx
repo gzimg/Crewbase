@@ -1,8 +1,6 @@
 import Link from "next/link";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { StaffingShell, useStaffing, STAGE_LABELS } from "@/components/staffing/kit";
 import { Card, Empty } from "@/components/team/teamkit";
 

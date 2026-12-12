@@ -12,11 +12,9 @@ const Ph = { ArrowLeft, Binoculars, BookOpen, Briefcase, Buildings, ChartLineUp,
 const DEPT_ICONS: Record<string, any> = { Briefcase, Crown, UsersThree, ShieldCheck, Megaphone, Headset, Code, PaintBrush, Confetti, Handshake, ChartLineUp, BookOpen, Gavel, Lifebuoy, Star, Lightning, Heart, Flag, Wrench, GraduationCap, Binoculars, ChatsCircle, Trophy, Sparkle };
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import UserName from "@/components/username";
 import { inputClass, btn, btnPrimary, errorText } from "@/components/team/teamkit";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 type Dept = { id: string; name: string; description: string; icon: string; color: string; permissions: string[]; autoRoleIds: string[]; memberIds: string[]; memberCount?: number };
 type Person = { userId: string; username: string; displayName: string | null; picture: string | null; roleIds: string[] };

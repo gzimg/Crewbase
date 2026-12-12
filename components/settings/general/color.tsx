@@ -243,7 +243,7 @@ function getRGBFromTailwindColor(tw: any): string {
   const colorName = tw.replace("bg-", "");
 
   if (colorName === "firefli") {
-    return "0, 112, 240";
+    return "214, 108, 24";
   }
 
   if (colorName.startsWith("custom-")) {
@@ -255,7 +255,7 @@ function getRGBFromTailwindColor(tw: any): string {
   }
 
   const colorMap: Record<string, string> = {
-    "firefli": "52, 152, 219",
+    "firefli": "214, 108, 24",
     "blue-500": "59, 130, 246",
     "red-500": "239, 68, 68",
     "red-700": "185, 28, 28",

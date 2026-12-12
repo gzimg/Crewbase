@@ -6,6 +6,7 @@ import { toast } from "react-hot-toast";
 import { useRecoilState } from "recoil";
 import { loginState } from "@/state";
 import Topbar from "@/components/topbar";
+import AccountTransfer from "@/components/accounttransfer";
 import { Badge, buttonClass, primaryButtonClass, dangerButtonClass, reportCategoryLabels, timeAgo } from "@/components/sitebits";
 
 type MyReport = { id: string; category: string; status: string; details: string; createdAt: string; resolution?: string };
@@ -120,6 +121,10 @@ export default function AccountPage() {
           ) : (
             <p className="mt-3 text-sm text-zinc-500">Join a workspace first to build your passport.</p>
           )}
+        </Section>
+
+        <Section title="Move to a new Roblox account">
+          <AccountTransfer />
         </Section>
 
         <Section title="Your data">

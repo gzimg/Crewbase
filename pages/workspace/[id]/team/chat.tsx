@@ -3,8 +3,6 @@ import UserName from "@/components/username";
 import axios from "axios";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { TeamShell, useTeam, Item, inputClass, btnPrimary, errorText } from "@/components/team/teamkit";
 import { toast } from "react-hot-toast";
 

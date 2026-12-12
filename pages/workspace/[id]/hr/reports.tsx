@@ -3,8 +3,6 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { HrShell, LEVELS } from "@/components/hr/hrkit";
 import { Card, Empty } from "@/components/team/teamkit";
 

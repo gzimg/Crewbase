@@ -1,8 +1,6 @@
 import { useState } from "react";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { StaffingShell, useStaffing } from "@/components/staffing/kit";
 import { useTeam, Card, Empty, inputClass, btn, btnPrimary } from "@/components/team/teamkit";
 

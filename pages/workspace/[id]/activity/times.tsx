@@ -5,10 +5,8 @@ import { useRouter } from "next/router";
 import axios from "axios";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import { Card, Empty } from "@/components/team/teamkit";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

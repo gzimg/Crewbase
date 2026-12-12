@@ -83,7 +83,7 @@ function ColorThemeHandler() {
   const [workspace] = useRecoilState(workspacestate);
 
   useEffect(() => {
-    const defaultColor = "52, 152, 219";
+    const defaultColor = "214, 108, 24";
 
     if (
       workspace &&
@@ -101,7 +101,7 @@ function ColorThemeHandler() {
 }
 
 function getRGBFromTailwindColor(tw: any): string {
-  const fallback = "52, 152, 219"; // firefli blue
+  const fallback = "214, 108, 24"; // firefli blue
 
   if (!tw || typeof tw !== "string") {
     if (tw !== null && tw !== undefined) {
@@ -113,11 +113,11 @@ function getRGBFromTailwindColor(tw: any): string {
   const colorName = tw.replace("bg-", "");
 
   if (colorName === "firefli") {
-    return "52, 152, 219";
+    return "214, 108, 24";
   }
 
   const colorMap: Record<string, string> = {
-    "firefli": "52, 152, 219",
+    "firefli": "214, 108, 24",
     "blue-500": "59, 130, 246",
     "red-500": "239, 68, 68",
     "red-700": "185, 28, 28",

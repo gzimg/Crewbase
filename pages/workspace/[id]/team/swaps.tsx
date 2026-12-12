@@ -3,11 +3,9 @@ import axios from "axios";
 import { toast } from "react-hot-toast";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import { TeamShell, Card, Empty, inputClass, btn, btnPrimary, errorText } from "@/components/team/teamkit";
 import { useRouter } from "next/router";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 const when = (d: string) => new Date(d).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 

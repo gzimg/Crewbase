@@ -164,7 +164,7 @@ export async function handler(
 	const membership = user.workspaceMemberships[0];
 	const isAdmin = membership?.isAdmin || false;
 	
-	res.status(200).json({ success: true, permissions: user.roles[0].permissions, workspace: {
+	res.status(200).json({ success: true, permissions: user.roles[0]?.permissions || [], workspace: {
 		groupId: Number(workspace.groupId),
 		groupThumbnail: groupLogo,
 		groupName: groupName,

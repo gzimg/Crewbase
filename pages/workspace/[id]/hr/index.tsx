@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { useRecoilState } from "recoil";
+import { workspacestate } from "@/state";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { HrShell, useHrMe, escalation, isActiveInfraction, LEVELS, StatusPill } from "@/components/hr/hrkit";
 import { useTeam, Card, Empty } from "@/components/team/teamkit";
 
 const HrOverview: pageWithLayout = () => {
   const me = useHrMe();
+  const [ws] = useRecoilState(workspacestate);
   const infractions = useTeam("infractions");
   const complaints = useTeam("complaints");
   const appeals = useTeam("appeals");
@@ -64,6 +65,15 @@ const HrOverview: pageWithLayout = () => {
               </Link>
             ))}
           </div>
+          {(ws as any)?.settings?.moderationEnabled && (
+            <Link href={`/workspace/${id}/moderation`} className="mt-3 flex items-center justify-between rounded-2xl border border-zinc-200 bg-white p-4 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-zinc-500">
+              <span>
+                <span className="block font-semibold text-zinc-900 dark:text-white">Moderation cases</span>
+                <span className="text-xs text-zinc-500">In-game bans, warnings and evidence</span>
+              </span>
+              <span className="text-sm text-zinc-500">Open →</span>
+            </Link>
+          )}
           <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Recent infractions</h2>
           {infractions.items.length === 0 ? <Empty>No infractions recorded.</Empty> : (
             <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">

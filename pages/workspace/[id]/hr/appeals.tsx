@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { HrShell, useHrMe, LEVELS, isActiveInfraction, StatusPill } from "@/components/hr/hrkit";
 import { useTeam, Card, Empty, inputClass, btn, btnPrimary, ago } from "@/components/team/teamkit";
 

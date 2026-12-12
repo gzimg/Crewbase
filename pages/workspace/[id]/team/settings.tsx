@@ -4,8 +4,6 @@ import axios from "axios";
 import { toast } from "react-hot-toast";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { TeamShell, Card, inputClass, btn, btnPrimary, errorText } from "@/components/team/teamkit";
 
 const TAB_LABELS: Record<string, string> = {

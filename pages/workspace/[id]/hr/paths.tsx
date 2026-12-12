@@ -3,12 +3,10 @@ import axios from "axios";
 import { useRecoilState } from "recoil";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import { workspacestate } from "@/state";
 import { HrShell } from "@/components/hr/hrkit";
 import { useTeam, Card, Empty, inputClass, btn, btnPrimary } from "@/components/team/teamkit";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 type Req = { key: string; label: string; met: boolean; current: string; target: string; progress: number };
 type PathProgress = { pathId: string; fromRole: string; toRole: string; note?: string; requirements: Req[]; ready: boolean; progress: number };

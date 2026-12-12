@@ -507,6 +507,7 @@ function UserDrawer({ userId, onClose, onChanged }: { userId: string; onClose: (
             </ul>
 
             <BadgeEditor userId={userId} />
+            <TransferTool userId={userId} />
 
             <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Staff notes</h3>
             <p className="mt-1 text-xs text-zinc-500">Only site staff and admins can see these.</p>
@@ -933,6 +934,70 @@ function BadgeEditor({ userId }: { userId: string }) {
           </label>
         ))}
       </div>
+    </>
+  );
+}
+
+/** Site admins: move this person’s account to another Roblox account (e.g. they lost the old one). */
+function TransferTool({ userId }: { userId: string }) {
+  const [to, setTo] = useState("");
+  const [reason, setReason] = useState("");
+  const [preview, setPreview] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    axios.get(`/api/site/users/${userId}/transfer`).then((r) => setHistory(r.data.history || [])).catch(() => {});
+  }, [userId]);
+  const check = async () => {
+    try {
+      const r = await axios.get(`/api/site/users/${userId}/transfer`, { params: { to } });
+      setPreview(r.data);
+    } catch (e) {
+      setPreview(null);
+      toast.error(errorText(e));
+    }
+  };
+  const run = async () => {
+    if (!window.confirm(`Move this account to ${preview?.target?.name}? This can’t be undone from here.`)) return;
+    setBusy(true);
+    try {
+      await axios.post(`/api/site/users/${userId}/transfer`, { toUsername: to, reason });
+      toast.success("Account moved");
+      window.location.reload();
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <>
+      <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Move to another Roblox account</h3>
+      <p className="mt-1 text-xs text-zinc-500">Site admins only. For people who lost access to their old account. Check who they are first (for example on Discord), and write down why.</p>
+      {history.length > 0 && (
+        <ul className="mt-2 space-y-0.5 text-xs text-zinc-500">
+          {history.map((h, i) => <li key={i}>{h.fromName || h.from} → {h.toName} · {new Date(h.at).toLocaleDateString()}{h.viaStaff ? ` · by staff: ${h.reason || ""}` : ""}</li>)}
+        </ul>
+      )}
+      <div className="mt-3 flex gap-2">
+        <input value={to} onChange={(e) => { setTo(e.target.value); setPreview(null); }} placeholder="New Roblox username" className={inputClass} />
+        <button disabled={to.trim().length < 3} onClick={check} className={buttonClass}>Check</button>
+      </div>
+      {preview?.target && (
+        <div className="mt-3 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <p>
+            → <strong>{preview.target.name}</strong> · {preview.preview.workspaces} workspaces, {preview.preview.roles} roles, {preview.preview.activitySessions} activity sessions
+          </p>
+          {preview.preview.conflicts.length > 0 ? (
+            <p className="text-red-600 dark:text-red-400">That account already has its own Crewbase records ({preview.preview.conflicts.join(", ")}), so it can’t take this one over.</p>
+          ) : (
+            <>
+              <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Why? e.g. Lost old account, confirmed by Discord" className={inputClass} />
+              <button disabled={busy || reason.trim().length < 10} onClick={run} className={primaryButtonClass}>{busy ? "Moving…" : "Move account"}</button>
+            </>
+          )}
+        </div>
+      )}
     </>
   );
 }

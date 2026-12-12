@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-11-transfer",
+    at: "2026-12-11T23:00:00.000Z",
+    tag: "new",
+    title: "Move your account to a new Roblox account",
+    body: "Got a new Roblox account? Go to Your account → Move to a new Roblox account. Prove the new account is yours with a quick phrase on its profile, see exactly what will move, and confirm. Workspaces, roles, activity, records, Discord link, Staff Passport and badges all come with you. Lost your old account? Crewbase staff can move it for you.",
+  },
+  {
+    id: "2026-12-11-faster",
+    at: "2026-12-11T22:00:00.000Z",
+    tag: "improved",
+    title: "Faster workspaces and a fresh look",
+    body: "Team, HR, Staffing and other workspace pages now open straight away instead of waiting on the server, and workspace data loads once instead of on every click. The home page has a new overview with your community’s numbers and your own week, and Crewbase’s orange now replaces the last leftover colours.",
+  },
+  {
     id: "2026-11-14-import-roles",
     at: "2026-11-14T21:00:00.000Z",
     tag: "new",

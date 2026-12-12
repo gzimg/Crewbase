@@ -8,10 +8,8 @@ import { useRecoilState } from "recoil";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
 import { workspacestate } from "@/state";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import { PlanBadge, CustomBadge } from "@/components/planbadge";
 
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 
 type Plan = {
   id: "starter" | "plus" | "pro";

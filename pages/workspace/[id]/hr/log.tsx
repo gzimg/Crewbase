@@ -1,8 +1,6 @@
 import { useState } from "react";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { HrShell, useHrMe } from "@/components/hr/hrkit";
 import { useTeam, Card, Empty, inputClass, btn } from "@/components/team/teamkit";
 

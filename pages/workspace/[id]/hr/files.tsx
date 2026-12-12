@@ -4,8 +4,6 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-export const getServerSideProps = withPermissionCheckSsr(async () => ({ props: {} }));
 import { HrShell, useHrMe, LEVELS, escalation, isActiveInfraction, StatusPill } from "@/components/hr/hrkit";
 import { useMembers, MemberSelect, Card, Empty, errorText } from "@/components/team/teamkit";
 import { toast } from "react-hot-toast";

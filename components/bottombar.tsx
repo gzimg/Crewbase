@@ -41,24 +41,15 @@ const BottomBar: NextPage = () => {
   const [applicationsEnabled, setApplicationsEnabled] = useState(false)
   const router = useRouter()
 
+  // Feature switches come with the workspace data, so no extra request is needed
   useEffect(() => {
-    if (!workspace.groupId) return
-    
-    const fetchSettings = async () => {
-      try {
-        const res = await axios.get(`/api/workspace/${workspace.groupId}/settings/general/configuration`)
-        const data = res.data
-        setAlliesEnabled(data.value?.allies?.enabled ?? false)
-        setPoliciesEnabled(data.value?.policies?.enabled ?? false)
-        setRecommendationsEnabled(data.value?.recommendations?.enabled ?? false)
-        setModerationEnabled(data.value?.moderation?.enabled ?? false)
-        setApplicationsEnabled(data.value?.applications?.enabled ?? false)
-      } catch (e) {
-        // dont break
-      }
-    }
-    fetchSettings()
-  }, [workspace.groupId])
+    const st: any = workspace.settings || {}
+    setAlliesEnabled(!!st.alliesEnabled)
+    setPoliciesEnabled(!!st.policiesEnabled)
+    setRecommendationsEnabled(!!st.recommendationsEnabled)
+    setModerationEnabled(!!st.moderationEnabled)
+    setApplicationsEnabled(!!st.applicationsEnabled)
+  }, [workspace.settings])
 
   const mainPages = [
     { name: "Home", href: `/workspace/${workspace.groupId}`, icon: Home07Icon },

@@ -36,6 +36,15 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h3>Moving to a new Roblox account</h3>
+      <ul>
+        <li>
+          If you move your account to a different Roblox account, we check the new account’s public profile for a one-time phrase,
+          then move your records to it. We keep a record of the move (both Roblox accounts, when, and who did it) so staff can help
+          with any problems later. Workspace admins are told about the change so they know who you are.
+        </li>
+      </ul>
+
       <h3>Staff Passport (only if you turn it on)</h3>
       <ul>
         <li>
