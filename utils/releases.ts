@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-13-redesign",
+    at: "2026-12-13T21:00:00.000Z",
+    tag: "improved",
+    title: "A cleaner, calmer Crewbase",
+    body: "Crewbase has a new look across the whole site: a new typeface, cooler greys that let the orange stand out, a flatter sidebar that clearly marks where you are, and tidier buttons, fields and menus. The login page is now a split screen with a preview of a shift board, and workspaces that never picked a colour now use Crewbase orange instead of an old purple.",
+  },
+  {
+    id: "2026-12-13-fixes",
+    at: "2026-12-13T20:59:00.000Z",
+    tag: "fixed",
+    title: "A big round of bug fixes",
+    body: "Only a workspace’s owner can delete it now, and they have to type its name to confirm. Names no longer get stuck as “Unknown User” when Roblox is slow, and missing avatars show a placeholder instead of a broken image. Editing a session now takes you back to Sessions instead of a missing page. Mistyped or out-of-date links now show a clear error instead of crashing. We also fixed a console error on every page, a duplicate workspace data file, menu outlines that showed as solid white, and the Applications page saying “no applications” to people who can’t see them.",
+  },
+  {
     id: "2026-12-11-transfer",
     at: "2026-12-11T23:00:00.000Z",
     tag: "new",

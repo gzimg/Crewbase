@@ -22,16 +22,16 @@ const Input = React.forwardRef<
 	const formContext = useFormContext();
 	const errors = formContext ? (formContext.formState?.errors as any) : {};
 	return (
-		<div className="mb-3">
+		<div className="mb-4">
 			{label &&
-				<label htmlFor={id} className="text-zinc-500 text-sm dark:text-zinc-200">
+				<label htmlFor={id} className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
 					{label}
 				</label>
 			}
 			{!textarea ? <div className="flex flex-wrap items-stretch w-full mb-0 relative">
 				{prepend && (
 					<div className="flex -ml-px">
-						<span className="flex items-center leading-normal bg-grey-lighter rounded-lg rounded-r-none border-2 border-r-0 border-grey-light px-3 whitespace-no-wrap text-grey-dark text-sm">{prepend}</span>
+						<span className="flex items-center leading-normal rounded-l-lg border border-r-0 border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3 whitespace-nowrap text-zinc-500 dark:text-zinc-400 text-sm">{prepend}</span>
 					</div>
 				)}
 				<input
@@ -45,12 +45,12 @@ const Input = React.forwardRef<
 					value={value}
 					ref={(ref as any)}
 					className={
-						`text-zinc-600 dark:text-white flex-1 rounded-lg p-2 border-2 border-gray-300  dark:border-zinc-500 w-full  bg-zinc-50 disabled:bg-zinc-200 focus-visible:outline-none dark:bg-zinc-700 ${prepend ? 'rounded-l-none' : 'rounded-l-lg'} ${append ? 'rounded-r-none' : 'rounded-r-lg'} ` + classoverride + ` block w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-primary focus:border-primary transition`
+						`block w-full flex-1 h-10 px-3 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 bg-white dark:bg-zinc-900 border ${errors[name] ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-700'} rounded-lg disabled:bg-zinc-100 dark:disabled:bg-zinc-800 disabled:text-zinc-500 focus:outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/20 ${prepend ? 'rounded-l-none' : ''} ${append ? 'rounded-r-none' : ''} ` + classoverride
 					}
 				/>
 				{append && (
 					<div className="flex -mr-px">
-						<span className="flex items-center leading-normal bg-grey-lighter rounded-lg rounded-l-none border-2 border-l-0 border-grey-light px-3 whitespace-no-wrap text-grey-dark dark:text-white text-sm">{append}</span>
+						<span className="flex items-center leading-normal rounded-r-lg border border-l-0 border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3 whitespace-nowrap text-zinc-500 dark:text-zinc-400 text-sm">{append}</span>
 					</div>
 				)}
 			</div> : <textarea
@@ -62,11 +62,11 @@ const Input = React.forwardRef<
 				ref={(ref as any)}
 				value={value}
 				className={
-					"text-zinc-600 dark:text-white rounded-lg p-2 border-2 border-gray-300  dark:border-zinc-500 w-full bg-zinc-50 focus-visible:outline-none dark:bg-zinc-700 " + classoverride + `${errors[name] ? " focus-visible:ring-red-500 focus-visible:border-red-500" : "focus-visible:ring-blue-500 focus-visible:border-blue-500"}`
+					"block w-full px-3 py-2 text-sm text-zinc-900 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 bg-white dark:bg-zinc-900 border rounded-lg focus:outline-none focus:ring-[3px] " + (errors[name] ? "border-red-500 focus:ring-red-500/20" : "border-zinc-300 dark:border-zinc-700 focus:border-primary focus:ring-primary/20") + " " + classoverride
 				}
 			/>}
 			{errors[name] && (
-				<p className="text-red-500 block h-10 -mb-7 mt-1">{(errors[name]?.message as string)}</p>
+				<p className="mt-1.5 text-sm text-red-500">{(errors[name]?.message as string)}</p>
 			)}
 		</div>
 	)

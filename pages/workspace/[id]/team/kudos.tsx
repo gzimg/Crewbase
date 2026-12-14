@@ -66,7 +66,7 @@ const Kudos: pageWithLayout = () => {
         </div>
         <div>
           <Card>
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Most kudos this month</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Most kudos this month</h2>
             {leaders.length === 0 ? (
               <p className="mt-3 text-sm text-zinc-500">Nobody yet this month.</p>
             ) : (

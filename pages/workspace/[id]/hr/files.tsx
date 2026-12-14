@@ -47,7 +47,7 @@ const StaffFiles: pageWithLayout = () => {
             ))}
           </div>
           <Card>
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Infractions</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Infractions</h2>
             {file.infractions.length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : (
               <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-700">
                 {file.infractions.map((i: any) => (
@@ -63,25 +63,25 @@ const StaffFiles: pageWithLayout = () => {
           </Card>
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Improvement plans</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Improvement plans</h2>
               {file.pips.length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.pips.map((p: any) => (
                 <p key={p.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{new Date(p.createdAt).toLocaleDateString()} · {p.goals.filter((g: any) => g.done).length}/{p.goals.length} goals · <StatusPill status={p.status} /></p>
               ))}
             </Card>
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Complaints about them</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Complaints about them</h2>
               {file.complaintsAbout.length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.complaintsAbout.map((c: any) => (
                 <p key={c.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{c.subject} · <StatusPill status={c.status} /></p>
               ))}
             </Card>
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Certifications</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Certifications</h2>
               {file.certifications.length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.certifications.map((c: any) => (
                 <p key={c.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{c.certName} · since {new Date(c.awardedAt).toLocaleDateString()}</p>
               ))}
             </Card>
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Reviews</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Reviews</h2>
               {file.reviews.length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.reviews.map((r: any) => (
                 <p key={r.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{r.period} · by {r.createdByName}</p>
               ))}
@@ -89,19 +89,19 @@ const StaffFiles: pageWithLayout = () => {
           </div>
           <div className="grid gap-4 lg:grid-cols-3">
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Commendations</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Commendations</h2>
               {(file.commendations || []).length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.commendations.map((c: any) => (
                 <p key={c.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">🏅 {c.reason} <span className="text-xs text-zinc-500">· {new Date(c.createdAt).toLocaleDateString()}</span></p>
               ))}
             </Card>
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Watchlist</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Watchlist</h2>
               {(file.watchlist || []).length === 0 ? <p className="mt-2 text-sm text-zinc-500">Not on the watchlist.</p> : file.watchlist.map((w: any) => (
                 <p key={w.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300"><span className="capitalize">{w.level}</span>: {w.reason}</p>
               ))}
             </Card>
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Investigations</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Investigations</h2>
               {(file.investigations || []).length === 0 ? <p className="mt-2 text-sm text-zinc-500">None.</p> : file.investigations.map((i: any) => (
                 <p key={i.id} className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{i.title} · <span className="capitalize">{String(i.status).replace("_", " ")}</span></p>
               ))}

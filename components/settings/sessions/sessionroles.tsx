@@ -587,7 +587,7 @@ const SessionRoles = () => {
                       {catName && (
                         <div className="flex items-center gap-2 mb-3">
                           <IconFolder size={14} className="text-zinc-400 dark:text-zinc-500 flex-shrink-0" />
-                          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{catName}</span>
+                          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">{catName}</span>
                           <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
                         </div>
                       )}
@@ -766,7 +766,7 @@ const SessionRoles = () => {
             <div className="p-4 space-y-4">
               {archivedCategories.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">Categories</p>
+                  <p className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 mb-2">Categories</p>
                   <div className="space-y-2">
                     {archivedCategories.map((cat) => (
                       <div key={cat.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-700/30 border border-zinc-200 dark:border-zinc-700">
@@ -788,7 +788,7 @@ const SessionRoles = () => {
               )}
               {archivedTemplates.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-2">Roles</p>
+                  <p className="text-xs font-semibold text-zinc-400 dark:text-zinc-500 mb-2">Roles</p>
                   <div className="space-y-2">
                     {archivedTemplates.map((tpl) => (
                       <div key={tpl.id} className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-700/30 border border-zinc-200 dark:border-zinc-700">

@@ -23,7 +23,7 @@ export default function MaintenancePage() {
       </Head>
       <div className="max-w-md rounded-2xl border border-zinc-700/70 bg-zinc-800 p-8 text-center">
         <img src="/crewbase.png" alt="" aria-hidden="true" className="mx-auto h-14 w-14 rounded-2xl" />
-        <p className="mt-6 text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">Maintenance</p>
+        <p className="mt-6 text-xs font-medium text-zinc-400">Maintenance</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight">We’ll be right back</h1>
         <p className="mt-3 leading-relaxed text-zinc-400">{message}</p>
         <div className="mt-6 flex justify-center gap-3 text-sm">

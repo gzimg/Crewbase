@@ -350,19 +350,15 @@ const Login: NextPage = () => {
 	}
 
 	return (
-		<div className="relative flex h-screen overflow-hidden">
-			<canvas
-				ref={canvasRef}
-				className="absolute inset-0 w-full h-full"
-				style={{ zIndex: 0 }}
-			/>
+		<div className="relative flex h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950">
 			<div className="relative z-10 flex w-full h-full">
-				<p className="text-md -mt-1 text-white absolute top-4 left-4 xs:hidden md:text-6xl font-extrabold">
-					👋 Welcome <br /> to <span className="text-pink-100 "> Crewbase </span>
-				</p>
+				<div className="absolute top-6 left-6 hidden md:block">
+					<img src="/logo.svg" alt="Crewbase" className="h-7 w-auto dark:hidden" />
+					<img src="/wlogo.svg" alt="Crewbase" className="hidden h-7 w-auto dark:block" />
+				</div>
 				<Slider activeSlide={selectedSlide}>
 				<div>
-					<p className="font-bold text-2xl dark:text-white">Let's get started</p>
+					<p className="font-semibold tracking-[-0.02em] text-2xl text-zinc-900 dark:text-white">Let's get started</p>
 					<p className="text-md -mt-1 text-zinc-500 dark:text-zinc-200">
 						To set up your Crewbase workspace, we'll need some information.
 					</p>

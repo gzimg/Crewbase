@@ -17,7 +17,7 @@ const Slider: FC<Props> = ({ children, activeSlide }: Props) => {
 
 	return (
 		<div
-			className={`flex items-start overflow-clip w-11/12 sm:w-4/6 md:3/6 xl:w-5/12 mx-auto my-auto`}
+			className={`flex items-start overflow-clip w-11/12 sm:w-4/6 md:w-3/6 xl:w-5/12 mx-auto my-auto`}
 		>
 			<div
 				className={`flex items-start transition w-full h-auto translate-x-[calc(var(--active)*-100%)] duration-700`}
@@ -25,7 +25,7 @@ const Slider: FC<Props> = ({ children, activeSlide }: Props) => {
 			>
 				{Children.map(children, (child, index) => {
 					return (
-					<div key={index} className="w-full my-auto bg-white dark:bg-zinc-800/50 dark:backdrop-blur-lg shrink-0 p-6 rounded-3xl " id={index.toString()} ref={el => { elementsRef.current[index] = el; }}									>
+					<div key={index} className="w-full my-auto bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm shrink-0 p-7 rounded-2xl " id={index.toString()} ref={el => { elementsRef.current[index] = el; }}									>
 							{child}
 						</div>
 					);

@@ -271,7 +271,7 @@ const ApplicationBuilder: pageWithLayout = () => {
           </div>
           {canManage && (
             <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-2xl p-4 sm:mb-8">
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500 mb-3">Add question</p>
+              <p className="text-xs font-medium text-zinc-400 dark:text-zinc-500 mb-3">Add question</p>
               <div className="flex flex-wrap gap-2">
                 {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
                   <button
@@ -436,7 +436,7 @@ function QuestionEditor({ question, index, canManage, onChange, onDelete, onMove
       <div className="pl-6 pr-4 pt-5 pb-4">
         <div className="flex gap-4 items-start">
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-2">
+            <div className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 mb-2">
               Question {index + 1}
             </div>
             <input
@@ -541,7 +541,7 @@ function ConfigEditor({ question, canManage, onChange }: {
   const SECTION = "mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800";
   const INPUT = "px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-700 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors";
   const NUM = "w-20 px-2 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-700 dark:text-zinc-200 text-center focus:outline-none focus:ring-2 focus:ring-primary/20 transition-colors";
-  const SECTION_LABEL = "text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-3";
+  const SECTION_LABEL = "text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 mb-3";
   if (t === "single_choice" || t === "multiple_choice") {
     const choices: Array<{ id: string; label: string }> = cfg.choices || [];
     const correctIds: string[] = cfg.correctChoiceIds || [];
@@ -901,7 +901,7 @@ function SettingsPanel({ form, onSave, canManage, saving }: { form: Form; onSave
   }, [router.query.id]);
   const set = (k: keyof Form, v: any) => setLocal({ ...local, [k]: v });
 
-  const FIELD_LABEL = "text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500 mb-1.5 block";
+  const FIELD_LABEL = "text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 mb-1.5 block";
   const INPUT = "w-full text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 rounded-lg px-3 py-2 text-zinc-800 dark:text-zinc-200 placeholder-zinc-300 dark:placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-primary transition-colors disabled:opacity-50";
 
   return (
@@ -909,7 +909,7 @@ function SettingsPanel({ form, onSave, canManage, saving }: { form: Form; onSave
       <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/60 rounded-2xl shadow-sm overflow-hidden">
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-2xl" />
         <div className="pl-6 pr-4 pt-5 pb-5 space-y-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">General</p>
+          <p className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">General</p>
           <div>
             <label className={FIELD_LABEL}>Description</label>
             <textarea className={INPUT} rows={2} value={local.description ?? ""} disabled={!canManage}
@@ -941,7 +941,7 @@ function SettingsPanel({ form, onSave, canManage, saving }: { form: Form; onSave
       <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/60 rounded-2xl shadow-sm">
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-2xl" />
         <div className="pl-6 pr-4 pt-5 pb-5 space-y-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Access</p>
+          <p className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">Access</p>
           <div>
             <label className={FIELD_LABEL}>Minimum rank to take this application</label>
             <RankSelect value={local.requiredRankId} onChange={(v) => set("requiredRankId", v)} disabled={!canManage} ranks={ranks} placeholder="No restriction" />
@@ -952,7 +952,7 @@ function SettingsPanel({ form, onSave, canManage, saving }: { form: Form; onSave
       <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700/60 rounded-2xl shadow-sm">
         <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary rounded-l-2xl" />
         <div className="pl-6 pr-4 pt-5 pb-5 space-y-4">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">Behaviour</p>
+          <p className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">Behaviour</p>
           <SettingToggle label="Require manual review" description="Submissions must be approved by a manager before passing." checked={local.requireManualReview} onChange={(v) => set("requireManualReview", v)} disabled={!canManage} />
           <div className="h-px bg-zinc-100 dark:bg-zinc-800" />
           <SettingToggle label="Allow retakes" description="Players can resubmit after a failed attempt." checked={local.allowRetake} onChange={(v) => set("allowRetake", v)} disabled={!canManage} />

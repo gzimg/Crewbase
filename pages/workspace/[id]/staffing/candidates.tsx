@@ -100,7 +100,7 @@ const Candidates: pageWithLayout = () => {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
-              <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Interview</h3>
+              <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Interview</h3>
               {c.interview ? (
                 <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
                   {new Date(c.interview.at).toLocaleString()} · {c.interview.status.replace("_", " ")}{c.interview.interviewers?.length ? ` · with ${c.interview.interviewers.join(", ")}` : ""}{c.interview.location ? ` · ${c.interview.location}` : ""}
@@ -125,7 +125,7 @@ const Candidates: pageWithLayout = () => {
               )}
             </div>
             <div>
-              <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Scorecards</h3>
+              <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Scorecards</h3>
               {(c.scorecards || []).length === 0 ? <p className="mt-2 text-sm text-zinc-500">No scorecards yet.</p> : (
                 <ul className="mt-2 space-y-2 text-sm">
                   {c.scorecards.map((s: any, i: number) => (
@@ -161,7 +161,7 @@ const Candidates: pageWithLayout = () => {
           </div>
 
           <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Notes</h3>
+            <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Notes</h3>
             <ul className="mt-2 space-y-1 text-sm">
               {(c.notes || []).map((n: any, i: number) => <li key={i} className="text-zinc-600 dark:text-zinc-400"><strong>{n.by}</strong> · {ago(n.at)}: {n.text}</li>)}
             </ul>

@@ -33,7 +33,7 @@ const Trainings: pageWithLayout = () => {
     >
       <div className="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <div className="space-y-4">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Certifications</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Certifications</h2>
           {!certs.loading && certs.items.length === 0 && <Empty>No certifications yet.{isManager ? " Create your first one below." : ""}</Empty>}
           {certs.items.map((c) => {
             const holders = awards.items.filter((a) => a.certId === c.id && (!a.expiresAt || new Date(a.expiresAt).getTime() > now));
@@ -69,7 +69,7 @@ const Trainings: pageWithLayout = () => {
 
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Certified members</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Certified members</h2>
             <div className="flex rounded-lg border border-zinc-300 p-0.5 text-xs dark:border-zinc-600">
               {(["all", "mine"] as const).map((f) => (
                 <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={`rounded-md px-2.5 py-1 ${filter === f ? "bg-zinc-900 text-white dark:bg-white dark:text-zinc-900" : "text-zinc-600 dark:text-zinc-300"}`}>{f === "all" ? "Everyone" : "Mine"}</button>

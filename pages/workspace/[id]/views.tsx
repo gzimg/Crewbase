@@ -1362,7 +1362,7 @@ const Views: pageWithLayout<pageProps> = ({
             hasCreateViews()) && (
             <div className="md:hidden mb-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                   Views
                 </span>
                 {hasCreateViews() && (
@@ -1383,7 +1383,7 @@ const Views: pageWithLayout<pageProps> = ({
                       icon={UserGroupIcon}
                       className="w-3 h-3 text-zinc-400 dark:text-zinc-500"
                     />
-                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">
                       Team
                     </span>
                   </div>
@@ -1433,7 +1433,7 @@ const Views: pageWithLayout<pageProps> = ({
                       icon={UserMultiple02Icon}
                       className="w-3 h-3 text-zinc-400 dark:text-zinc-500"
                     />
-                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                    <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">
                       Local
                     </span>
                   </div>
@@ -1751,7 +1751,7 @@ const Views: pageWithLayout<pageProps> = ({
                           leaveTo="opacity-0 translate-y-1"
                         >
                           <Popover.Panel className="absolute left-0 z-50 mt-2 w-44 origin-top-left rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow-2xl py-1 top-full">
-                            <p className="px-3 py-1.5 text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">Export Table</p>
+                            <p className="px-3 py-1.5 text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">Export Table</p>
                             <button
                               onClick={() => { exportData("csv"); close(); }}
                               className="w-full flex items-center gap-2 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
@@ -1816,7 +1816,7 @@ const Views: pageWithLayout<pageProps> = ({
                         {externalSearchResults.length > 0 &&
                           searchResults.length === 0 && (
                             <>
-                              <div className="px-4 py-1 text-xs font-medium text-zinc-400 dark:text-zinc-500 uppercase tracking-wider">
+                              <div className="px-4 py-1 text-xs font-medium text-zinc-400 dark:text-zinc-500">
                                 Roblox Results
                               </div>
                               {externalSearchResults.map((u: any) => (
@@ -2318,7 +2318,7 @@ const Views: pageWithLayout<pageProps> = ({
                                       : "none"
                                 }
                                 className={
-                                  `px-4 py-3 text-left text-xs font-semibold text-zinc-900 dark:text-zinc-300 uppercase tracking-widest cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-colors` +
+                                  `px-4 py-3 text-left text-xs font-semibold text-zinc-900 dark:text-zinc-300 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-700/50 transition-colors` +
                                   (header.column.id === "info"
                                     ? " md:w-1/4 min-w-[90px]"
                                     : header.column.id === "select"

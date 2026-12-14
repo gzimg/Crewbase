@@ -32,19 +32,17 @@ const Button: FC<Props> = ({
       onClick={onPress || onClick}
       disabled={disabled}
       className={twMerge(
-        `ml-auto bg-firefli dark:bg-zinc-700 ${
-          compact ? "py-2 px-4" : "py-3 px-5"
-        } transition rounded-lg text-sm text-white ${
-          !workspace
-            ? "hover:bg-firefli/80  focus-visible:bg-firefli/80 disabled:bg-firefli/80/50"
-            : "bg-primary dark:bg-zinc-700 hover:bg-primary/50 focus-visible:bg-primary/50 disabled:bg-primary/50"
-        } dark:hover:bg-zinc-300 dark:focus-visible:bg-zinc-300 dark:bg-white dark:disabled:bg-white/50 dark:text-black focus-visible:outline-none`,
+        `ml-auto inline-flex items-center justify-center gap-2 font-medium ${
+          compact ? "h-9 px-3.5" : "h-10 px-5"
+        } rounded-lg text-sm text-white shadow-sm ring-1 ring-inset ring-black/10 ${
+          workspace ? "bg-primary hover:brightness-110" : "bg-[#D66C18] hover:bg-[#c05f12]"
+        } disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`,
         classoverride
       )}
     >
       {loading ? (
         <svg
-          className="animate-spin mx-auto h-5 w-5 text-black dark:text-white"
+          className="animate-spin mx-auto h-4 w-4 text-white"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"

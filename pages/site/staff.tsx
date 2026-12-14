@@ -490,7 +490,7 @@ function UserDrawer({ userId, onClose, onChanged }: { userId: string; onClose: (
               </div>
             )}
 
-            <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Workspaces ({data!.memberships.length})</h3>
+            <h3 className="mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Workspaces ({data!.memberships.length})</h3>
             <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-700">
               {data!.memberships.length === 0 && <li className="py-2 text-sm text-zinc-500">Not in any workspace.</li>}
               {data!.memberships.map((m) => (
@@ -509,7 +509,7 @@ function UserDrawer({ userId, onClose, onChanged }: { userId: string; onClose: (
             <BadgeEditor userId={userId} />
             <TransferTool userId={userId} />
 
-            <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Staff notes</h3>
+            <h3 className="mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Staff notes</h3>
             <p className="mt-1 text-xs text-zinc-500">Only site staff and admins can see these.</p>
             <div className="mt-3 flex gap-2">
               <label htmlFor="staff-note" className="sr-only">New note</label>
@@ -578,7 +578,7 @@ function UserDrawer({ userId, onClose, onChanged }: { userId: string; onClose: (
               </div>
             )}
 
-            <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Related reports</h3>
+            <h3 className="mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Related reports</h3>
             <ul className="mt-2 space-y-2">
               {data!.reports.length === 0 && <li className="text-sm text-zinc-500">None.</li>}
               {data!.reports.map((r) => (
@@ -845,7 +845,7 @@ function PlansTab({ onChanged }: { onChanged: () => void }) {
                 {isOpen && (
                   <div className="mt-3 space-y-4 rounded-lg bg-zinc-50 p-4 dark:bg-zinc-900/60 sm:ml-12">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Plan</p>
+                      <p className="text-xs font-semibold text-zinc-500">Plan</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <label htmlFor={`pl-${w.groupId}`} className="sr-only">Plan</label>
                         <select id={`pl-${w.groupId}`} value={draft.plan} onChange={(e) => setDraft({ ...draft, plan: e.target.value })} className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-900 dark:text-white">
@@ -860,7 +860,7 @@ function PlansTab({ onChanged }: { onChanged: () => void }) {
                       <p className="mt-1 text-xs text-zinc-500">Leave the date empty for no end date. When it ends, the workspace goes back to the default plan.</p>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Custom badges</p>
+                      <p className="text-xs font-semibold text-zinc-500">Custom badges</p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         {w.badges.length === 0 && <span className="text-sm text-zinc-500">None yet.</span>}
                         {w.badges.map((b) => (
@@ -924,7 +924,7 @@ function BadgeEditor({ userId }: { userId: string }) {
   };
   return (
     <>
-      <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Crewbase badges</h3>
+      <h3 className="mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Crewbase badges</h3>
       <p className="mt-1 text-xs text-zinc-500">Shown next to their name across Crewbase. Staff, Discord and Passport badges are automatic.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {data.available.map((b) => (
@@ -972,7 +972,7 @@ function TransferTool({ userId }: { userId: string }) {
   };
   return (
     <>
-      <h3 className="mt-8 text-xs font-semibold uppercase tracking-wider text-zinc-500">Move to another Roblox account</h3>
+      <h3 className="mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Move to another Roblox account</h3>
       <p className="mt-1 text-xs text-zinc-500">Site admins only. For people who lost access to their old account. Check who they are first (for example on Discord), and write down why.</p>
       {history.length > 0 && (
         <ul className="mt-2 space-y-0.5 text-xs text-zinc-500">

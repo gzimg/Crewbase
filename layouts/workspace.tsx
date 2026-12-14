@@ -195,7 +195,7 @@ const workspace: LayoutProps = ({ children }) => {
 			"bg-sky-400": "#38bdf8",
 			"bg-indigo-400": "#818cf8",
 			"bg-violet-400": "#a78bfa",
-			"bg-firefli": "#9300df",
+			"bg-firefli": "#d66c18",
 			"bg-rose-600": "#e11d48",
 			"bg-orange-600": "#ea580c",
 			"bg-amber-600": "#d97706",
@@ -217,7 +217,7 @@ const workspace: LayoutProps = ({ children }) => {
 			"bg-black": "#000000",
 			"bg-zinc-500": "#6b7280",
 		};
-		const raw = themes[groupTheme] || "#9300df";
+		const raw = themes[groupTheme] || "#d66c18";
 		const r = parseInt(raw.substring(1, 3), 16);
 		const g = parseInt(raw.substring(3, 5), 16);
 		const b = parseInt(raw.substring(5, 7), 16);
@@ -850,9 +850,8 @@ const workspace: LayoutProps = ({ children }) => {
 	}, [router.asPath, router.query.id, router.query.section, savedViews, localViews, router, workspace.isAdmin, workspace.yourPermission, workspace.settings?.guidesEnabled, workspace.settings?.policiesEnabled, workspace.settings?.sessionsEnabled, workspace.settings?.recommendationsEnabled, deleteSavedView, pendingPolicyCount, pendingNoticesCount, hiddenTeamTabs]);
 
 	const showSecondarySidebar = !!getSecondarySidebar;
-	const workspaceBg = workspace && workspace.groupTheme ? "" : "bg-firefli";
 	return (
-		<div className={clsx("h-screen-safe overflow-hidden bg-white/80 dark:bg-zinc-800/80", workspaceBg)}> 
+		<div className="h-screen-safe overflow-hidden bg-zinc-50 dark:bg-zinc-900">
 		<Head>
 			<title>{workspace.groupName ? `Crewbase - ${workspace.groupName}` : "Loading..."}</title>
 			<link rel="icon" href={`${workspace.groupThumbnail}`} />
@@ -870,13 +869,11 @@ const workspace: LayoutProps = ({ children }) => {
 								hideHeader={getSecondarySidebar.hideHeader}
 							/>
 						</div>
-					) : (
-						<div className="hidden md:flex w-4 h-full bg-zinc-50 dark:bg-zinc-900 rounded-tl-2xl flex-shrink-0 backdrop-blur-sm" />
-					)}
+					) : null}
 					<main
 						id="main-content-scroll"
 						className={clsx(
-						"flex-1 transition-all duration-300 overflow-y-auto",
+						"flex-1 overflow-y-auto",
 						"pb-20 md:pb-0",
 						"bg-zinc-50 dark:bg-zinc-900"
 						)}>

@@ -175,7 +175,7 @@ export default function CommandPalette() {
             lastGroup = item.group;
             return (
               <li key={item.id} role="option" aria-selected={i === active}>
-                {header && <p className="px-3 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wider text-zinc-400">{header}</p>}
+                {header && <p className="px-3 pb-1 pt-3 text-[11px] font-medium text-zinc-400">{header}</p>}
                 <button
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(item)}

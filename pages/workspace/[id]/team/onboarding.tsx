@@ -57,12 +57,12 @@ const Onboarding: pageWithLayout = () => {
     <TeamShell title="Onboarding" description="Step-by-step checklists that help new staff get up to speed.">
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Your checklists</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Your checklists</h2>
           {!assigned.loading && mine.length === 0 && <Empty>You don’t have any checklists right now.</Empty>}
           {mine.map((a) => <ChecklistCard key={a.id} a={a} />)}
           {isManager && (
             <>
-              <h2 className="pt-4 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Team progress</h2>
+              <h2 className="pt-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Team progress</h2>
               {others.length === 0 && <Empty>No checklists assigned to others yet.</Empty>}
               {others.map((a) => <ChecklistCard key={a.id} a={a} showName />)}
             </>

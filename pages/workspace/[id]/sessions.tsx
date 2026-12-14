@@ -910,7 +910,7 @@ const Home: pageWithLayout<pageProps> = (props) => {
                                 : "bg-white dark:bg-zinc-800/50 text-zinc-900 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800/40"
                             }`}
                           >
-                            <span className="text-[10px] uppercase tracking-wide opacity-80">
+                            <span className="text-[10px] opacity-80">
                               {dayNamesShort[index]}
                             </span>
                             <span

@@ -35,7 +35,7 @@ const HrOverview: pageWithLayout = () => {
     <HrShell title="Human resources" description={isHR ? "Discipline, complaints, appeals, improvement plans and offboarding for your staff team." : "Your HR records, and a private way to raise concerns."}>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Your standing</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Your standing</h2>
           <p className="mt-3 text-3xl font-bold text-zinc-900 dark:text-white">{myPoints} <span className="text-base font-medium text-zinc-500">active points</span></p>
           <p className={`mt-1 text-sm font-medium ${status.tone}`}>{status.label}</p>
           <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
@@ -44,7 +44,7 @@ const HrOverview: pageWithLayout = () => {
           </p>
         </Card>
         <Card>
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Need something?</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Need something?</h2>
           <ul className="mt-3 space-y-2 text-sm">
             <li><Link href={`/workspace/${id}/hr/complaints`} className="font-medium text-zinc-900 underline dark:text-white">Raise a complaint</Link> <span className="text-zinc-500">privately, or anonymously</span></li>
             <li><Link href={`/workspace/${id}/hr/appeals`} className="font-medium text-zinc-900 underline dark:text-white">Appeal an infraction</Link> <span className="text-zinc-500">if you think it was unfair</span></li>
@@ -56,7 +56,7 @@ const HrOverview: pageWithLayout = () => {
 
       {isHR && (
         <>
-          <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">HR queue</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">HR queue</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {queue.map((q) => (
               <Link key={q.label} href={`/workspace/${id}/hr/${q.href}`} className="rounded-2xl border border-zinc-200 bg-white p-4 hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-zinc-500">
@@ -74,7 +74,7 @@ const HrOverview: pageWithLayout = () => {
               <span className="text-sm text-zinc-500">Open →</span>
             </Link>
           )}
-          <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Recent infractions</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Recent infractions</h2>
           {infractions.items.length === 0 ? <Empty>No infractions recorded.</Empty> : (
             <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">
               {infractions.items.slice(0, 6).map((i) => (

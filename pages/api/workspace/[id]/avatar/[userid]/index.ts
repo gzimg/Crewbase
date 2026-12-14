@@ -92,7 +92,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.end(buffer);
   } catch (e) {
     console.error('Avatar error serving', userIdNum, e);
-    res.status(404).end('Not found');
+    // Show the default avatar instead of a broken image when Roblox can't be reached
+    res.setHeader('Cache-Control', 'public, max-age=60');
+    res.redirect(302, '/default-avatar.jpg');
   }
 }
 

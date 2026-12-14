@@ -45,7 +45,7 @@ const Swaps: pageWithLayout = () => {
       {data && (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Your upcoming shifts</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Your upcoming shifts</h2>
             {data.myShifts.length === 0 && <Empty>You’re not signed up for any upcoming shifts.</Empty>}
             {data.myShifts.map((s: any) => (
               <Card key={`${s.sessionId}-${s.slot}`}>
@@ -63,7 +63,7 @@ const Swaps: pageWithLayout = () => {
             ))}
           </div>
           <div className="space-y-3">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Open swaps</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Open swaps</h2>
             {open.length === 0 && <Empty>No open swaps right now.</Empty>}
             {open.map((s: any) => {
               const mine = s.createdBy === data.me;
@@ -80,7 +80,7 @@ const Swaps: pageWithLayout = () => {
             })}
             {recent.length > 0 && (
               <>
-                <h2 className="pt-4 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Recently covered</h2>
+                <h2 className="pt-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Recently covered</h2>
                 {recent.map((s: any) => <p key={s.id} className="text-sm text-zinc-600 dark:text-zinc-400">🔁 {s.takenByName} covered {s.createdByName}’s {s.name}</p>)}
               </>
             )}

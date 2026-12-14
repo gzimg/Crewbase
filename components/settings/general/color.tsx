@@ -27,7 +27,7 @@ const Color: FC<props> = ({ triggerToast, isSidebarExpanded }) => {
   const [selectedColor, setSelectedColor] = useState<string>(
     workspace?.groupTheme || ""
   );
-  const [customColor, setCustomColor] = useState<string>("#3498db");
+  const [customColor, setCustomColor] = useState<string>("#d66c18");
   const [colorPickerTimeout, setColorPickerTimeout] = useState<NodeJS.Timeout | null>(null);
   const isFirefliApp = true;
 
@@ -191,7 +191,7 @@ const Color: FC<props> = ({ triggerToast, isSidebarExpanded }) => {
                   </div>
                 )}
               </div>
-              {colors.slice(1).map((color, i) => (
+              {["bg-firefli", ...colors.slice(1)].map((color, i) => (
                 <button
                   key={i}
                   onClick={() => updateColor(color)}

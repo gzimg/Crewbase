@@ -305,8 +305,8 @@ export function InformationTab({
         <div className="space-y-3">
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <IconUser className="w-5 h-5 text-primary" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconUser className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -334,8 +334,8 @@ export function InformationTab({
           </div>
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-blue-500/10 rounded-lg">
-                <IconId className="w-5 h-5 text-blue-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconId className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -363,8 +363,8 @@ export function InformationTab({
           </div>
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-indigo-500/10 rounded-lg">
-                <IconUser className="w-5 h-5 text-indigo-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconUser className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
@@ -415,8 +415,8 @@ export function InformationTab({
           </div>
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-sky-500/10 rounded-lg">
-                <IconMail className="w-5 h-5 text-sky-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconMail className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
@@ -455,8 +455,8 @@ export function InformationTab({
           </div>
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-pink-500/10 rounded-lg">
-                <IconCalendar className="w-5 h-5 text-pink-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconCalendar className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
@@ -503,8 +503,8 @@ export function InformationTab({
         <div className="space-y-3">
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4 relative z-50">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-purple-500/10 rounded-lg">
-                <IconClock className="w-5 h-5 text-purple-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconClock className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
@@ -562,8 +562,8 @@ export function InformationTab({
           </div>
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4 relative z-40">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-emerald-500/10 rounded-lg">
-                <IconBriefcase className="w-5 h-5 text-emerald-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                <IconBriefcase className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
@@ -661,8 +661,8 @@ export function InformationTab({
           {user.joinDate && (
             <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 bg-emerald-500/10 rounded-lg">
-                  <IconCalendar className="w-5 h-5 text-emerald-500" />
+                <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg">
+                  <IconCalendar className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
                 </div>
                 <div>
                   <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
@@ -678,8 +678,8 @@ export function InformationTab({
 
           <div className="bg-zinc-50 dark:bg-zinc-800/50 rounded-lg p-4">
             <div className="flex items-start gap-3">
-              <div className="p-2 bg-cyan-500/10 rounded-lg flex-shrink-0">
-                <IconUserCheck className="w-5 h-5 text-cyan-500" />
+              <div className="p-2 bg-zinc-100 dark:bg-zinc-800 rounded-lg flex-shrink-0">
+                <IconUserCheck className="w-5 h-5 text-zinc-500 dark:text-zinc-400" />
               </div>
               <div className="flex-1 min-w-0 relative z-10">
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">

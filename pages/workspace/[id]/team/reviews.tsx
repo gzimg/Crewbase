@@ -80,7 +80,7 @@ const Reviews: pageWithLayout = () => {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">{isManager ? "All reviews" : "Your reviews"}</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{isManager ? "All reviews" : "Your reviews"}</h2>
           {!reviews.loading && reviews.items.length === 0 && <Empty>{isManager ? "No reviews yet." : "No reviews have been shared with you yet."}</Empty>}
           {reviews.items.map((r) => (
             <Card key={r.id}>
@@ -116,7 +116,7 @@ const Reviews: pageWithLayout = () => {
         </div>
 
         <div className="space-y-4">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Feedback for leadership</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Feedback for leadership</h2>
           <Card className="space-y-2">
             <select aria-label="Type of feedback" value={fb.category} onChange={(e) => setFb({ ...fb, category: e.target.value })} className={inputClass}>
               <option value="idea">💡 Idea</option>

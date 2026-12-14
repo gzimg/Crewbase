@@ -37,6 +37,7 @@ const ApplicationsList: pageWithLayout = () => {
   const [newDesc, setNewDesc] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<FormSummary | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [noAccess, setNoAccess] = useState(false);
   const canManage = workspace.yourPermission?.includes("admin") || workspace.yourPermission?.includes("applications.manage");
 
   async function refresh() {
@@ -45,7 +46,9 @@ const ApplicationsList: pageWithLayout = () => {
       const res = await axios.get(`/api/workspace/${router.query.id}/applications`);
       setForms(res.data.forms || []);
     } catch (e: any) {
-      toast.error(e?.response?.data?.error || "Failed to load applications");
+      const status = e?.response?.status;
+      if (status === 401 || status === 403) setNoAccess(true);
+      else toast.error(e?.response?.data?.error || "Failed to load applications");
     } finally {
       setLoading(false);
     }
@@ -107,10 +110,14 @@ const ApplicationsList: pageWithLayout = () => {
 
       {loading ? (
         <div className="text-zinc-500 dark:text-zinc-400">Loading…</div>
+      ) : noAccess ? (
+        <div className="border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          You don't have access to application forms. Ask a workspace manager if you need it.
+        </div>
       ) : forms.length === 0 ? (
         <div className="border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl p-10 text-center">
           <IconFileText className="mx-auto text-zinc-400" size={32} />
-          <p className="mt-2 text-zinc-600 dark:text-zinc-300">No applications yet.</p>
+          <p className="mt-2 text-zinc-600 dark:text-zinc-300">{canManage ? "No application forms yet. Create one to start taking applications in-game." : "No application forms yet."}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

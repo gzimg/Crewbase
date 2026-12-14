@@ -1041,19 +1041,19 @@ const PoliciesPage: pageWithLayout<pageProps> = ({
                         <table className="w-full">
                           <thead className="bg-zinc-50 dark:bg-zinc-900">
                             <tr>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 Policy
                               </th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 Compliance Rate
                               </th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 Status
                               </th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 Users
                               </th>
-                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                              <th className="px-4 py-3 text-left text-xs font-medium text-zinc-500 dark:text-zinc-400">
                                 Details
                               </th>
                             </tr>

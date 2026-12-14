@@ -74,7 +74,7 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
     mode === "loggedIn" ? { href: "/workspaces", label: "Open your workspace" } : mode === "setup" ? { href: "/welcome", label: "Set up Crewbase" } : { href: "/login", label: "Get started free" };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#0B0B0F] text-zinc-300 antialiased">
+    <div className="min-h-screen overflow-x-hidden bg-zinc-950 text-zinc-300 antialiased">
       <Head>
         <title>Crewbase - Staff management for Roblox groups</title>
         <meta name="description" content="Crewbase is a free, open-source staff management platform for Roblox groups: activity tracking, sessions, moderation, team tools and a Discord bot." />
@@ -86,11 +86,11 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
         <meta property="og:description" content="Free, open-source staff management for Roblox groups." />
         <meta property="og:image" content="https://crewbase.dev/screenshots/dashboard.jpg" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="theme-color" content="#0B0B0F" />
+        <meta name="theme-color" content="#11141a" />
       </Head>
 
       {/* Nav */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#0B0B0F]/90">
+      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-zinc-950/90">
         <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <Link href="/" aria-label="Crewbase home"><img src="/wlogo.svg" alt="Crewbase" className="h-7 w-auto" /></Link>
           <div className="flex items-center gap-1 text-sm">
@@ -127,25 +127,24 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
               The Crewbase Discord bot is here
               <IconArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <h1 className="mx-auto mt-7 max-w-4xl text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-6xl">
-              Run your Roblox staff team from <span style={{ color: ORANGE }}>one place.</span>
+            <h1 className="mx-auto mt-7 max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-[64px]">
+              Run your Roblox staff team from one place
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400">
               Crewbase is a free, open-source home for your group’s staff: activity from your game, sessions, moderation, promotions
               and team tools, with a Discord bot to match.
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link href={primary.href} className="inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-zinc-900 hover:brightness-110" style={{ backgroundColor: ORANGE }}>
+              <Link href={primary.href} className="inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold text-zinc-900 hover:brightness-110" style={{ backgroundColor: ORANGE }}>
                 {primary.label} <IconArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
-              <Link href="/bot" className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-6 py-3 font-semibold text-white hover:bg-white/5">
+              <Link href="/bot" className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-5 py-3 font-semibold text-white hover:bg-white/5">
                 <IconBrandDiscord className="h-5 w-5" aria-hidden="true" /> Add the Discord bot
               </Link>
             </div>
             {mode === "setup" && <p className="mt-4 text-sm text-zinc-500">The first person to finish setup becomes this site’s owner.</p>}
 
             <div className="relative mx-auto mt-16 max-w-5xl">
-              <div aria-hidden="true" className="absolute -inset-x-8 -top-8 bottom-0 rounded-[40px] opacity-60 blur-3xl" style={{ background: "radial-gradient(50% 50% at 50% 40%, rgba(242,140,40,0.25), transparent 70%)" }} />
               <picture>
                 <source srcSet="/screenshots/dashboard.webp" type="image/webp" />
                 <img
@@ -165,7 +164,7 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
         <section id="features" className="scroll-mt-20">
           <div className="mx-auto max-w-6xl px-5 py-24">
             <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Everything a staff team needs</h2>
+              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">Everything a staff team needs</h2>
               <p className="mt-4 text-zinc-400">Built for Roblox groups, from a handful of moderators to whole departments.</p>
             </div>
             <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -196,7 +195,7 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
         <section className="mx-auto max-w-6xl px-5 pb-24">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-sm font-semibold" style={{ color: ORANGE }}>Only on Crewbase</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">Fair for staff, not just easy for owners</h2>
+            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">Fair for staff, not just easy for owners</h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             <div className="rounded-2xl border p-7" style={{ borderColor: "rgba(242,140,40,0.35)", backgroundColor: "rgba(242,140,40,0.05)" }}>
@@ -219,7 +218,7 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
         {/* Setup */}
         <section className="border-y border-white/[0.06] bg-white/[0.015]">
           <div className="mx-auto max-w-6xl px-5 py-24">
-            <h2 className="text-center text-3xl font-bold tracking-tight text-white sm:text-4xl">Set up before your next training</h2>
+            <h2 className="text-center text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">Set up before your next training</h2>
             <ol className="mt-14 grid gap-8 md:grid-cols-3">
               {[
                 ["Create your workspace", "Sign up with your Roblox username and enter your group ID. Your ranks come across as roles."],
@@ -240,7 +239,7 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
 
         {/* FAQ */}
         <section className="mx-auto max-w-3xl px-5 py-24">
-          <h2 className="text-center text-3xl font-bold tracking-tight text-white sm:text-4xl">Questions</h2>
+          <h2 className="text-center text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">Questions</h2>
           <div className="mt-10 space-y-3">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group rounded-xl border border-white/10 bg-white/[0.02] px-5 py-4 open:border-white/20">
@@ -279,9 +278,9 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
           <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(50% 80% at 50% 100%, rgba(242,140,40,0.16), transparent 70%)" }} />
           <div className="relative mx-auto max-w-3xl px-5 py-24 text-center">
             <img src="/crewbase-mark-white.svg" alt="" aria-hidden="true" className="mx-auto h-14 w-14" />
-            <h2 className="mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl">Give your staff team a home base</h2>
+            <h2 className="mt-6 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">Give your staff team a home base</h2>
             <p className="mt-4 text-zinc-400">Free for every group. Set up in minutes.</p>
-            <Link href={primary.href} className="mt-8 inline-flex items-center gap-2 rounded-xl px-6 py-3 font-semibold text-zinc-900 hover:brightness-110" style={{ backgroundColor: ORANGE }}>
+            <Link href={primary.href} className="mt-8 inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold text-zinc-900 hover:brightness-110" style={{ backgroundColor: ORANGE }}>
               {primary.label} <IconArrowRight className="h-5 w-5" aria-hidden="true" />
             </Link>
           </div>

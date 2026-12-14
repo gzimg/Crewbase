@@ -126,7 +126,7 @@ const PlanPage: pageWithLayout = () => {
       </div>
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-        <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Usage</h2>
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Usage</h2>
         <div className="mt-4 space-y-4">
           {usageRows.map(([label, used, limit, hint]) => {
             const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 100;
@@ -151,7 +151,7 @@ const PlanPage: pageWithLayout = () => {
       </section>
 
       <section>
-        <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Compare plans</h2>
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Compare plans</h2>
         <div className="mt-3 grid gap-4 md:grid-cols-3">
           {data.plans.map((plan) => {
             const isCurrent = plan.id === p.id;
@@ -180,7 +180,7 @@ const PlanPage: pageWithLayout = () => {
 
       {higherPlans.length > 0 && (
         <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Request a higher plan</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Request a higher plan</h2>
           {!ws.isAdmin ? (
             <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-300">Ask a workspace admin to request a higher plan.</p>
           ) : pending ? (
@@ -268,7 +268,7 @@ const PlanPage: pageWithLayout = () => {
 
       {data.requests.length > 0 && (
         <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Request history</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Request history</h2>
           <ul className="mt-3 divide-y divide-zinc-200 dark:divide-zinc-700">
             {data.requests.map((r) => (
               <li key={r.id} className="py-3 text-sm">
@@ -285,7 +285,7 @@ const PlanPage: pageWithLayout = () => {
 
       {data.history.length > 0 && (
         <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">Plan history</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Plan history</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {data.history.map((h, i) => {
               const plan = data.plans.find((x) => x.id === h.plan);

@@ -181,7 +181,7 @@ const Departments: pageWithLayout = () => {
                 return (
                   <div key={cat}>
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{cat}</p>
+                      <p className="text-xs font-semibold text-zinc-500">{cat}</p>
                       <button onClick={() => {
                         const keys = entries.map(([, k]) => k);
                         setEditing({ ...editing, permissions: allOn ? editing.permissions.filter((p) => !keys.includes(p)) : Array.from(new Set([...editing.permissions, ...keys])) });

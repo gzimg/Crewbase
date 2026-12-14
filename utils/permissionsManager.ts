@@ -89,10 +89,41 @@ async function retryRobloxRequest<T>(
   throw lastError;
 }
 
+/**
+ * Turns database errors that come from bad input (an ID that doesn't exist,
+ * a malformed ID, a duplicate) into clear 4xx replies instead of a bare 500.
+ */
+function safeHandler(handler: NextApiHandler): NextApiHandler {
+  return async (req, res) => {
+    try {
+      return await handler(req, res);
+    } catch (e: any) {
+      if (res.headersSent) {
+        console.error("[api] error after response was sent", req.url, e);
+        return;
+      }
+      const code = e?.code as string | undefined;
+      const name = e?.name || e?.constructor?.name;
+      if (code === "P2025" || code === "P2003" || code === "P2015") {
+        return res.status(404).json({ success: false, error: "Not found. It may have been deleted." });
+      }
+      if (code === "P2002") {
+        return res.status(409).json({ success: false, error: "That already exists." });
+      }
+      if (code === "P2007" || code === "P2023" || name === "PrismaClientValidationError" || e instanceof SyntaxError) {
+        return res.status(400).json({ success: false, error: "Invalid request." });
+      }
+      console.error("[api] unhandled error", req.method, req.url, e);
+      return res.status(500).json({ success: false, error: "Something went wrong. Please try again." });
+    }
+  };
+}
+
 export function withPermissionCheck(
   handler: NextApiHandler,
   permission?: string | string[]
 ) {
+  handler = safeHandler(handler);
   return withSessionRoute(async (req: NextApiRequest, res: NextApiResponse) => {
     if (!validateCsrf(req, res)) {
       return res.status(403).json({

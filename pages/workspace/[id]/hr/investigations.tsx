@@ -84,7 +84,7 @@ const Investigations: pageWithLayout = () => {
           {inv.summary && <p className="whitespace-pre-wrap text-sm text-zinc-700 dark:text-zinc-300">{inv.summary}</p>}
           {inv.complaintId && <p className="text-xs text-zinc-500">Linked complaint: {complaints.items.find((c) => c.id === inv.complaintId)?.subject || "removed"}</p>}
           <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Timeline</h3>
+            <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Timeline</h3>
             <ol className="mt-2 space-y-2 border-l-2 border-zinc-200 pl-4 text-sm dark:border-zinc-700">
               <li className="text-zinc-500">Opened by {inv.createdByName} · {new Date(inv.createdAt).toLocaleString()}</li>
               {(inv.timeline || []).map((n: any, k: number) => <li key={k} className="text-zinc-700 dark:text-zinc-300"><strong>{n.by}</strong> · {new Date(n.at).toLocaleString()}<br />{n.text}</li>)}
@@ -97,7 +97,7 @@ const Investigations: pageWithLayout = () => {
             )}
           </div>
           <div>
-            <h3 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Evidence</h3>
+            <h3 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Evidence</h3>
             <ul className="mt-2 space-y-1 text-sm">
               {(inv.evidence || []).length === 0 && <li className="text-zinc-500">No evidence linked.</li>}
               {(inv.evidence || []).map((e: any, k: number) => <li key={k}><a href={e.url} target="_blank" rel="noopener noreferrer" className="underline">{e.label || e.url}</a> <span className="text-xs text-zinc-500">· {e.by}</span></li>)}

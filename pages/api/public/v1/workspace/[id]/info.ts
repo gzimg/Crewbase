@@ -26,7 +26,7 @@ const themeMap: Record<string, string> = {
   "bg-sky-400": "#38bdf8",
   "bg-indigo-400": "#818cf8",
   "bg-violet-400": "#a78bfa",
-  "bg-firefli": "#9300df",
+  "bg-firefli": "#d66c18",
   "bg-rose-600": "#e11d48",
   "bg-orange-600": "#ea580c",
   "bg-amber-600": "#d97706",

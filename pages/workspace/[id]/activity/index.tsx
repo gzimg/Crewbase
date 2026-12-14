@@ -536,7 +536,7 @@ const Activity: pageWithLayout = () => {
           <div className="bg-white dark:bg-zinc-800 rounded-xl p-4 lg:p-6 border border-white/10 min-w-0">
             <div className="flex items-center justify-between mb-4 lg:mb-6">
               <div className="min-w-0 flex-1">
-                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 uppercase tracking-wide truncate">
+                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 truncate">
                   Active Time
                 </h3>
               </div>
@@ -556,7 +556,7 @@ const Activity: pageWithLayout = () => {
             <div className="bg-white dark:bg-zinc-800 rounded-xl p-4 lg:p-6 border border-white/10 min-w-0">
               <div className="flex items-center justify-between mb-4 lg:mb-6">
                 <div className="min-w-0 flex-1">
-                  <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 uppercase tracking-wide truncate">
+                  <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 truncate">
                     Idle Time
                   </h3>
                 </div>
@@ -576,7 +576,7 @@ const Activity: pageWithLayout = () => {
           <div className="bg-white dark:bg-zinc-800 rounded-xl p-4 lg:p-6 border border-white/10 min-w-0">
             <div className="flex items-center justify-between mb-4 lg:mb-6">
               <div className="min-w-0 flex-1">
-                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 uppercase tracking-wide truncate">
+                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 truncate">
                   Messages
                 </h3>
               </div>
@@ -595,7 +595,7 @@ const Activity: pageWithLayout = () => {
           <div className="bg-white dark:bg-zinc-800 rounded-xl p-4 lg:p-6 border border-white/10 min-w-0">
             <div className="flex items-center justify-between mb-4 lg:mb-6">
               <div className="min-w-0 flex-1">
-                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 uppercase tracking-wide truncate">
+                <h3 className="text-xs lg:text-sm font-medium text-zinc-900 dark:text-zinc-300 truncate">
                   Total Sessions
                 </h3>
               </div>
@@ -618,7 +618,7 @@ const Activity: pageWithLayout = () => {
               <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white shadow-lg">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-medium text-blue-100 uppercase tracking-wide">
+                    <h3 className="text-sm font-medium text-blue-100">
                       Sessions Hosted
                     </h3>
                   </div>
@@ -635,7 +635,7 @@ const Activity: pageWithLayout = () => {
               <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl p-6 text-white shadow-lg">
                 <div className="flex items-center justify-between mb-4">
                   <div>
-                    <h3 className="text-sm font-medium text-emerald-100 uppercase tracking-wide">
+                    <h3 className="text-sm font-medium text-emerald-100">
                       Sessions Attended
                     </h3>
                   </div>

@@ -118,7 +118,7 @@ const Events: pageWithLayout = () => {
           <div className="space-y-3">{upcoming.map((e) => <EventCard key={e.id} e={e} />)}</div>
           {past.length > 0 && (
             <>
-              <h2 className="mb-3 mt-10 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Recent</h2>
+              <h2 className="mb-3 mt-10 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Recent</h2>
               <div className="space-y-3 opacity-70">{past.map((e) => <EventCard key={e.id} e={e} />)}</div>
             </>
           )}

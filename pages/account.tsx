@@ -189,7 +189,7 @@ function Section({ title, children, action }: { title: string; children: React.R
   return (
     <section className="rounded-2xl border border-zinc-200 bg-white p-6 dark:border-zinc-700 dark:bg-zinc-800">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">{title}</h2>
+        <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">{title}</h2>
         {action}
       </div>
       {children}

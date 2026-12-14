@@ -162,7 +162,7 @@ const SessionColors = () => {
                       <IconChevronDown className="h-5 w-5 text-zinc-400" aria-hidden="true" />
                     </span>
                   </Listbox.Button>
-                  <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-zinc-800 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                  <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-white dark:bg-zinc-800 py-1 text-base shadow-lg ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none sm:text-sm">
                     {colorOptions.map((option) => (
                       <Listbox.Option
                         key={option.value}

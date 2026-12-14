@@ -34,7 +34,7 @@ const Links: pageWithLayout = () => {
       {!t.loading && shown.length === 0 && <Empty>No links yet.</Empty>}
       {groups.map((g) => (
         <section key={g} className="mb-8">
-          <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">{g}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">{g}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {shown.filter((l) => (l.category || "General") === g).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).map((l) => {
               let host = "";

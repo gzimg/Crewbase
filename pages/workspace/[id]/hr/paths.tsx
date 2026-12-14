@@ -82,7 +82,7 @@ const PromotionPaths: pageWithLayout = () => {
         </Card>
       )}
 
-      <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Your progress</h2>
+      <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Your progress</h2>
       {!mine ? <p className="text-sm text-zinc-500">Loading…</p> : mine.paths.length === 0 ? (
         <Empty>{paths.items.length ? `There’s no published path from your role${mine.roles.length ? ` (${mine.roles.join(", ")})` : ""} yet.` : "No promotion paths have been published yet."}</Empty>
       ) : (
@@ -114,7 +114,7 @@ const PromotionPaths: pageWithLayout = () => {
 
       {isManager && (
         <>
-          <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Ready for promotion</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Ready for promotion</h2>
           {!ready ? <p className="text-sm text-zinc-500">Checking everyone…</p> : ready.length === 0 ? <Empty>Nobody meets every requirement right now.</Empty> : (
             <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">
               {ready.map((r, i) => (
@@ -126,7 +126,7 @@ const PromotionPaths: pageWithLayout = () => {
               ))}
             </Card>
           )}
-          <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Published paths</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Published paths</h2>
           {paths.items.length === 0 ? <Empty>No paths yet.</Empty> : (
             <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">
               {paths.items.map((p) => (

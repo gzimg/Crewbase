@@ -135,19 +135,22 @@ export async function handler(
 	res.status(200).json(response);
 	setImmediate(async () => {
 		try {
+			// Don't overwrite a saved name with "Unknown User" when Roblox can't be reached
+			const freshName = await getUsername(userId);
+			const nameUpdate = freshName && freshName !== 'Unknown User' ? { username: freshName } : {};
 			await prisma.user.upsert({
 				where: {
 					userid: BigInt(userId)
 				},
 				update: {
 					picture: getThumbnail(userId),
-					username: await getUsername(userId),
+					...nameUpdate,
 					registered: true
 				},
 				create: {
 					userid: BigInt(userId),
 					picture: getThumbnail(userId),
-					username: await getUsername(userId),
+					...nameUpdate,
 					registered: true
 				}
 			});

@@ -465,13 +465,13 @@ const Sidebar: NextPage = () => {
     <div className="hidden md:flex h-full flex-row">
       <aside
         className={clsx(
-          "h-full flex flex-col pointer-events-auto shadow-xl transition-all duration-300",
-          "bg-white/80 dark:bg-zinc-800/80 backdrop-blur-sm",
-          "w-16 min-w-[4rem]",
+          "h-full flex flex-col pointer-events-auto",
+          "bg-white dark:bg-zinc-950 border-r border-zinc-200/80 dark:border-zinc-800/80",
+          "w-[60px] min-w-[60px]",
         )}
       >
-        <div className="h-full flex flex-col p-2 pb-2 gap-1 overflow-visible">
-          <nav className="flex-1 space-y-1 flex flex-col items-center overflow-y-auto overflow-x-clip min-h-0 px-1 py-1 scrollbar-hide">
+        <div className="h-full flex flex-col py-2 gap-1 overflow-visible">
+          <nav className="flex-1 space-y-0.5 flex flex-col items-center overflow-y-auto overflow-x-clip min-h-0 py-1 scrollbar-hide">
             {sections.map((section) => {
               if (section.accessible === undefined || section.accessible) {
                 const isActive = section.matchPaths
@@ -492,13 +492,15 @@ const Sidebar: NextPage = () => {
                           }
                         }}
                         className={clsx(
-                          "rounded-lg transition-all duration-200 ease-in-out flex items-center justify-center w-12 h-12",
+                          "relative rounded-lg flex items-center justify-center w-10 h-10",
                           isActive
-                            ? "bg-primary/10 text-primary scale-105"
-                            : "text-zinc-700 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700 hover:scale-105",
+                            ? "bg-primary/10 text-primary"
+                            : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/80",
                         )}
                         aria-label={section.name}
+                        aria-current={isActive ? "page" : undefined}
                       >
+                        {isActive && <span aria-hidden className="absolute -left-[10px] top-2 bottom-2 w-[3px] rounded-r-full bg-primary" />}
                         {isHugeIcon ? (
                           <HugeiconsIcon icon={section.icon as IconSvgElement} className="w-5 h-5" strokeWidth={1.5} />
                         ) : (
@@ -506,12 +508,12 @@ const Sidebar: NextPage = () => {
                         )}
                       </button>
                       {section.name === "Docs" && pendingPolicyCount > 0 && (
-                        <span className="absolute -top-1 right-0 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center pointer-events-none">
+                        <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-red-500 text-white text-[9px] font-semibold rounded-full ring-2 ring-white dark:ring-zinc-950 flex items-center justify-center pointer-events-none">
                           {pendingPolicyCount > 9 ? '9+' : pendingPolicyCount}
                         </span>
                       )}
                       {section.name === "Staff" && pendingNoticesCount > 0 && (
-                        <span className="absolute -top-1 right-0 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center pointer-events-none">
+                        <span className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 bg-red-500 text-white text-[9px] font-semibold rounded-full ring-2 ring-white dark:ring-zinc-950 flex items-center justify-center pointer-events-none">
                           {pendingNoticesCount > 9 ? '9+' : pendingNoticesCount}
                         </span>
                       )}
@@ -524,7 +526,7 @@ const Sidebar: NextPage = () => {
           </nav>
           <div className="flex flex-col items-center gap-1 flex-shrink-0">
             <SidebarTooltip label="Toggle Theme">
-              <div className="rounded-lg transition-all duration-200 ease-in-out flex items-center justify-center w-12 h-12 hover:bg-zinc-100 dark:hover:bg-zinc-700 hover:scale-105">
+              <div className="rounded-lg flex items-center justify-center w-10 h-10">
                 <ThemeToggle />
               </div>
             </SidebarTooltip>
@@ -539,10 +541,10 @@ const Sidebar: NextPage = () => {
                     }
                   }}
                   className={clsx(
-                    "rounded-lg transition-all duration-200 ease-in-out flex items-center justify-center w-12 h-12",
+                    "rounded-lg flex items-center justify-center w-10 h-10",
                     isSettingsActive
-                      ? "bg-primary/10 text-primary scale-105"
-                      : "text-zinc-700 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-700 hover:scale-105",
+                      ? "bg-primary/10 text-primary"
+                      : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/80",
                   )}
                 >
                   <HugeiconsIcon icon={Settings01Icon} className="w-5 h-5" strokeWidth={1.5} />

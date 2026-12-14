@@ -52,14 +52,14 @@ const BestTimes: pageWithLayout = () => {
           <div className="grid gap-4 sm:grid-cols-3">
             {best.map((b, i) => (
               <Card key={b.how}>
-                <p className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">{["Best time", "Runner-up", "Also good"][i]}</p>
+                <p className="text-xs font-medium text-zinc-500">{["Best time", "Runner-up", "Also good"][i]}</p>
                 <p className="mt-2 text-xl font-bold text-zinc-900 dark:text-white">{label(b.how)}</p>
                 <p className="mt-1 text-sm text-zinc-500">About {b.v} staff usually online</p>
               </Card>
             ))}
           </div>
           <Card className="overflow-x-auto">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Staff online by hour</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Staff online by hour</h2>
             <table className="mt-4 border-separate" style={{ borderSpacing: 3 }} aria-label="Average staff online for each hour of the week">
               <thead>
                 <tr>

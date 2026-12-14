@@ -44,7 +44,7 @@ const Availability: pageWithLayout = () => {
 
       {data?.can?.view && (
         <>
-          <h2 className="mb-3 mt-8 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Team availability</h2>
+          <h2 className="mb-3 mt-8 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Team availability</h2>
           <Card className="mb-4">
             <p className="text-sm text-zinc-600 dark:text-zinc-300">People free each day:</p>
             <div className="mt-2 grid grid-cols-7 gap-2 text-center">

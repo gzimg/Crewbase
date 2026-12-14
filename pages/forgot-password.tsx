@@ -165,21 +165,16 @@ const ForgotPassword: NextPage = () => {
 
 	return (
 		<>
-			<div className="relative min-h-screen overflow-hidden">
-				<canvas
-					ref={canvasRef}
-					className="absolute inset-0 w-full h-full"
-					style={{ zIndex: 0 }}
-				/>
+			<div className="relative min-h-screen overflow-hidden bg-zinc-50 dark:bg-zinc-950">
 				<div className="flex items-center justify-center min-h-screen px-4 relative" style={{ zIndex: 1 }}>
-					<div className="bg-white/90 dark:bg-zinc-800/80 backdrop-blur-md max-w-md w-full rounded-3xl p-8 shadow-lg relative">
+					<div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 max-w-md w-full rounded-2xl p-8 shadow-sm relative">
 						<div className="absolute top-4 right-4">
 							<ThemeToggle />
 						</div>
 
 						{selectedSlide === 0 && (
 						<>
-							<p className="font-bold text-2xl dark:text-white mb-2">Forgot your password?</p>
+							<p className="font-semibold tracking-[-0.02em] text-2xl text-zinc-900 dark:text-white mb-2">Forgot your password?</p>
 							<p className="text-md text-zinc-500 dark:text-zinc-200 mb-6">
 								Enter your Roblox username to begin resetting your password.
 							</p>
@@ -208,7 +203,7 @@ const ForgotPassword: NextPage = () => {
 
 					{selectedSlide === 1 && (
 						<>
-							<p className="font-bold text-2xl dark:text-white mb-2">Verify your Roblox account</p>
+							<p className="font-semibold tracking-[-0.02em] text-2xl text-zinc-900 dark:text-white mb-2">Verify your Roblox account</p>
 							<p className="text-md text-zinc-500 dark:text-zinc-200 mb-6">
 								Paste the below code into your Roblox profile blurb to prove ownership:
 							</p>
@@ -251,7 +246,7 @@ const ForgotPassword: NextPage = () => {
 
 					{selectedSlide === 2 && (
 						<>
-							<p className="font-bold text-2xl dark:text-white mb-2">Set your new password</p>
+							<p className="font-semibold tracking-[-0.02em] text-2xl text-zinc-900 dark:text-white mb-2">Set your new password</p>
 							<p className="text-md text-zinc-500 dark:text-zinc-200 mb-6">
 								Enter and confirm your new password
 							</p>

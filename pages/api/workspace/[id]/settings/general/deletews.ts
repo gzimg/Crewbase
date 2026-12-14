@@ -53,6 +53,22 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
         .json({ success: false, error: "Workspace not found" });
     }
 
+    // Only the workspace's owner can delete it. Workspace admins can't, since
+    // admin can be handed out (including through the public API).
+    if (workspace.ownerId !== null && workspace.ownerId !== undefined && String(workspace.ownerId) !== String(userId)) {
+      return res
+        .status(403)
+        .json({ success: false, error: "Only the workspace owner can delete the workspace" });
+    }
+
+    // The settings page asks the owner to type the workspace name; check it here too
+    const confirmName = typeof req.body?.confirmName === "string" ? req.body.confirmName.trim() : "";
+    if (!confirmName || confirmName !== (workspace.groupName || "").trim()) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Type the workspace name to confirm deletion" });
+    }
+
     await prisma.activitySession.deleteMany({
       where: { workspaceGroupId: workspaceId },
     });

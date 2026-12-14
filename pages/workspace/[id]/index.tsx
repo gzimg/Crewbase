@@ -641,29 +641,16 @@ const Home: pageWithLayout = () => {
               <div className="absolute inset-0 bg-black/50 backdrop-blur-[1px]" />
             )}
             <div className="relative w-full max-w-2xl">
-              <div className="absolute -left-3 -top-3 w-20 h-20 bg-primary/5 rounded-full blur-2xl"></div>
               <div className="relative">
                 <div
                   className={clsx(
-                    "transition-all duration-700 transform",
-                    titleVisible
-                      ? "translate-y-0 opacity-100"
-                      : "translate-y-4 opacity-0",
+                    "transition-opacity duration-300",
+                    titleVisible ? "opacity-100" : "opacity-0",
                   )}
                 >
-                  <span
-                    className={clsx(
-                      "text-sm font-medium mb-1 block",
-                      bannerUrl?.startsWith("data:")
-                        ? "text-white/80"
-                        : "text-primary/80",
-                    )}
-                  >
-                    Welcome back
-                  </span>
                   <h1
                     className={clsx(
-                      "text-base sm:text-xl md:text-2xl lg:text-3xl font-semibold mb-2 pb-1 truncate",
+                      "text-xl sm:text-2xl md:text-[28px] font-semibold tracking-[-0.02em] mb-1 truncate",
                       bannerUrl?.startsWith("data:")
                         ? "text-white drop-shadow-md"
                         : "text-zinc-900 dark:text-white",
@@ -671,17 +658,6 @@ const Home: pageWithLayout = () => {
                   >
                     {text}
                   </h1>
-                  <div
-                    className={clsx(
-                      "h-1 w-16 rounded-full mb-3 transition-all duration-1000 transform",
-                      bannerUrl?.startsWith("data:")
-                        ? "bg-white/60"
-                        : "bg-gradient-to-r from-primary to-primary/30",
-                      titleVisible
-                        ? "scale-x-100 opacity-100"
-                        : "scale-x-0 opacity-0",
-                    )}
-                  ></div>
                   <p
                     className={clsx(
                       "text-sm break-words",
@@ -1003,7 +979,7 @@ const Home: pageWithLayout = () => {
                         )}
                       >
                         <div className="px-6 pt-5 pb-2 flex items-center gap-1.5">
-                          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                          <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500">
                             {widgetConfig.title}
                           </span>
                           {widgetConfig.beta && (

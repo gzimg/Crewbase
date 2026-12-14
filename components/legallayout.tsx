@@ -2,15 +2,13 @@ import Head from "next/head";
 import Link from "next/link";
 import { LEGAL } from "@/utils/legal";
 
-const SANS = "'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 /** Shared layout for the Terms of Service and Privacy Policy pages. */
 export default function LegalLayout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#0a0a0b] text-zinc-300 antialiased" style={{ fontFamily: SANS }}>
+    <div className="min-h-screen bg-zinc-950 text-zinc-300 antialiased">
       <Head>
         <title>{`${title} - Crewbase`}</title>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" />
       </Head>
       <header className="border-b border-white/[0.06]">
         <nav className="mx-auto flex h-16 max-w-3xl items-center justify-between px-6">

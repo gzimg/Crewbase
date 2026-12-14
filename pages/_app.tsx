@@ -29,7 +29,7 @@ import {
   LineElement,
 } from "chart.js";
 import { themeState } from "@/state/theme";
-import AuthProvider from "./AuthProvider";
+import AuthProvider from "@/components/AuthProvider";
 import HelpWidget from "@/components/helpwidget";
 import CommandPalette from "@/components/commandpalette";
 import axios from "axios";
@@ -223,11 +223,6 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
       <SWRConfig value={swrConfig}>
         <Head>
           <title>Crewbase</title>
-          <script
-            dangerouslySetInnerHTML={{
-              __html: `console.info('%cCrewbase%c - Home base for your staff team\n\nUnder no circumstances should you paste anything into this console.', 'font-weight: bold; font-size: 16px;', '');`,
-            }}
-          />
         </Head>
 
         <AuthProvider loading={loading} setLoading={setLoading} />
@@ -269,6 +264,13 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 function Initializer() {
   const [login] = useRecoilState(loginState);
   const posthogRef = useRef<any>(null);
+  useEffect(() => {
+    console.info(
+      '%cCrewbase%c - Home base for your staff team\n\nUnder no circumstances should you paste anything into this console.',
+      'font-weight: bold; font-size: 16px;',
+      ''
+    );
+  }, []);
   useEffect(() => {
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch((err) => {

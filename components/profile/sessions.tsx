@@ -326,7 +326,7 @@ export function SessionsHistory({
                                 <div key={catKey}>
                                   {catName && (
                                     <div className="flex items-center gap-2 mb-1.5">
-                                      <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">{catName}</span>
+                                      <span className="text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">{catName}</span>
                                       <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
                                     </div>
                                   )}

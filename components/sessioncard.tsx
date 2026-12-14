@@ -764,7 +764,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
             Array.isArray(session.sessionType.slots) &&
             session.sessionType.slots.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
+                <h3 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 mb-3">
                   Assignments
                 </h3>
 
@@ -897,7 +897,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
                         {sortedCategories.map(([catId, catSlots]) => (
                           <div key={catId}>
                             <div className="flex items-center gap-2 mb-2">
-                              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                              <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500">
                                 {catSlots[0]?.categoryName}
                               </span>
                               <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
@@ -909,7 +909,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
                           <div>
                             {sortedCategories.length > 0 && (
                               <div className="flex items-center gap-2 mb-2 mt-1">
-                                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                                <span className="text-xs font-semibold text-zinc-400 dark:text-zinc-500">
                                   Other
                                 </span>
                                 <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
@@ -941,7 +941,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
 
             return (
               <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mb-3">
+                <h3 className="text-sm font-semibold text-zinc-400 dark:text-zinc-500 mb-3">
                   Session Tag
                 </h3>
                 <div className="bg-zinc-50 dark:bg-zinc-800/60 rounded-lg p-4">
@@ -974,7 +974,7 @@ const SessionModal: React.FC<SessionModalProps> = ({
                               </span>
                             )}
                           </Listbox.Button>
-                          <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg bg-white dark:bg-zinc-800 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
+                          <Listbox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg bg-white dark:bg-zinc-800 py-1 text-base shadow-lg ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none">
                             <Listbox.Option
                               value={null}
                               className={({ active }) =>

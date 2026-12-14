@@ -61,7 +61,7 @@ export default function HelpPage() {
       )}
       {visible.map((s) => (
         <section key={s.section} className="mt-10">
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">{s.section}</h2>
+          <h2 className="text-xs font-medium text-zinc-400">{s.section}</h2>
           <div className="mt-3 divide-y divide-zinc-700/70 overflow-hidden rounded-2xl border border-zinc-700/70 bg-zinc-800">
             {s.items.map((f) => (
               <details key={f.q} className="group px-6 py-4" open={!!q}>

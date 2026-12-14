@@ -605,7 +605,7 @@ const Home: pageWithLayout<pageProps> = ({
             style={{ top: moveDocPopoverPos.top, right: Math.min(moveDocPopoverPos.right, window.innerWidth - 196) }}
             className="fixed w-48 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg z-[9999] py-1"
           >
-            <p className="px-3 py-1.5 text-[10px] font-semibold text-zinc-400 dark:text-zinc-500 uppercase tracking-wide">Move to folder</p>
+            <p className="px-3 py-1.5 text-[10px] font-semibold text-zinc-400 dark:text-zinc-500">Move to folder</p>
             {containers.map((container) => {
               const inContainer = container.documents.some((d) => d.id === moveDocPopover);
               return (
@@ -626,7 +626,7 @@ const Home: pageWithLayout<pageProps> = ({
 
         {!selectedContainerId && pinnedDocs.length > 0 && (
           <div className="mb-3">
-            <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1 flex items-center gap-1.5">
               <IconStarFilled className="w-3.5 h-3.5 text-amber-400" />
               Starred Documents
             </h2>
@@ -665,7 +665,7 @@ const Home: pageWithLayout<pageProps> = ({
 
         {!selectedContainerId && containers.length > 0 && (
           <div className="mb-3">
-            <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Containers</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Containers</h2>
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-0.5 md:gap-0">
               {containers.map((container) => (
                 <div
@@ -725,7 +725,7 @@ const Home: pageWithLayout<pageProps> = ({
         {currentDocs.length > 0 ? (
           <div>
             {!selectedContainerId && (
-              <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Documents</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Documents</h2>
             )}
             <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-0.5 md:gap-0">
               {currentDocs.map((doc) => (

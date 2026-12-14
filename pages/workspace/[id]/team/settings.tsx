@@ -64,7 +64,7 @@ const TeamSettings: pageWithLayout = () => {
       {s && (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Notify everyone in the bell when</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Notify everyone in the bell when</h2>
             <div className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-700">
               <Toggle k="notifyAnnouncements" label="A new announcement is posted" />
               <Toggle k="notifyEvents" label="A new event is created" />
@@ -73,7 +73,7 @@ const TeamSettings: pageWithLayout = () => {
             <p className="mt-3 text-xs text-zinc-500">People are always notified about kudos, certifications, shared reviews, @mentions, feedback replies and event reminders meant for them.</p>
           </Card>
           <Card>
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Discord</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Discord</h2>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
               {s.hasWebhook ? "✓ A Discord channel is connected." : "Post Team updates to a Discord channel using a webhook."}
             </p>
@@ -95,7 +95,7 @@ const TeamSettings: pageWithLayout = () => {
             )}
           </Card>
           <Card className="lg:col-span-2">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Shift announcements</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Shift announcements</h2>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
               Post upcoming shifts and trainings (from Sessions) to Discord before they start, with who’s hosting and how many have signed up.
             </p>
@@ -132,7 +132,7 @@ const TeamSettings: pageWithLayout = () => {
             </p>
           </Card>
           <Card className="lg:col-span-2">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Customise Team</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Customise Team</h2>
             <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">Choose which Team tabs your workspace uses. Hidden tabs disappear from the menu for everyone; nothing is deleted.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {Object.entries(TAB_LABELS).map(([slug, label]) => {
@@ -157,7 +157,7 @@ const TeamSettings: pageWithLayout = () => {
             <p className="mt-2 text-xs text-zinc-500">Changes show in the menu after a page refresh.</p>
           </Card>
           <Card className="lg:col-span-2">
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Crewbase bot</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Crewbase bot</h2>
             {!bot ? (
               <p className="mt-2 text-sm text-zinc-500">Loading…</p>
             ) : !bot.available ? (

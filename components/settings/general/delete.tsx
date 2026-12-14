@@ -31,7 +31,8 @@ const DeleteWorkspace: FC<DeleteWorkspaceProps> = ({
     setIsDeleting(true);
     try {
       const res = await axios.delete(
-        `/api/workspace/${workspaceId}/settings/general/deletews`
+        `/api/workspace/${workspaceId}/settings/general/deletews`,
+        { data: { confirmName: inputValue } }
       );
 
       if (res.status === 200) {

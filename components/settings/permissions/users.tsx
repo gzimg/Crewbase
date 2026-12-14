@@ -424,7 +424,7 @@ const Button: FC<Props> = (props) => {
                                       leaveFrom="opacity-100"
                                       leaveTo="opacity-0"
                                     >
-                                      <Listbox.Options className="absolute z-10 w-full py-1 mt-1 overflow-auto text-base bg-white dark:bg-zinc-700 rounded-md shadow-lg max-h-60 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                                      <Listbox.Options className="absolute z-10 w-full py-1 mt-1 overflow-auto text-base bg-white dark:bg-zinc-700 rounded-md shadow-lg max-h-60 ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none">
                                         {workspace.roles
                                           .filter((role) => !role.isOwnerRole)
                                           .map((role) => (

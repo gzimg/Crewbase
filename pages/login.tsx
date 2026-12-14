@@ -9,6 +9,8 @@ import Router, { useRouter } from "next/router";
 import axios from "axios";
 import Input from "@/components/input";
 import Link from "next/link";
+import DiscordLoginButton from "@/components/discordlogin";
+import CrewBoard from "@/components/crewboard";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Dialog } from "@headlessui/react";
 import { IconX } from "@tabler/icons-react";
@@ -58,7 +60,6 @@ const Login: NextPage = () => {
     null
   );
 
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const usernameCheckTimeout = useRef<NodeJS.Timeout | null>(null);
   const [theme] = useRecoilState(themeState);
   const [mounted, setMounted] = useState(false);
@@ -110,6 +111,16 @@ const Login: NextPage = () => {
         case 'registrations_closed':
           message = 'New sign-ups are closed right now. Please try again later.';
           break;
+        case 'discord_not_linked':
+          message = 'That Discord account isn’t linked to Crewbase yet. Log in with Roblox or your password first, then link Discord on your account page.';
+          break;
+        case 'discord_failed':
+        case 'discord_cancelled':
+          message = 'Discord sign-in didn’t finish. Please try again.';
+          break;
+        case 'discord_unavailable':
+          message = 'Discord sign-in isn’t set up on this site yet.';
+          break;
         case 'account_suspended':
           message = 'Your account has been suspended. Please contact support for an appeal.';
           isSuspended = true;
@@ -129,163 +140,6 @@ const Login: NextPage = () => {
     }
   }, [router.isReady, router.query.error]);
 
-  useEffect(() => {
-    if (!mounted) return;
-    
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let animationId: number;
-    let time = 0;
-
-    type Firefly = {
-      x: number;
-      y: number;
-      radius: number;
-      speedX: number;
-      speedY: number;
-      glow: number;
-      phase: number;
-    };
-
-    let fireflies: Firefly[] = [];
-
-    const buildFireflies = () => {
-      const desktop = window.innerWidth >= 1024;
-      if (!desktop) {
-        fireflies = [];
-        return;
-      }
-
-      const count = Math.max(18, Math.min(42, Math.floor(window.innerWidth / 42)));
-      fireflies = Array.from({ length: count }, () => ({
-        x: Math.random() * window.innerWidth,
-        y: Math.random() * window.innerHeight,
-        radius: Math.random() * 2.2 + 1,
-        speedX: Math.random() * 0.45 + 0.18,
-        speedY: (Math.random() - 0.5) * 0.18,
-        glow: Math.random() * 0.35 + 0.4,
-        phase: Math.random() * Math.PI * 2,
-      }));
-    };
-
-    canvas.width = width;
-    canvas.height = height;
-    buildFireflies();
-
-    const animate = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-
-      time += 0.005;
-      const dark = isDarkModeRef.current;
-      
-      if (dark) {
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, "#0a0a0f");
-        bgGrad.addColorStop(0.3, "#1a1a2e");
-        bgGrad.addColorStop(0.6, "#16213e");
-        bgGrad.addColorStop(1, "#0f0f1a");
-        ctx.fillStyle = bgGrad;
-      } else {
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, "#a8edea");
-        bgGrad.addColorStop(0.5, "#fed6e3");
-        bgGrad.addColorStop(1, "#d299c2");
-        ctx.fillStyle = bgGrad;
-      }
-      ctx.fillRect(0, 0, width, height);
-      const waveCount = 4;
-      for (let w = 0; w < waveCount; w++) {
-        ctx.beginPath();
-        
-        const waveOffset = w * 0.5;
-        const amplitude = 30 + w * 15;
-        const frequency = 0.003 + w * 0.001;
-        const yBase = height * (0.5 + w * 0.12);
-        
-        ctx.moveTo(0, height);
-        
-        for (let x = 0; x <= width; x += 5) {
-          const y = yBase + 
-            Math.sin(x * frequency + time + waveOffset) * amplitude +
-            Math.sin(x * frequency * 2 + time * 1.5 + waveOffset) * (amplitude * 0.5);
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(width, height);
-        ctx.closePath();
-        const waveGrad = ctx.createLinearGradient(0, yBase - amplitude, width, yBase + amplitude);
-        const alpha = 0.15 - w * 0.03;
-        
-        if (dark) {
-          waveGrad.addColorStop(0, `rgba(99, 102, 241, ${alpha})`);
-          waveGrad.addColorStop(0.5, `rgba(139, 92, 246, ${alpha})`);
-          waveGrad.addColorStop(1, `rgba(59, 130, 246, ${alpha})`);
-        } else {
-          waveGrad.addColorStop(0, `rgba(244, 114, 182, ${alpha + 0.1})`);
-          waveGrad.addColorStop(0.5, `rgba(168, 85, 247, ${alpha + 0.1})`);
-          waveGrad.addColorStop(1, `rgba(99, 102, 241, ${alpha + 0.1})`);
-        }
-        ctx.fillStyle = waveGrad;
-        ctx.fill();
-      }
-
-      if (width >= 1024) {
-        fireflies.forEach((firefly, index) => {
-          firefly.x += firefly.speedX;
-          firefly.y += firefly.speedY + Math.sin(time * 5 + firefly.phase) * 0.12;
-
-          if (firefly.x - firefly.radius > width) {
-            firefly.x = -firefly.radius;
-            firefly.y = Math.random() * height;
-          }
-
-          if (firefly.y < 0) {
-            firefly.y = height;
-          } else if (firefly.y > height) {
-            firefly.y = 0;
-          }
-
-          const pulse = 0.65 + Math.sin(time * 8 + firefly.phase + index * 0.35) * 0.35;
-          const alpha = firefly.glow * pulse;
-          const glowRadius = firefly.radius * 5.5;
-
-          ctx.beginPath();
-          ctx.fillStyle = `rgba(255, 220, 102, ${alpha * 0.2})`;
-          ctx.arc(firefly.x, firefly.y, glowRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.fillStyle = `rgba(255, 232, 140, ${alpha})`;
-          ctx.arc(firefly.x, firefly.y, firefly.radius, 0, Math.PI * 2);
-          ctx.fill();
-        });
-      }
-
-      animationId = requestAnimationFrame(animate);
-    };
-    animate();
-
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      buildFireflies();
-    };
-    
-    window.addEventListener("resize", resize);
-    
-    return () => {
-      window.removeEventListener("resize", resize);
-      cancelAnimationFrame(animationId);
-    };
-  }, [mounted]);
 
   // Reset state when switching modes
   useEffect(() => {
@@ -491,34 +345,18 @@ const Login: NextPage = () => {
   );
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full"
-        style={{ zIndex: 0 }}
-      />
-      <div className="relative min-h-screen px-4 py-6 sm:px-6" style={{ zIndex: 1 }}>
-        <div className="pointer-events-none absolute left-10 top-8 hidden lg:block">
-          <img
-            src="/wlogo.svg"
-            alt="Crewbase"
-            className="h-12 w-auto drop-shadow-[0_8px_24px_rgba(15,23,42,0.18)]"
-          />
+    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <div className="relative flex min-h-screen flex-col px-5 py-6 sm:px-10">
+        <div className="flex items-center justify-between">
+          <Link href="/" aria-label="Crewbase home">
+            <img src="/logo.svg" alt="Crewbase" className="h-7 w-auto dark:hidden" />
+            <img src="/wlogo.svg" alt="Crewbase" className="hidden h-7 w-auto dark:block" />
+          </Link>
+          <ThemeToggle />
         </div>
-        <div className="mx-auto flex w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl items-center justify-center min-h-[calc(100vh-3rem)] py-4">
-          <div className="flex w-full items-center justify-center">
-            <div className="relative w-full rounded-[2rem] bg-white/90 p-5 shadow-[0_30px_80px_rgba(15,23,42,0.22)] backdrop-blur-md dark:bg-zinc-800/80 sm:p-8 lg:px-10 lg:py-12">
-              <div className="absolute right-5 top-5 sm:right-8 sm:top-8">
-                <ThemeToggle />
-              </div>
-              <div className="w-full lg:my-auto">
-              <div className="mb-3 sm:mb-4 flex justify-center">
-                <img
-                  src="/logo.svg"
-                  alt="Crewbase logo"
-                  className="h-7 w-auto sm:h-12"
-                />
-              </div>
+        <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
+            <div className="w-full">
+              <div className="w-full">
               {suspendedMessage && (
                 <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-900/30">
                   <p className="text-center text-sm font-medium text-red-800 dark:text-red-200">
@@ -527,24 +365,24 @@ const Login: NextPage = () => {
                 </div>
               )}
 
-              <div className="mb-3 sm:mb-6 flex justify-center space-x-8">
+              <div className="mb-8 inline-flex rounded-lg bg-zinc-200/70 p-1 dark:bg-zinc-900" role="tablist">
                 {["login", ...(oauthOnly ? [] : ["signup"])].map((m) => {
                   const isActive = mode === m;
-                  const activeClass =
-                    theme === "dark"
-                      ? "border-b-2 border-blue-600 text-blue-600"
-                      : "border-b-2 border-pink-500 text-pink-500";
                   return (
                     <button
                       key={m}
                       onClick={() => setMode(m as any)}
-                      className={`pb-2 font-semibold text-lg ${
-                        isActive ? activeClass : "text-zinc-500"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`rounded-md px-4 py-1.5 text-sm font-medium ${
+                        isActive
+                          ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-800 dark:text-white"
+                          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
                       }`}
                       type="button"
                       disabled={loading}
                     >
-                      {m === "login" ? "Login" : "Sign Up"}
+                      {m === "login" ? "Log in" : "Sign up"}
                     </button>
                   );
                 })}
@@ -552,11 +390,11 @@ const Login: NextPage = () => {
 
               {mode === "login" && (
                 <>
-                  <p className="mb-1 sm:mb-2 font-bold text-xl sm:text-3xl text-zinc-700 dark:text-white">
-                    👋 Welcome to Crewbase
-                  </p>
-                  <p className="mb-3 sm:mb-6 text-md text-zinc-600 dark:text-zinc-300">
-                    Login to your account to continue
+                  <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-zinc-900 dark:text-white">
+                    Welcome back
+                  </h1>
+                  <p className="mt-1.5 mb-7 text-[15px] text-zinc-500 dark:text-zinc-400">
+                    Log in to get back to your staff team.
                   </p>
 
                   {!oauthOnly && (
@@ -602,7 +440,7 @@ const Login: NextPage = () => {
                           <div className="flex items-center justify-between">
                             <Link
                               href="/forgot-password"
-                              className="text-sm text-blue-600 hover:underline"
+                              className="text-sm font-medium text-primary hover:underline"
                             >
                               Forgot password?
                             </Link>
@@ -612,7 +450,7 @@ const Login: NextPage = () => {
                               loading={loading}
                               disabled={loading}
                             >
-                              Login
+                              Log in
                             </Button>
                           </div>
 
@@ -654,6 +492,9 @@ const Login: NextPage = () => {
                       </form>
                     </FormProvider>
                   )}
+
+                  {/* Discord login (for accounts that have linked Discord) */}
+                  <DiscordLoginButton />
 
                   {isOAuth && oauthOnly && (
                     <div className="space-y-3">
@@ -711,7 +552,7 @@ const Login: NextPage = () => {
                               })}
                             />
                             {usernameCheckLoading && (
-                              <p className="mt-1 text-sm text-blue-500">
+                              <p className="mt-1 text-sm text-primary">
                                 Checking username...
                               </p>
                             )}
@@ -960,15 +801,15 @@ const Login: NextPage = () => {
               )}
               </div>
             </div>
-          </div>
         </div>
 
-        <p className="mx-auto mt-8 max-w-md text-center text-sm text-zinc-300">
+        <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
           Crewbase is based on Firefli, Orbit and Tovy, and is open source under GPL-3.0.{" "}
-          <Link href="/credits" className="underline">Credits</Link> ·{" "}
-          <a href={process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/TeamFirefli/firefli"} target="_blank" rel="noopener noreferrer" className="underline">Source code</a>
+          <Link href="/credits" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Credits</Link> ·{" "}
+          <a href={process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/TeamFirefli/firefli"} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Source code</a>
         </p>
       </div>
+      <CrewBoard />
     </div>
   );
 };

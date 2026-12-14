@@ -624,7 +624,7 @@ const EditSession: pageWithLayout<
                               className="text-zinc-500 dark:text-zinc-400"
                             />
                           </Listbox.Button>
-                          <Listbox.Options className="absolute z-50 w-full mt-1 overflow-auto bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-h-60 ring-1 ring-black ring-opacity-5 focus:outline-none">
+                          <Listbox.Options className="absolute z-50 w-full mt-1 overflow-auto bg-white dark:bg-zinc-800 rounded-lg shadow-lg max-h-60 ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none">
                             {games.map((game: { name: string; id: number }) => (
                               <Listbox.Option
                                 key={game.id}

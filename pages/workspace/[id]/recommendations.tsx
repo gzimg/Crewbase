@@ -797,7 +797,7 @@ const Recommendations: pageWithLayout<pageProps> = (props) => {
                   {externalSearchResults.length > 0 &&
                     searchResults.length === 0 && (
                       <div className="absolute z-10 mt-1 w-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg shadow-lg max-h-48 overflow-y-auto">
-                        <div className="px-3 py-1.5 text-xs text-zinc-400 uppercase tracking-wider">
+                        <div className="px-3 py-1.5 text-xs text-zinc-400">
                           Roblox Results
                         </div>
                         {externalSearchResults.map((u: any) => (

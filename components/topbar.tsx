@@ -106,9 +106,9 @@ const Topbar: NextPage = () => {
 	}
 
 	return (
-		<header className="sticky top-0 z-40 bg-white dark:bg-zinc-800">
+		<header className="sticky top-0 z-40 bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/80">
 			<div className="w-full px-3">
-				<div className="flex justify-between items-center h-12">
+				<div className="flex justify-between items-center h-[52px]">
 					<div className="flex items-center space-x-3">
 						{isInWorkspace && (
 							<Listbox
@@ -127,15 +127,15 @@ const Topbar: NextPage = () => {
 								}}
 							>
 								<div className="relative">
-									<Listbox.Button className="flex items-center gap-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors">
+									<Listbox.Button className="flex items-center gap-2 h-9 pl-1 pr-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
 										<div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
 											<img
 												src={workspace.groupThumbnail || "/favicon-32x32.png"}
 												alt=""
-												className="w-6 h-6 rounded object-cover"
+												className="w-7 h-7 rounded-md object-cover ring-1 ring-zinc-900/5 dark:ring-white/10"
 											/>
 										</div>
-										<span className="text-sm font-medium text-zinc-700 dark:text-zinc-200 max-w-[120px] truncate">
+										<span className="text-sm font-semibold text-zinc-900 dark:text-white max-w-[180px] truncate">
 											{workspace.groupName}
 										</span>
 										{partnerIds.includes(workspace.groupId) && <VerifiedBadge className="w-3.5 h-3.5" />}
@@ -151,7 +151,7 @@ const Topbar: NextPage = () => {
 										leaveFrom="transform opacity-100 scale-100"
 										leaveTo="transform opacity-0 scale-95"
 									>
-										<Listbox.Options className="absolute left-0 mt-2 w-64 origin-top-left rounded-lg bg-white dark:bg-zinc-800 shadow-lg ring-1 ring-white dark:ring-zinc-700 ring-opacity-5 focus:outline-none max-h-60 overflow-y-auto z-[100]">
+										<Listbox.Options className="absolute left-0 mt-2 w-64 origin-top-left rounded-xl bg-white dark:bg-zinc-900 shadow-xl ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none max-h-60 overflow-y-auto z-[100]">
 											<div className="p-2">
 												{login?.workspaces && login.workspaces.length > 1 ? (
 													login.workspaces
@@ -183,7 +183,7 @@ const Topbar: NextPage = () => {
 											<div className="border-t border-zinc-200 dark:border-zinc-700 p-2">
 												<button
 													type="button"
-													className="w-full flex items-center gap-3 px-3 py-2 cursor-pointer rounded-md transition duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-left"
+													className="w-full flex items-center gap-3 px-3 py-2 cursor-pointer rounded-md transition duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left"
 													onClick={(e) => {
 														e.preventDefault();
 														e.stopPropagation();
@@ -200,7 +200,7 @@ const Topbar: NextPage = () => {
 												<div className="border-t border-zinc-200 dark:border-zinc-700 p-2">
 													<button 
 														type="button"
-														className="w-full flex items-center gap-3 px-3 py-2 cursor-pointer rounded-md transition duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-left"
+														className="w-full flex items-center gap-3 px-3 py-2 cursor-pointer rounded-md transition duration-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left"
 														onMouseDown={(e) => {
 															e.preventDefault();
 															e.stopPropagation();
@@ -237,7 +237,7 @@ const Topbar: NextPage = () => {
 					{(login?.siteRole === "staff" || login?.siteRole === "admin") && (
 						<Link
 							href="/site/staff"
-							className={`hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-sm font-medium transition-colors ${router.pathname === "/site/staff" ? "bg-zinc-100 dark:bg-zinc-700 text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
+							className={`hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-sm font-medium transition-colors ${router.pathname === "/site/staff" ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
 						>
 							<IconHeadset className="h-4 w-4" aria-hidden="true" />
 							Site staff
@@ -246,7 +246,7 @@ const Topbar: NextPage = () => {
 					{login?.siteRole === "admin" && (
 						<Link
 							href="/site/admin"
-							className={`hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-sm font-medium transition-colors ${router.pathname === "/site/admin" ? "bg-zinc-100 dark:bg-zinc-700 text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700"}`}
+							className={`hidden sm:flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-sm font-medium transition-colors ${router.pathname === "/site/admin" ? "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-white" : "text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"}`}
 						>
 							<IconShieldLock className="h-4 w-4" aria-hidden="true" />
 							Site admin
@@ -257,8 +257,8 @@ const Topbar: NextPage = () => {
 							<Notification variant="topbar" />
 						</div>
 					)}						<Menu as="div" className="relative">
-						<Menu.Button className="relative flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors">
-							{hasNews && <span className="absolute left-1.5 top-1 z-10 h-2.5 w-2.5 rounded-full bg-[#F28C28] ring-2 ring-white dark:ring-zinc-800" aria-label="There’s something new in Crewbase" />}
+						<Menu.Button className="relative flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+							{hasNews && <span className="absolute left-1.5 top-1 z-10 h-2.5 w-2.5 rounded-full bg-[#F28C28] ring-2 ring-white dark:ring-zinc-950" aria-label="There’s something new in Crewbase" />}
 							<div className={`h-7 w-7 rounded-full ${getRandomBg(login?.userId)} flex items-center justify-center overflow-hidden`}>
 								<img
 									src={login?.thumbnail}
@@ -281,7 +281,7 @@ const Topbar: NextPage = () => {
 							leaveFrom="transform opacity-100 scale-100"
 							leaveTo="transform opacity-0 scale-95"
 						>
-							<Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-lg bg-white dark:bg-zinc-800 shadow-lg ring-1 ring-white dark:ring-zinc-700 ring-opacity-5 focus:outline-none">
+							<Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl bg-white dark:bg-zinc-900 shadow-xl ring-1 ring-zinc-900/5 dark:ring-white/10 focus:outline-none">
 								<div className="p-2">
 									<div className="px-3 py-2">
 										<div className="flex items-center space-x-3">
@@ -312,7 +312,7 @@ const Topbar: NextPage = () => {
 											{({ active }) => (
 												<button
 													onClick={() => router.push("/site/staff")}
-													className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} sm:hidden group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+													className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} sm:hidden group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 												>
 													<IconHeadset className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 													<span className="text-zinc-700 dark:text-zinc-200">Site staff</span>
@@ -325,7 +325,7 @@ const Topbar: NextPage = () => {
 											{({ active }) => (
 												<button
 													onClick={() => router.push("/site/admin")}
-													className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} sm:hidden group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+													className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} sm:hidden group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 												>
 													<IconShieldLock className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 													<span className="text-zinc-700 dark:text-zinc-200">Site admin</span>
@@ -338,7 +338,7 @@ const Topbar: NextPage = () => {
 										{({ active }) => (
 											<button
 												onClick={() => router.push("/account")}
-												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 											>
 												<IconUserCircle className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 												<span className="text-zinc-700 dark:text-zinc-200">Your account</span>
@@ -349,7 +349,7 @@ const Topbar: NextPage = () => {
 										{({ active }) => (
 											<button
 												onClick={() => router.push(isInWorkspace && router.query.id ? `/report?workspace=${router.query.id}` : "/report")}
-												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 											>
 												<IconFlag className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 												<span className="text-zinc-700 dark:text-zinc-200">Report a problem</span>
@@ -360,7 +360,7 @@ const Topbar: NextPage = () => {
 										{({ active }) => (
 											<button
 												onClick={() => { setHasNews(false); router.push("/changelog"); }}
-												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 											>
 												<IconSparkles className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 												<span className="flex-1 text-left text-zinc-700 dark:text-zinc-200">What’s new</span>
@@ -372,7 +372,7 @@ const Topbar: NextPage = () => {
 										{({ active }) => (
 											<button
 												onClick={() => router.push("/credits")}
-												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
+												className={`${active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 											>
 												<IconHeart className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 												<span className="text-zinc-700 dark:text-zinc-200">Credits & source code</span>
@@ -385,7 +385,7 @@ const Topbar: NextPage = () => {
 											<button
 												onClick={logout}
 												className={`${
-													active ? 'bg-zinc-100 dark:bg-zinc-700' : ''
+													active ? 'bg-zinc-100 dark:bg-zinc-700/60' : ''
 												} group flex w-full items-center rounded-md px-3 py-2 text-sm`}
 											>
 												<IconLogout className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />

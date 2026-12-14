@@ -28,7 +28,7 @@ const Spotlight: pageWithLayout = () => {
           ) : (
             <Card><p className="text-sm text-zinc-600 dark:text-zinc-300">✓ You’ve nominated someone this month. You can still vote for other nominations.</p></Card>
           )}
-          <h2 className="pt-2 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">{monthName} nominations</h2>
+          <h2 className="pt-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">{monthName} nominations</h2>
           {!t.loading && current.length === 0 && <Empty>No nominations yet this month.</Empty>}
           {current.map((n, i) => {
             const voted = (n.voters || []).includes(t.me.id);
@@ -50,7 +50,7 @@ const Spotlight: pageWithLayout = () => {
           })}
         </div>
         <Card>
-          <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Hall of fame</h2>
+          <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hall of fame</h2>
           {winners.length === 0 ? (
             <p className="mt-3 text-sm text-zinc-500">No winners yet.</p>
           ) : (

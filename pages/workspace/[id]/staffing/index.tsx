@@ -40,7 +40,7 @@ const StaffingOverview: pageWithLayout = () => {
           </div>
 
           <section>
-            <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Hiring pipeline</h2>
+            <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Hiring pipeline</h2>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {Object.entries(STAGE_LABELS).map(([k, label]) => (
                 <Link key={k} href={`/workspace/${id}/staffing/candidates`} className="rounded-xl border border-zinc-200 bg-white p-3 text-center dark:border-zinc-700 dark:bg-zinc-800">
@@ -53,7 +53,7 @@ const StaffingOverview: pageWithLayout = () => {
 
           <div className="grid gap-6 lg:grid-cols-2">
             <section>
-              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Headcount vs target</h2>
+              <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Headcount vs target</h2>
               {d.headcount.length === 0 ? <Empty>No targets yet. Set them under Headcount.</Empty> : (
                 <Card className="space-y-3">
                   {d.headcount.map((h: any) => {
@@ -70,7 +70,7 @@ const StaffingOverview: pageWithLayout = () => {
               )}
             </section>
             <section>
-              <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Shift coverage, next 7 days</h2>
+              <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Shift coverage, next 7 days</h2>
               {d.coverage.length === 0 ? <Empty>No sessions in the next 7 days.</Empty> : (
                 <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">
                   {d.coverage.slice(0, 10).map((c: any) => (
@@ -86,7 +86,7 @@ const StaffingOverview: pageWithLayout = () => {
           </div>
 
           <section>
-            <h2 className="mb-3 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Upcoming interviews</h2>
+            <h2 className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Upcoming interviews</h2>
             {d.upcomingInterviews.length === 0 ? <Empty>No interviews scheduled.</Empty> : (
               <Card className="divide-y divide-zinc-200 p-0 dark:divide-zinc-700">
                 {d.upcomingInterviews.map((i: any) => (

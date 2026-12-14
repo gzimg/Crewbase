@@ -44,7 +44,7 @@ const Insights: pageWithLayout = () => {
             <Card><p className="text-2xl font-bold text-zinc-900 dark:text-white">{data.quietWithoutNotice.length}</p><p className="text-xs text-zinc-500">Quiet for 14+ days with no notice</p></Card>
           </div>
           <Card>
-            <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Team total by week</h2>
+            <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Team total by week</h2>
             <div className="mt-4 flex h-40 items-end gap-4" role="img" aria-label="Team time in game for each of the last four weeks">
               {[3, 2, 1, 0].map((i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-2">
@@ -57,7 +57,7 @@ const Insights: pageWithLayout = () => {
           </Card>
           {data.mightBeOverdoingIt?.length > 0 && (
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Might be overdoing it</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Might be overdoing it</h2>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                 Much more time in game than their usual, or very long weeks back to back. Staff burnout is real: a thank-you and a reminder that breaks are okay go a long way.
               </p>
@@ -72,7 +72,7 @@ const Insights: pageWithLayout = () => {
           )}
           {data.quietWithoutNotice.length > 0 && (
             <Card>
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">Gone quiet, no notice</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Gone quiet, no notice</h2>
               <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">No time in game for 14 days and no approved inactivity notice. Worth a friendly check-in.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {data.quietWithoutNotice.map((m: any) => (
@@ -85,7 +85,7 @@ const Insights: pageWithLayout = () => {
           )}
           <Card className="p-0">
             <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-5 py-3 dark:border-zinc-700">
-              <h2 className="text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">By member</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">By member</h2>
               <input aria-label="Search members" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className={`${inputClass} max-w-[200px]`} />
             </div>
             <div className="overflow-x-auto">
