@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-14-homepage",
+    at: "2026-12-14T19:30:00.000Z",
+    tag: "improved",
+    title: "A brand-new homepage",
+    body: "The crewbase.dev homepage has been rebuilt from scratch. It now shows a promotion path climbing a group's rank ladder, walks through a week on a staff team, and has a Staff Passport, a Discord bot example, a grouped list of features and a simpler FAQ.",
+  },
+  {
     id: "2026-12-14-discord-login",
     at: "2026-12-14T18:30:00.000Z",
     tag: "fixed",
