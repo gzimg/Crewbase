@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-14-discord-login",
+    at: "2026-12-14T18:30:00.000Z",
+    tag: "fixed",
+    title: "Continue with Discord is back",
+    body: "The files behind “Continue with Discord” on the login page were missing, which also stopped the site from updating. They’re back, so you can log in or sign up with a linked Discord account again.",
+  },
+  {
     id: "2026-12-13-redesign",
     at: "2026-12-13T21:00:00.000Z",
     tag: "improved",
