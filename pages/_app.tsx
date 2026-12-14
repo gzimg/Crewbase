@@ -30,6 +30,7 @@ import {
 } from "chart.js";
 import { themeState } from "@/state/theme";
 import AuthProvider from "@/components/AuthProvider";
+import RouteProgress from "@/components/routeprogress";
 import HelpWidget from "@/components/helpwidget";
 import CommandPalette from "@/components/commandpalette";
 import axios from "axios";
@@ -168,13 +169,17 @@ function InstanceError({ missing }: { missing: string[] }) {
   );
 }
 
+function PlainLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
+}
+
 function MyApp({ Component, pageProps }: AppPropsWithLayout) {
   const [loading, setLoading] = useState(true);
   const [instanceError, setInstanceError] = useState<string[] | null>(null);
   const router = useRouter();
-  const Layout =
-    Component.layout ||
-    (({ children }: { children: React.ReactNode }) => <>{children}</>);
+  // A page without its own layout gets PlainLayout. It must be the same component
+  // every render, or React would rebuild the whole page whenever the app re-renders.
+  const Layout = Component.layout || PlainLayout;
 
   // Check instance configuration on mount
   useEffect(() => {
@@ -225,6 +230,7 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
           <title>Crewbase</title>
         </Head>
 
+        <RouteProgress />
         <AuthProvider loading={loading} setLoading={setLoading} />
         <Initializer />
         <ThemeHandler />
@@ -234,7 +240,13 @@ function MyApp({ Component, pageProps }: AppPropsWithLayout) {
 
         {!loading || PUBLIC_PAGES.includes(router.pathname) ? (
           <Layout>
-            <Component {...pageProps} />
+            {Component.layout ? (
+              <Component {...pageProps} />
+            ) : (
+              <div key={router.pathname} className="cb-page">
+                <Component {...pageProps} />
+              </div>
+            )}
           </Layout>
         ) : (
           <div className="flex h-screen dark:bg-zinc-900">

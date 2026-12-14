@@ -7,6 +7,7 @@ import Topbar from "@/components/topbar";
 import BottomBar from "@/components/bottombar";
 import type { LayoutProps } from "@/layoutTypes";
 import axios from "axios";
+import { workspaceCache, loadWorkspace } from "@/lib/workspacePreload";
 import { useRecoilState } from "recoil";
 import { workspacestate } from "@/state";
 import { loginState } from "@/state";
@@ -149,7 +150,6 @@ const DARK_SAVED_VIEW_ICONS: { [key: string]: any } = {
 };
 
 
-const workspaceCache = new Map<string, { at: number; data: any }>();
 
 const workspace: LayoutProps = ({ children }) => {
 	const [workspace, setWorkspace] = useRecoilState(workspacestate);
@@ -314,8 +314,16 @@ const workspace: LayoutProps = ({ children }) => {
 	}, [router.query.id]);
 
 	useEffect(() => {
-		router.events.on("routeChangeStart", () => setLoading(true));
-		router.events.on("routeChangeComplete", () => setLoading(false));
+		const start = () => setLoading(true);
+		const done = () => setLoading(false);
+		router.events.on("routeChangeStart", start);
+		router.events.on("routeChangeComplete", done);
+		router.events.on("routeChangeError", done);
+		return () => {
+			router.events.off("routeChangeStart", start);
+			router.events.off("routeChangeComplete", done);
+			router.events.off("routeChangeError", done);
+		};
 	}, [router.events]);
 
 	// Load the workspace once per workspace (not on every page change). A cached copy
@@ -326,12 +334,11 @@ const workspace: LayoutProps = ({ children }) => {
 		const hit = workspaceCache.get(id);
 		if (hit) setWorkspace(hit.data);
 		if (hit && Date.now() - hit.at < 60_000) return;
-		axios
-			.get("/api/workspace/" + id)
-			.then((res) => {
-				workspaceCache.set(id, { at: Date.now(), data: res.data.workspace });
-				setWorkspace(res.data.workspace);
-			})
+		try {
+			localStorage.setItem("lastWorkspace", id);
+		} catch {}
+		loadWorkspace(id)
+			.then((ws) => setWorkspace(ws))
 			.catch((e: any) => {
 				workspaceCache.delete(id);
 				// Locked by Crewbase staff: tell the user why they were sent back
@@ -904,7 +911,10 @@ const workspace: LayoutProps = ({ children }) => {
 								</button>
 							</div>
 						)}
-						{children}
+						{/* Re-keyed per page so each page plays the short enter animation */}
+						<div key={router.pathname} className="cb-page h-full">
+							{children}
+						</div>
 						{newFeatsDone && router.query.id && (
 							<WorkspaceBirthdayPrompt workspaceId={router.query.id as string} />
 						)}

@@ -2,8 +2,8 @@ import Head from "next/head";
 import Link from "next/link";
 import { IconBrandDiscord, IconCheck, IconChevronDown, IconCircleDashed } from "@tabler/icons-react";
 
-export type LandingMode = "login" | "setup" | "loggedIn";
-type LandingProps = { mode: LandingMode; displayName?: string; avatar?: string };
+export type LandingMode = "checking" | "login" | "setup" | "loggedIn";
+type LandingProps = { mode: LandingMode; displayName?: string; avatar?: string; workspaceHref?: string };
 
 const SOURCE = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/TeamFirefli/firefli";
 const DISCORD = process.env.NEXT_PUBLIC_DISCORD_INVITE || "";
@@ -168,12 +168,15 @@ function BotExchange() {
 /* Page                                                               */
 /* ------------------------------------------------------------------ */
 
-export default function Landing({ mode, displayName, avatar }: LandingProps) {
+export default function Landing({ mode, displayName, avatar, workspaceHref = "/workspaces" }: LandingProps) {
   const primary =
     mode === "loggedIn"
-      ? { href: "/workspaces", label: "Open your workspace" }
+      ? { href: workspaceHref, label: "Open your workspace" }
       : mode === "setup"
       ? { href: "/welcome", label: "Set up Crewbase" }
+      : mode === "checking"
+      ? // Still checking who's here: /workspaces sends people to the right place either way
+        { href: "/workspaces", label: "Get started free" }
       : { href: "/login", label: "Get started free" };
 
   const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#D66C18] px-5 py-3 font-semibold text-white hover:bg-[#e27a26]";
@@ -209,10 +212,12 @@ export default function Landing({ mode, displayName, avatar }: LandingProps) {
             <Link href="/bot" className="hidden rounded-lg px-3 py-2 text-zinc-400 hover:text-white md:block">Discord bot</Link>
             <Link href="/help" className="hidden rounded-lg px-3 py-2 text-zinc-400 hover:text-white md:block">Help</Link>
             {mode === "loggedIn" ? (
-              <Link href="/workspaces" className="ml-2 flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-1.5 font-medium text-white hover:bg-white/[0.1]">
+              <Link href={workspaceHref} className="ml-2 flex items-center gap-2 rounded-lg bg-white/[0.06] px-3 py-1.5 font-medium text-white hover:bg-white/[0.1]">
                 {avatar && <img src={avatar} alt="" aria-hidden="true" className="h-6 w-6 rounded-full bg-zinc-700" />}
                 <span className="max-w-[140px] truncate">{displayName || "Your workspaces"}</span>
               </Link>
+            ) : mode === "checking" ? (
+              <span className="ml-2 h-9 w-28" aria-hidden="true" />
             ) : (
               <>
                 <Link href="/login" className="rounded-lg px-3 py-2 font-medium text-white hover:bg-white/5">Log in</Link>

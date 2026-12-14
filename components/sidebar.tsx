@@ -330,6 +330,18 @@ const Sidebar: NextPage = () => {
 
   const sections = getSections();
 
+  // Load the code for every section in the background once the workspace is idle,
+  // so clicking around the sidebar opens pages instantly.
+  const sectionHrefs = sections.map((sec: any) => sec.href).filter(Boolean).join("|");
+  useEffect(() => {
+    if (!workspace.groupId) return;
+    const run = () => sectionHrefs.split("|").forEach((h) => h && router.prefetch(h).catch(() => {}));
+    const w = window as any;
+    const handle = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 3000 }) : setTimeout(run, 1500);
+    return () => (w.cancelIdleCallback ? w.cancelIdleCallback(handle) : clearTimeout(handle));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionHrefs, workspace.groupId]);
+
   // Keep pages array for backward compatibility
   const pages: {
     name: string

@@ -8,7 +8,7 @@ import axios from "axios";
 let inflight: { at: number; promise: Promise<any> } | null = null;
 
 export function fetchMe(): Promise<any> {
-  if (inflight && Date.now() - inflight.at < 5000) return inflight.promise;
+  if (inflight && Date.now() - inflight.at < 30000) return inflight.promise;
   const promise = axios.get("/api/@me");
   inflight = { at: Date.now(), promise };
   // Errors shouldn't be cached for long

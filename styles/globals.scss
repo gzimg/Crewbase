@@ -238,3 +238,25 @@ input, select, textarea { accent-color: rgb(var(--group-theme, 214 108 24)); }
 
 /* Headings a touch tighter, numbers line up */
 h1, h2, h3 { letter-spacing: -0.012em; }
+
+/* ---------- Page change animation (update 55) ---------- */
+/* Each new page eases in: a quick fade with a small upward settle. */
+@keyframes cb-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.cb-page { animation: cb-page-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Loading bar along the top while a page loads */
+@keyframes cb-progress-run {
+  0% { width: 0; }
+  30% { width: 45%; }
+  100% { width: 85%; }
+}
+.cb-progress-run { animation: cb-progress-run 2.4s cubic-bezier(0.1, 0.6, 0.3, 1) forwards; }
+.cb-progress-done { width: 100%; opacity: 0; transition: opacity 250ms ease 100ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-page { animation: none; }
+  .cb-progress-run { animation: none; width: 60%; }
+}

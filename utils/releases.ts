@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-14-faster-open",
+    at: "2026-12-14T20:00:00.000Z",
+    tag: "improved",
+    title: "Your workspace opens in one click",
+    body: "“Open your workspace” on the homepage and logging in now take you straight to the workspace you used last, with no stop at the workspace list. Your workspace starts loading as soon as the homepage knows who you are, and sidebar pages load in the background so they open instantly. The Back button no longer bounces you forward again. Pages also ease in with a short animation, and a thin bar along the top shows when a page is loading.",
+  },
+  {
     id: "2026-12-14-homepage",
     at: "2026-12-14T19:30:00.000Z",
     tag: "improved",

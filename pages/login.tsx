@@ -11,6 +11,7 @@ import Input from "@/components/input";
 import Link from "next/link";
 import DiscordLoginButton from "@/components/discordlogin";
 import CrewBoard from "@/components/crewboard";
+import { preloadWorkspace, workspaceHome, workspaceIdFromPath } from "@/lib/workspacePreload";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Dialog } from "@headlessui/react";
 import { IconX } from "@tabler/icons-react";
@@ -242,7 +243,10 @@ const Login: NextPage = () => {
       }
       const { data: res } = req;
       setLogin({ ...res.user, workspaces: res.workspaces });
-      Router.push("/workspaces");
+      // Go straight to their workspace instead of stopping at the list first
+      const target = workspaceHome(res.workspaces);
+      preloadWorkspace(workspaceIdFromPath(target));
+      Router.replace(target);
     } catch (e: any) {
       const msg = e.response?.data?.error || "Something went wrong";
       const status = e.response?.status;

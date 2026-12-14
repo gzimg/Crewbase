@@ -24,6 +24,7 @@ import {
 import { createWorkspaceModalState } from "@/state";
 import VerifiedBadge from "@/components/partners";
 import { usePartners } from "@/hooks/usePartners";
+import { preloadWorkspace, workspaceHome, workspaceIdFromPath } from "@/lib/workspacePreload";
 
 const Home: NextPage = () => {
   const [login, setLogin] = useRecoilState(loginState);
@@ -35,8 +36,10 @@ const Home: NextPage = () => {
   const { partnerIds } = usePartners();
   const [authChecked, setAuthChecked] = useState(false);
 
+  const [redirecting, setRedirecting] = useState(false);
   const gotoWorkspace = (id: number) => {
     localStorage.setItem("lastWorkspace", id.toString());
+    preloadWorkspace(id);
     router.push(`/workspace/${id}`);
   };
 
@@ -112,19 +115,14 @@ const Home: NextPage = () => {
           const manualNav = params.get("home") === "true" || params.get("locked") === "1";
 
           if (!manualNav) {
-            if (req.data.workspaces?.length === 1) {
-              router.push(`/workspace/${req.data.workspaces[0].groupId}`);
-              return;
-            }
-
-            const lastWorkspace = localStorage.getItem("lastWorkspace");
-            if (
-              lastWorkspace &&
-              req.data.workspaces?.some(
-                (ws: any) => ws.groupId.toString() === lastWorkspace,
-              )
-            ) {
-              router.push(`/workspace/${lastWorkspace}`);
+            // Go straight to their workspace. replace() (not push) so the Back
+            // button doesn't land here and bounce them forward again.
+            const target = workspaceHome(req.data.workspaces);
+            const targetId = workspaceIdFromPath(target);
+            if (targetId) {
+              preloadWorkspace(targetId);
+              setRedirecting(true);
+              router.replace(target);
               return;
             }
           }
@@ -152,8 +150,8 @@ const Home: NextPage = () => {
   };
 
   // Avoid flashing the workspace list before we know whether the visitor is logged in
-  if (!authChecked) {
-    return <div className="min-h-screen bg-white dark:bg-[#0c1324]" />;
+  if (!authChecked || redirecting) {
+    return <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900" />;
   }
 
   return (
