@@ -1,156 +1,47 @@
-import { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withSessionRoute } from "@/lib/withSession";
+import { sessionRoute, fail, uuidParam } from "@/lib/sessions/route";
+import { can, kindOf } from "@/lib/sessions/access";
+import { findSession, SESSION_INCLUDE, toJson } from "@/lib/sessions/queries";
+import { logSession, audit } from "@/lib/sessions/log";
 
-export default withSessionRoute(
-  async (req: NextApiRequest, res: NextApiResponse) => {
-    if (req.method !== "POST" && req.method !== "DELETE") {
-      return res.status(405).json({ error: "Method not allowed" });
+/**
+ * Set or clear a session's tag.
+ * POST or DELETE { sessionId, sessionTagId? } → { success, session }
+ * (The [sid] in the URL is the schedule; the session comes from the body, as the screens send it.)
+ */
+async function setTag({ req, res, workspaceId, userId, access }: any) {
+  const session = await findSession(workspaceId, uuidParam(req.body?.sessionId, "session"));
+  if (!can(access, session.type, "assign_tag")) fail(403, "You don't have permission to tag this kind of session");
+
+  const tagId: string | null = req.method === "DELETE" || !req.body?.sessionTagId ? null : uuidParam(req.body.sessionTagId, "tag");
+  let tagName: string | null = null;
+  if (tagId) {
+    const tag = await prisma.sessionTag.findFirst({ where: { id: tagId, workspaceGroupId: workspaceId } });
+    if (!tag) fail(404, "Tag not found");
+    if (tag!.allowedTypes.length && !tag!.allowedTypes.includes(kindOf(session.type))) {
+      fail(400, "This tag isn't available for this kind of session");
     }
-
-    const { id, sid } = req.query;
-    const { sessionId, sessionTagId } = req.body;
-
-    if (!sessionId) {
-      return res.status(400).json({ error: "Missing session ID" });
-    }
-
-    try {
-      const userId = (req as any).session?.userid;
-      if (!userId) {
-        return res.status(401).json({ error: "Unauthorized" });
-      }
-      const user = await prisma.user.findFirst({
-        where: { userid: BigInt(userId) },
-        include: {
-          roles: { where: { workspaceGroupId: parseInt(id as string) } },
-          workspaceMemberships: {
-            where: { workspaceGroupId: parseInt(id as string) },
-          },
-        },
-      });
-
-      const membership = user?.workspaceMemberships?.[0];
-      const isAdmin = membership?.isAdmin || false;
-      const userRole = user?.roles?.[0];
-
-      // Check if user has assign_tag permission for this session type
-      const session = await prisma.session.findUnique({
-        where: { id: sessionId },
-        include: {
-          sessionType: true,
-          sessionTag: true,
-        },
-      });
-
-      if (!session) {
-        return res.status(404).json({ error: "Session not found" });
-      }
-
-      const sessionType = session.type || "other";
-      const hasAssignTagPermission =
-        isAdmin ||
-        userRole?.permissions.includes(`sessions_${sessionType}_assign_tag`) ||
-        userRole?.permissions.includes("admin");
-
-      if (!hasAssignTagPermission) {
-        return res.status(403).json({
-          error: "You don't have permission to assign tags to this session type",
-        });
-      }
-
-      if (sessionTagId) {
-        const tag = await prisma.sessionTag.findFirst({
-          where: {
-            id: sessionTagId,
-            workspaceGroupId: parseInt(id as string),
-          },
-        });
-
-        if (!tag) {
-          return res.status(404).json({ error: "Tag not found" });
-        }
-
-        const sessionCategory = session.type || "other";
-        if (
-          tag.allowedTypes.length > 0 &&
-          !tag.allowedTypes.includes(sessionCategory)
-        ) {
-          return res.status(400).json({
-            error: "This tag is not available for this session type",
-          });
-        }
-      }
-
-      const oldTagName = session.sessionTag?.name || null;
-      const oldTagId = session.sessionTagId;
-      const updatedSession = await prisma.session.update({
-        where: { id: sessionId },
-        data: {
-          sessionTagId: sessionTagId || null,
-        },
-        include: {
-          sessionType: true,
-          sessionTag: true,
-          owner: true,
-          users: {
-            include: {
-              user: true,
-            },
-          },
-        },
-      });
-
-      const action = sessionTagId ? "tag_assigned" : "tag_removed";
-      const newTagName = updatedSession.sessionTag?.name || null;
-      await prisma.sessionLog.create({
-        data: {
-          sessionId: session.id,
-          actorId: BigInt(userId),
-          action: action,
-          metadata: {
-            oldTag: oldTagName ? { id: oldTagId, name: oldTagName } : null,
-            newTag: newTagName
-              ? { id: sessionTagId, name: newTagName }
-              : null,
-            sessionType: session.sessionType.name,
-          },
-        },
-      });
-
-      try {
-        const { logAudit } = await import("@/utils/logs");
-        const auditAction = sessionTagId
-          ? "session.tag.assign"
-          : "session.tag.remove";
-        await logAudit(
-          Number(id),
-          Number(userId),
-          auditAction,
-          `session:${session.id}`,
-          {
-            sessionId: session.id,
-            oldTag: oldTagName,
-            newTag: newTagName,
-          }
-        );
-      } catch (e) {
-        console.error("Failed to log audit:", e);
-      }
-
-      return res.status(200).json({
-        success: true,
-        session: JSON.parse(
-          JSON.stringify(updatedSession, (key, value) =>
-            typeof value === "bigint" ? value.toString() : value
-          )
-        ),
-      });
-    } catch (error) {
-      console.error("Error updating session tag:", error);
-      return res
-        .status(500)
-        .json({ error: "Failed to update session tag" });
-    }
+    tagName = tag!.name;
   }
-);
+
+  const updated = await prisma.session.update({
+    where: { id: session.id },
+    data: { sessionTagId: tagId },
+    include: SESSION_INCLUDE,
+  });
+
+  const oldTag = session.sessionTag ? { id: session.sessionTagId, name: session.sessionTag.name } : null;
+  const newTag = tagId ? { id: tagId, name: tagName } : null;
+  await logSession(session.id, userId, tagId ? "tag_assigned" : "tag_removed", {
+    metadata: { oldTag, newTag, sessionType: session.sessionType.name },
+  });
+  await audit(workspaceId, userId, tagId ? "session.tag.assign" : "session.tag.remove", `session:${session.id}`, {
+    sessionId: session.id,
+    oldTag: oldTag?.name || null,
+    newTag: tagName,
+  });
+
+  return res.status(200).json({ success: true, session: toJson(updated) });
+}
+
+export default sessionRoute({ POST: setTag, DELETE: setTag });

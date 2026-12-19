@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-18-sessions-calendar",
+    at: "2026-12-19T01:00:00.000Z",
+    tag: "new",
+    title: "Sessions in your calendar, and no more double-booking",
+    body: "Click “Add to calendar” on the Sessions page to get a private link for Google Calendar, Apple Calendar or Outlook. Sessions you host or have a role in show up automatically, with a reminder 15 minutes before. Crewbase also warns you before booking someone into two sessions at the same time.",
+  },
+  {
+    id: "2026-12-18-sessions-rebuilt",
+    at: "2026-12-19T00:59:00.000Z",
+    tag: "improved",
+    title: "Sessions rebuilt for Crewbase",
+    body: "We rewrote the code behind sessions from the ground up. Every action now checks that the session belongs to your workspace, someone else's host spot or role can't be taken without the right permission, session history is recorded by Crewbase itself so it can't be faked, and people with more than one role keep the permissions from all of them. Session lists no longer include other members' birthdays. In-app “What's new” panels now show Crewbase's own updates.",
+  },
+  {
     id: "2026-12-18-source",
     at: "2026-12-19T00:30:00.000Z",
     tag: "fixed",

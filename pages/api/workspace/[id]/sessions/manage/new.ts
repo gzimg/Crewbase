@@ -1,134 +1,66 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from "next";
-import prisma, { SessionType } from "@/utils/database";
-import { withPermissionCheck } from "@/utils/permissionsManager";
-import { sessionTypeStatusSchema, sessionTypeSlotSchema, validateJsonData } from "@/utils/jsonValidation";
+import prisma from "@/utils/database";
 import { z } from "zod/v4";
+import { sessionRoute, fail, textParam, intParam } from "@/lib/sessions/route";
+import { canAny } from "@/lib/sessions/access";
+import { toJson } from "@/lib/sessions/queries";
+import { audit } from "@/lib/sessions/log";
+import { sessionTypeStatusSchema, sessionTypeSlotSchema } from "@/utils/jsonValidation";
 
-const sessionTypeCreationLimits: { [key: string]: { count: number; resetTime: number } } = {};
-function checkSessionTypeCreationRateLimit(req: NextApiRequest, res: NextApiResponse): boolean {
-  const workspaceId = req.query?.id || 'unknown';
-  const userId = (req as any).session?.userid || 'anonymous';
-  const key = `workspace:${workspaceId}:user:${userId}`;
-  const now = Date.now();
-  const windowMs = 60 * 1000;
-  const maxRequests = 3;
+/**
+ * Create a session type (the template sessions are made from).
+ * POST { name, description?, gameId?, slots[], statues?[], schedule? { enabled, days, hours, minutes, allowUnscheduled } }
+ * → { success, session }   (the new session type, named "session" for the screens)
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!canAny(access, "scheduled") && !canAny(access, "unscheduled")) fail(403, "You don't have permission to create sessions");
+      const body = req.body || {};
+      const name = textParam(body.name, "Name", 100);
+      const description = textParam(body.description, "Description", 2000, false) || null;
 
-  let entry = sessionTypeCreationLimits[key];
-  if (!entry || now >= entry.resetTime) {
-    entry = { count: 0, resetTime: now + windowMs };
-    sessionTypeCreationLimits[key] = entry;
-  }
+      const slots = z.array(sessionTypeSlotSchema).max(50).safeParse(body.slots);
+      if (!slots.success) fail(400, "Invalid roles");
+      if (!slots.data!.some((s) => s.hostRole === "primary")) fail(400, "Add at least one host role");
+      const statues = body.statues === undefined ? [] : z.array(sessionTypeStatusSchema).max(20).safeParse(body.statues);
+      if (!Array.isArray(statues) && !statues.success) fail(400, "Invalid statuses");
 
-  entry.count++;
-  if (entry.count > maxRequests) {
-    res.status(429).json({
-      success: false,
-      error: 'Too many session type creation attempts. Please wait a moment before creating another session type.'
-    });
-    return false;
-  }
-  return true;
-}
+      const gameId = body.gameId ? String(body.gameId) : "";
+      if (gameId && !/^\d{1,20}$/.test(gameId)) fail(400, "Invalid game ID");
 
-type Data = {
-  success: boolean;
-  error?: string;
-  session?: SessionType;
-  sessionsCreated?: number;
-};
+      const s = body.schedule || {};
+      const schedule =
+        s.enabled && Array.isArray(s.days) && s.days.length
+          ? {
+              create: [
+                {
+                  Days: Array.from(new Set<number>(s.days.map((d: unknown) => intParam(d, "day", 0, 6)))),
+                  Hour: intParam(s.hours, "hour", 0, 23),
+                  Minute: intParam(s.minutes, "minute", 0, 59),
+                },
+              ],
+            }
+          : undefined;
 
-export default withPermissionCheck(handler, [
-  "sessions_shift_scheduled",
-  "sessions_shift_unscheduled",
-  "sessions_training_scheduled",
-  "sessions_training_unscheduled",
-  "sessions_event_scheduled",
-  "sessions_event_unscheduled",
-  "sessions_other_scheduled",
-  "sessions_other_unscheduled"
-]);
+      const count = await prisma.sessionType.count({ where: { workspaceGroupId: workspaceId } });
+      if (count >= 500) fail(400, "This workspace has too many session types. Delete some old ones first.");
 
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (!checkSessionTypeCreationRateLimit(req, res)) return;
-  
-  if (req.method !== "POST")
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });  const { name, description, schedule, slots, statues } =
-    req.body;
-
-  if (!name)
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing required fields" });
-
-  if (statues && Array.isArray(statues)) {
-    const statusResult = z.array(sessionTypeStatusSchema).safeParse(statues);
-    if (!statusResult.success) {
-      return res.status(400).json({ success: false, error: "Invalid status format" });
-    }
-  }
-  if (slots && Array.isArray(slots)) {
-    const slotsResult = z.array(sessionTypeSlotSchema).safeParse(slots);
-    if (!slotsResult.success) {
-      return res.status(400).json({ success: false, error: "Invalid slots format" });
-    }
-    const hasHostRole = slots.some((s: any) => s.hostRole === "primary");
-    if (!hasHostRole) {
-      return res.status(400).json({ success: false, error: "At least one host role is required" });
-    }
-  } else {
-    return res.status(400).json({ success: false, error: "At least one host role is required" });
-  }
-
-  try {
-    let scheduleData = null;
-    if (
-      schedule?.enabled &&
-      schedule.days &&
-      schedule.hours !== undefined &&
-      schedule.minutes !== undefined
-    ) {
-      scheduleData = {
-        create: [
-          {
-            Days: schedule.days,
-            Hour: schedule.hours,
-            Minute: schedule.minutes,
-          },
-        ],
-      };
-    }
-
-    const sessionType = await prisma.sessionType.create({
-      data: {
-        workspaceGroupId: parseInt(req.query.id as string),
-        name,
-        description: description || null,
-        gameId: req.body.gameId ? BigInt(req.body.gameId as string) : null,
-        allowUnscheduled: schedule?.allowUnscheduled || false,
-        statues: statues || [],
-        slots: slots || [],
-        ...(scheduleData && { schedule: scheduleData }),
-      },
-      include: {
-        schedule: true,
-      },
-    });
-
-    res.status(200).json({
-      success: true,
-      session: JSON.parse(
-        JSON.stringify(sessionType, (key, value) =>
-          typeof value === "bigint" ? value.toString() : value
-        )
-      ),
-    });
-  } catch (error) {
-    console.error("Error creating session type:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to create session type" });
-  }
-}
+      const sessionType = await prisma.sessionType.create({
+        data: {
+          workspaceGroupId: workspaceId,
+          name,
+          description,
+          gameId: gameId ? BigInt(gameId) : null,
+          allowUnscheduled: !!s.allowUnscheduled,
+          statues: (Array.isArray(statues) ? statues : statues.data) as any,
+          slots: slots.data as any,
+          ...(schedule ? { schedule } : {}),
+        },
+        include: { schedule: true },
+      });
+      await audit(workspaceId, userId, "session.type.create", `sessionType:${sessionType.id}`, { name });
+      return res.status(200).json({ success: true, session: toJson(sessionType) });
+    },
+  },
+  { rateLimit: { max: 3, windowMs: 60_000, message: "Please wait a moment before creating another session type." } }
+);

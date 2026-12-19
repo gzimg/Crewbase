@@ -232,7 +232,9 @@ export function withPermissionCheck(
     // Role permissions plus anything from departments the person is in
     const { departmentPermissions } = await import("@/utils/departments");
     const deptPerms = await departmentPermissions(workspaceId, uid, user.roles.map((r: any) => String(r.id)));
-    const allPerms = Array.from(new Set([...(userrole?.permissions || []), ...deptPerms]));
+    // Every role the person holds counts, not just the first one
+    const rolePerms = user.roles.flatMap((r: any) => r.permissions || []);
+    const allPerms = Array.from(new Set([...rolePerms, ...deptPerms]));
 
     permissionsCache.set(cacheKey, {
       data: { permissions: allPerms, isAdmin },
@@ -379,7 +381,9 @@ export function withPermissionCheckSsr(
     const userrole = user.roles[0];
     const { departmentPermissions } = await import("@/utils/departments");
     const deptPerms = await departmentPermissions(workspaceId, uid, user.roles.map((r: any) => String(r.id)));
-    const allPerms = Array.from(new Set([...(userrole?.permissions || []), ...deptPerms]));
+    // Every role the person holds counts, not just the first one
+    const rolePerms = user.roles.flatMap((r: any) => r.permissions || []);
+    const allPerms = Array.from(new Set([...rolePerms, ...deptPerms]));
 
     permissionsCache.set(cacheKey, {
       data: { permissions: allPerms, isAdmin },

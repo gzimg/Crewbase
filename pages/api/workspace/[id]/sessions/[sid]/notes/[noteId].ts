@@ -1,81 +1,25 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withSessionRoute } from "@/lib/withSession";
+import { sessionRoute, fail, uuidParam } from "@/lib/sessions/route";
+import { can } from "@/lib/sessions/access";
+import { findSession } from "@/lib/sessions/queries";
+import { logSession } from "@/lib/sessions/log";
 
-type Data = {
-  success: boolean;
-  error?: string;
-};
+/**
+ * Delete a session note. DELETE → { success }
+ * You can delete your own notes. People who manage this kind of session can delete any note.
+ */
+export default sessionRoute({
+  DELETE: async ({ req, res, workspaceId, userId, access }) => {
+    const session = await findSession(workspaceId, uuidParam(req.query.sid, "session"));
+    const noteId = uuidParam(req.query.noteId, "note");
+    const note = await prisma.sessionNote.findFirst({ where: { id: noteId, sessionId: session.id } });
+    if (!note) fail(404, "Note not found");
 
-export default withSessionRoute(handler);
+    const isAuthor = note!.authorId === userId;
+    if (!isAuthor && !can(access, session.type, "manage")) fail(403, "You can only delete your own notes");
 
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (req.method !== "DELETE")
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-
-  const { id, sid, noteId } = req.query;
-  if (!id || !sid || !noteId)
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing required fields" });
-
-  try {
-    const note = await prisma.sessionNote.findFirst({
-      where: {
-        id: noteId as string,
-        sessionId: sid as string,
-        session: {
-          sessionType: {
-            workspaceGroupId: parseInt(id as string),
-          },
-        },
-      },
-    });
-
-    if (!note) {
-      return res.status(404).json({ success: false, error: "Note not found" });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: {
-        userid: BigInt(req.session.userid),
-      },
-      include: {
-        roles: {
-          where: {
-            workspaceGroupId: parseInt(id as string),
-          },
-        },
-        workspaceMemberships: {
-          where: {
-            workspaceGroupId: parseInt(id as string),
-          },
-        },
-      },
-    });
-
-    const membership = user?.workspaceMemberships?.[0];
-    const isAdmin = membership?.isAdmin || false;
-    const isAuthor = note.authorId.toString() === req.session.userid.toString();
-    if (!isAdmin && !isAuthor) {
-      return res
-        .status(403)
-        .json({ success: false, error: "You can only delete your own notes" });
-    }
-
-    await prisma.sessionNote.delete({
-      where: {
-        id: noteId as string,
-      },
-    });
-
+    await prisma.sessionNote.delete({ where: { id: note!.id } });
+    await logSession(session.id, userId, "note_deleted", { targetId: note!.authorId, metadata: { noteId: note!.id } });
     return res.status(200).json({ success: true });
-  } catch (error) {
-    console.error("Failed to delete note:", error);
-    return res
-      .status(500)
-      .json({ success: false, error: "Failed to delete note" });
-  }
-}
+  },
+});

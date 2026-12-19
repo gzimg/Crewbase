@@ -164,18 +164,18 @@ export async function handler(
 	const membership = user.workspaceMemberships[0];
 	const isAdmin = membership?.isAdmin || false;
 	
-	res.status(200).json({ success: true, permissions: user.roles[0]?.permissions || [], workspace: {
+	res.status(200).json({ success: true, permissions: Array.from(new Set(user.roles.flatMap((r: any) => r.permissions || []))), workspace: {
 		groupId: Number(workspace.groupId),
 		groupThumbnail: groupLogo,
 		groupName: groupName,
 		yourPermission: isAdmin
 			? Object.values(permissions)
-			: Array.from(new Set([...(user.roles[0]?.permissions || []), ...(await (await import('@/utils/departments')).departmentPermissions(groupIdNum, user.userid, user.roles.map((r: any) => String(r.id))))])),
+			: Array.from(new Set([...user.roles.flatMap((r: any) => r.permissions || []), ...(await (await import('@/utils/departments')).departmentPermissions(groupIdNum, user.userid, user.roles.map((r: any) => String(r.id))))])),
 		isAdmin,
 		ownerId: workspace.ownerId ? Number(workspace.ownerId) : null,
 		groupTheme: themeconfig,
 		roles: workspace.roles.map(r => ({ ...r, workspaceGroupId: Number(r.workspaceGroupId) })),
-		yourRole: user.roles[0].id,
+		yourRole: user.roles[0]?.id ?? null,
 		settings: {
 			alliesEnabled: cfg('allies')?.enabled || false,
 			policiesEnabled: cfg('policies')?.enabled || false,

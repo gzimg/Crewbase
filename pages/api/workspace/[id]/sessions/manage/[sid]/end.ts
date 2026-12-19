@@ -1,81 +1,23 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withSessionRoute } from "@/lib/withSession";
-type Data = {
-  success: boolean;
-  error?: string;
-};
+import { sessionRoute, fail, uuidParam } from "@/lib/sessions/route";
+import { can } from "@/lib/sessions/access";
+import { findSession } from "@/lib/sessions/queries";
+import { logSession } from "@/lib/sessions/log";
 
-export default withSessionRoute(handler);
+/**
+ * End a session now. DELETE → { success }
+ * The host can end their own session; people who manage this kind of session can end any.
+ * (Firefli crashed here for people without a role, and only checked their first role.)
+ */
+export default sessionRoute({
+  DELETE: async ({ req, res, workspaceId, userId, access }) => {
+    const session = await findSession(workspaceId, uuidParam(req.query.sid, "session"));
+    const isHost = session.ownerId === userId;
+    if (!isHost && !can(access, session.type, "manage")) fail(403, "Only the host or a session manager can end this session");
+    if (session.ended) return res.status(200).json({ success: true });
 
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (req.method !== "DELETE")
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-  const { id, sid } = req.query;
-  if (!id || !sid)
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing required fields" });
-  const user = await prisma.user.findUnique({
-    where: {
-      userid: BigInt(req.session.userid),
-    },
-    include: {
-      roles: {
-        where: {
-          workspaceGroupId: parseInt(req.query.id as string),
-        },
-      },
-      workspaceMemberships: {
-        where: {
-          workspaceGroupId: parseInt(req.query.id as string),
-        },
-      },
-    },
-  });
-
-  const membership = user?.workspaceMemberships[0];
-  const isAdmin = membership?.isAdmin || false;
-
-  const session = await prisma.session.findFirst({
-    where: {
-      id: sid as string,
-      ownerId: req.session.userid,
-    },
-    include: {
-      sessionType: {
-        include: {
-          hostingRoles: true,
-        },
-      },
-    },
-  });
-  if (!session)
-    return res.status(400).json({ success: false, error: "Invalid session" });
-  if (
-    !session?.sessionType.hostingRoles.find(
-      (r) => r.id === user?.roles[0].id
-    ) &&
-    !isAdmin &&
-    !user?.roles[0].permissions.includes("admin")
-  )
-    return res
-      .status(403)
-      .json({
-        success: false,
-        error: "You do not have permission to claim this session",
-      });
-
-  await prisma.session.update({
-    where: {
-      id: session.id,
-    },
-    data: {
-      ended: new Date(),
-    },
-  });
-  res.status(200).json({ success: true });
-}
+    await prisma.session.update({ where: { id: session.id }, data: { ended: new Date() } });
+    await logSession(session.id, userId, "session_ended");
+    return res.status(200).json({ success: true });
+  },
+});

@@ -1051,7 +1051,7 @@ const Home: pageWithLayout<InferGetServerSidePropsType<GetServerSideProps>> = ({
                         {[
                           { value: "weekly", label: "Weekly" },
                           { value: "biweekly", label: "Bi-weekly" },
-                          { value: "monthly", label: "Monthly" },
+                          { value: "monthly", label: "Every 4 weeks" },
                         ].map((freq) => (
                           <button
                             key={freq.value}

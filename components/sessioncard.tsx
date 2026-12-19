@@ -361,20 +361,11 @@ const SessionModal: React.FC<SessionModalProps> = ({
         return;
       }
 
-      await axios.put(
-        `/api/workspace/${router.query.id}/sessions/${session.id}/update-host`,
-        {
-          ownerId: user ? user.userid : null,
-        },
-      );
-
-      await axios.post(
-        `/api/workspace/${router.query.id}/sessions/${session.id}/logs`,
-        {
-          action: username.trim() ? "host_assigned" : "host_unassigned",
-          targetId: user ? user.userid : session.ownerId,
-          metadata: {},
-        },
+      await withConflictCheck((force) =>
+        axios.put(
+          `/api/workspace/${router.query.id}/sessions/${session.id}/update-host`,
+          { ownerId: user ? user.userid : null, force },
+        ),
       );
 
       toast.success(
@@ -393,6 +384,23 @@ const SessionModal: React.FC<SessionModalProps> = ({
       );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // New in Crewbase: if the person is already in another session at the same
+  // time, the server says so and we ask before double-booking them.
+  const withConflictCheck = async (send: (force: boolean) => Promise<unknown>) => {
+    try {
+      return await send(false);
+    } catch (error: any) {
+      const data = error?.response?.data;
+      if (error?.response?.status === 409 && data?.conflict) {
+        if (window.confirm(`${data.error}. Book anyway?`)) return await send(true);
+        const stop: any = new Error(data.error);
+        stop.response = { data: { error: "Not booked, to avoid a clash" } };
+        throw stop;
+      }
+      throw error;
     }
   };
 
@@ -518,25 +526,11 @@ const SessionModal: React.FC<SessionModalProps> = ({
           return;
         }
 
-        await axios.post(
-          `/api/workspace/${router.query.id}/sessions/${session.id}/claim-role`,
-          {
-            userId: user.userid,
-            roleId,
-            slot,
-            action: "claim",
-          },
-        );
-        await axios.post(
-          `/api/workspace/${router.query.id}/sessions/${session.id}/logs`,
-          {
-            action: "role_assigned",
-            targetId: user.userid,
-            metadata: {
-              roleName: roleSlot?.name || "Unknown Role",
-              slot: slot,
-            },
-          },
+        await withConflictCheck((force) =>
+          axios.post(
+            `/api/workspace/${router.query.id}/sessions/${session.id}/claim-role`,
+            { userId: user.userid, roleId, slot, action: "claim", force },
+          ),
         );
 
         toast.success("Role assigned successfully");
@@ -553,23 +547,6 @@ const SessionModal: React.FC<SessionModalProps> = ({
             action: "unclaim",
           },
         );
-
-        if (currentAssignment) {
-          const roleSlot = session.sessionType.slots?.find(
-            (s: any) => s.id === roleId,
-          );
-          await axios.post(
-            `/api/workspace/${router.query.id}/sessions/${session.id}/logs`,
-            {
-              action: "role_unassigned",
-              targetId: currentAssignment.userid,
-              metadata: {
-                roleName: roleSlot?.name || "Unknown Role",
-                slot: slot,
-              },
-            },
-          );
-        }
 
         toast.success("Role unassigned successfully");
       }
@@ -1966,6 +1943,8 @@ const ActivityLogsSection: React.FC<{
         return <IconTag className="w-4 h-4 text-blue-500" />;
       case "tag_removed":
         return <IconTag className="w-4 h-4 text-red-500" />;
+      case "session_ended":
+        return <IconUserCheck className="w-4 h-4 text-zinc-500" />;
       default:
         return <IconHistory className="w-4 h-4 text-zinc-500" />;
     }
@@ -2000,8 +1979,16 @@ const ActivityLogsSection: React.FC<{
       case "tag_removed":
         const removedTagName = log.metadata?.oldTag?.name;
         return `${actorName} removed tag "${removedTagName}"`;
+      case "session_created":
+        return `${actorName} created this session`;
+      case "session_ended":
+        return `${actorName} ended this session`;
+      case "note_added":
+        return `${actorName} added a note`;
+      case "note_deleted":
+        return `${actorName} deleted a note`;
       default:
-        return `${actorName} performed an action`;
+        return `${actorName} updated this session`;
     }
   };
 

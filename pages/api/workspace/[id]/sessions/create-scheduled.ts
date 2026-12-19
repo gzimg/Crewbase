@@ -1,279 +1,92 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withSessionRoute } from "@/lib/withSession";
+import { sessionRoute, fail, uuidParam, textParam, intParam } from "@/lib/sessions/route";
+import { can, kindOf, SESSION_KINDS } from "@/lib/sessions/access";
+import { findSessionType, SESSION_INCLUDE, toJson } from "@/lib/sessions/queries";
+import { audit } from "@/lib/sessions/log";
 
-const sessionCreationLimits: { [key: string]: { count: number; resetTime: number } } = {};
-
-function checkSessionCreationRateLimit(req: NextApiRequest, res: NextApiResponse): boolean {
-  const workspaceId = req.query?.id || 'unknown';
-  const userId = (req as any).session?.userid || 'anonymous';
-  const key = `workspace:${workspaceId}:user:${userId}`;
-  const now = Date.now();
-  const windowMs = 60 * 1000;
-  const maxRequests = 50;
-
-  let entry = sessionCreationLimits[key];
-  if (!entry || now >= entry.resetTime) {
-    entry = { count: 0, resetTime: now + windowMs };
-    sessionCreationLimits[key] = entry;
-  }
-
-  entry.count++;
-  if (entry.count > maxRequests) {
-    res.status(429).json({
-      success: false,
-      error: 'Too many session creation requests. Please wait a moment before creating more sessions.'
-    });
-    return false;
-  }
-  return true;
-}
-
-type Data = {
-  success: boolean;
-  error?: string;
-  sessionsCreated?: number;
-  sessions?: any[];
+/**
+ * Create a repeating session pattern and its sessions for the next year.
+ * POST {
+ *   sessionTypeId, name, type, timezoneOffset, duration?,
+ *   schedule: { days: number[] (0 = Sunday, in your timezone), frequency?: "weekly" | "biweekly" | "monthly",
+ *               times?: { hours, minutes }[]  or  hours, minutes }
+ * } → { success, sessionsCreated, sessions }
+ */
+const WEEK = 7 * 24 * 3600_000;
+const STEP: Record<string, { weeks: number; count: number }> = {
+  weekly: { weeks: 1, count: 52 },
+  biweekly: { weeks: 2, count: 26 },
+  monthly: { weeks: 4, count: 13 },
 };
 
-export default withSessionRoute(handler);
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      const body = req.body || {};
+      const type = String(body.type || "");
+      if (!(SESSION_KINDS as readonly string[]).includes(type)) fail(400, "Invalid session type");
+      if (!can(access, type, "scheduled")) fail(403, `You don't have permission to create scheduled ${type} sessions`);
 
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (!checkSessionCreationRateLimit(req, res)) return;
+      const name = textParam(body.name, "Name", 100);
+      const sessionType = await findSessionType(workspaceId, uuidParam(body.sessionTypeId, "session type"));
+      const schedule = body.schedule || {};
+      const offset = body.timezoneOffset === undefined ? 0 : intParam(body.timezoneOffset, "timezone", -14 * 60, 14 * 60);
+      const duration = body.duration === undefined ? 30 : intParam(body.duration, "duration", 5, 24 * 60);
+      const step = STEP[schedule.frequency] || STEP.weekly;
 
-  if (req.method !== "POST")
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
+      const rawDays = Array.isArray(schedule.days) ? schedule.days : schedule.days !== undefined ? [schedule.days] : [];
+      const days = Array.from(new Set<number>(rawDays.map((d: unknown) => intParam(d, "day", 0, 6))));
+      if (!days.length) fail(400, "Pick at least one day");
 
-  const { sessionTypeId, name, type, schedule, timezoneOffset, duration } = req.body;
+      const rawTimes = Array.isArray(schedule.times) && schedule.times.length ? schedule.times : [{ hours: schedule.hours, minutes: schedule.minutes }];
+      const times = rawTimes.map((t: any) => ({ hours: intParam(t?.hours, "hour", 0, 23), minutes: intParam(t?.minutes, "minute", 0, 59) }));
+      if (times.length > 12) fail(400, "Too many times");
 
-  if (!sessionTypeId || !name || !type || !schedule) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing required fields" });
-  }
+      // Work in the creator's own timezone: "local" = UTC shifted by their offset
+      const now = Date.now();
+      const localNow = new Date(now - offset * 60_000);
+      const localMidnight = Date.UTC(localNow.getUTCFullYear(), localNow.getUTCMonth(), localNow.getUTCDate());
+      const until = now + 366 * 24 * 3600_000;
 
-  const { days, hours, minutes, times, frequency, date } = schedule;
-  let timesToProcess: Array<{ hours: number; minutes: number }> = [];
-  
-  if (times && Array.isArray(times) && times.length > 0) {
-    timesToProcess = times;
-  } else if (hours !== undefined && minutes !== undefined) {
-    timesToProcess = [{ hours, minutes }];
-  } else {
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing schedule time details" });
-  }
-  
-  if (!days) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing schedule details" });
-  }
-
-  const validTypes = ["shift", "training", "event", "other"];
-  if (!validTypes.includes(type)) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Invalid session type" });
-  }
-
-  if (!req.session?.userid) {
-    return res.status(401).json({ 
-      success: false, 
-      error: "Not authenticated" 
-    });
-  }
-
-  const userId = BigInt(req.session.userid);
-  const workspaceId = parseInt(req.query.id as string);
-  const user = await prisma.user.findFirst({
-    where: { userid: userId },
-    include: {
-      roles: {
-        where: { workspaceGroupId: workspaceId },
-      },
-      workspaceMemberships: {
-        where: { workspaceGroupId: workspaceId },
-      },
-    },
-  });
-
-  const membership = user?.workspaceMemberships?.[0];
-  const isAdmin = membership?.isAdmin || false;
-  const userRole = user?.roles?.[0];
-  const requiredPermission = `sessions_${type}_scheduled`;
-
-  if (!isAdmin && (!userRole || !userRole.permissions.includes(requiredPermission))) {
-    return res.status(403).json({ 
-      success: false, 
-      error: `You don't have permission to create scheduled ${type} sessions` 
-    });
-  }
-
-  try {
-    const sessionType = await prisma.sessionType.findUnique({
-      where: { id: sessionTypeId },
-      include: { schedule: true },
-    });
-
-    if (!sessionType) {
-      return res
-        .status(404)
-        .json({ success: false, error: "Session type not found" });
-    }
-
-    const sessionsToCreate = [];
-    const patternSchedules = [];
-    const currentDate = new Date();
-    const endDate = new Date();
-    endDate.setFullYear(currentDate.getFullYear() + 1);
-
-    let intervalDays = 7;
-    if (frequency === "biweekly") {
-      intervalDays = 14;
-    } else if (frequency === "monthly") {
-      intervalDays = 30;
-    }
-
-    const selectedDays = Array.isArray(days) ? days : [days];
-    for (const timeSlot of timesToProcess) {
-      const { hours: timeHours, minutes: timeMinutes } = timeSlot;
-      const patternSchedule = await prisma.schedule.create({
-        data: {
-          Days: selectedDays,
-          Hour: timeHours,
-          Minute: timeMinutes,
-          sessionTypeId: sessionType.id,
-        },
-      });
-      
-      patternSchedules.push(patternSchedule);
-
-      for (const dayOfWeek of selectedDays) {
-        const today = new Date();
-        const currentDay = today.getDay();
-        let daysUntilTarget = (dayOfWeek - currentDay + 7) % 7;
-        if (daysUntilTarget === 0) {
-          const scheduledTime = new Date(today);
-          scheduledTime.setHours(timeHours, timeMinutes, 0, 0);
-          if (today.getTime() >= scheduledTime.getTime()) {
-            daysUntilTarget = 7;
+      const created: { date: Date; scheduleId: string }[] = [];
+      const rows: any[] = [];
+      for (const t of times) {
+        const pattern = await prisma.schedule.create({
+          data: { Days: days, Hour: t.hours, Minute: t.minutes, sessionTypeId: sessionType.id },
+        });
+        for (const day of days) {
+          const ahead = (day - localNow.getUTCDay() + 7) % 7;
+          let first = localMidnight + ahead * 24 * 3600_000 + (t.hours * 60 + t.minutes) * 60_000 + offset * 60_000;
+          if (first < now) first += 7 * 24 * 3600_000;
+          for (let i = 0; i < step.count; i++) {
+            const at = first + i * step.weeks * WEEK;
+            if (at > until) break;
+            rows.push({ date: new Date(at), sessionTypeId: sessionType.id, scheduleId: pattern.id, name, type: kindOf(type), duration });
+            created.push({ date: new Date(at), scheduleId: pattern.id });
           }
-        }
-        
-        const firstOccurrence = new Date(today);
-        firstOccurrence.setDate(today.getDate() + daysUntilTarget);
-        firstOccurrence.setUTCHours(0, 0, 0, 0);
-
-        let sessionCount = 0;
-        let maxSessions;
-        if (frequency === "monthly") {
-          maxSessions = 12;
-        } else if (frequency === "biweekly") {
-          maxSessions = 26;
-        } else {
-          maxSessions = 52;
-        }
-
-        while (sessionCount < maxSessions) {
-          const sessionDate = new Date(firstOccurrence);
-          sessionDate.setDate(firstOccurrence.getDate() + (sessionCount * intervalDays));
-          
-          const localDateStr = sessionDate.toISOString().split('T')[0];
-          const timeStr = `${timeHours.toString().padStart(2, '0')}:${timeMinutes.toString().padStart(2, '0')}`;
-          const parsedDate = new Date(localDateStr + 'T' + timeStr + ':00Z');
-          const offsetMinutes = timezoneOffset || 0;
-          const sessionDateTime = new Date(parsedDate.getTime() + offsetMinutes * 60000);
-
-          if (sessionDateTime >= currentDate && sessionDateTime <= endDate) {
-            const sessionData: any = {
-              date: sessionDateTime,
-              sessionTypeId: sessionType.id,
-              scheduleId: patternSchedule.id,
-              name: name,
-              type: type,
-            };
-            
-            sessionData.duration = duration || 30;
-            sessionsToCreate.push(sessionData);
-          }
-          sessionCount++;
         }
       }
-    }
+      if (!rows.length) fail(400, "No session dates found for that schedule");
 
-    if (sessionsToCreate.length === 0) {
-      return res.status(400).json({
-        success: false,
-        error: "No valid session dates found",
+      await prisma.session.createMany({ data: rows });
+      const sessions = await prisma.session.findMany({
+        where: { scheduleId: { in: Array.from(new Set(created.map((c) => c.scheduleId))) } },
+        include: SESSION_INCLUDE,
+        orderBy: { date: "asc" },
       });
-    }
 
-    await prisma.session.createMany({
-      data: sessionsToCreate,
-    });
+      await prisma.sessionLog.createMany({
+        data: sessions.map((s) => ({
+          sessionId: s.id,
+          actorId: userId,
+          action: "session_created",
+          metadata: { sessionType: sessionType.name, sessionName: name, type, creationType: "scheduled", frequency: schedule.frequency || "weekly", date: s.date.toISOString(), scheduleId: s.scheduleId },
+        })),
+      });
+      await audit(workspaceId, userId, "session.create.scheduled", `session_bulk:${sessionType.id}`, { count: sessions.length, sessionType: sessionType.name });
 
-    const createdSessions = await prisma.session.findMany({
-      where: {
-        sessionTypeId: sessionType.id,
-        date: {
-          in: sessionsToCreate.map((s) => s.date),
-        },
-      },
-      include: {
-        sessionType: true,
-        owner: true,
-        users: {
-          include: {
-            user: true,
-          },
-        },
-      },
-      orderBy: {
-        date: "asc",
-      },
-    });
-
-    const logEntries = createdSessions.map(session => ({
-      sessionId: session.id,
-      actorId: BigInt(req.session.userid),
-      action: "session_created",
-      metadata: {
-        sessionType: sessionType.name,
-        sessionName: name,
-        type: type,
-        creationType: "scheduled",
-        frequency: frequency,
-        date: session.date.toISOString(),
-        scheduleId: session.scheduleId,
-      },
-    }));
-
-    await prisma.sessionLog.createMany({
-      data: logEntries,
-    });
-
-    try {
-      const { logAudit } = await import('@/utils/logs');
-      await logAudit(Number(req.query.id), Number(req.session.userid), 'session.create.scheduled', `session_bulk:${sessionType.id}`, { count: createdSessions.length, sessionType: sessionType.name });
-    } catch (e) {}
-
-    res.status(200).json({
-      success: true,
-      sessionsCreated: sessionsToCreate.length,
-      sessions: JSON.parse(
-        JSON.stringify(createdSessions, (key, value) =>
-          typeof value === "bigint" ? value.toString() : value
-        )
-      ),
-    });
-  } catch (error) {
-    console.error("Error creating scheduled sessions:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "Failed to create scheduled sessions" });
-  }
-}
+      return res.status(200).json({ success: true, sessionsCreated: rows.length, sessions: toJson(sessions) });
+    },
+  },
+  { rateLimit: { max: 20, windowMs: 60_000, message: "You're creating sessions too quickly. Please wait a moment." } }
+);

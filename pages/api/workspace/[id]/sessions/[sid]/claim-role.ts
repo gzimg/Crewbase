@@ -1,267 +1,97 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withPermissionCheck } from "@/utils/permissionsManager";
+import { sessionRoute, fail, uuidParam, userIdParam, intParam, textParam } from "@/lib/sessions/route";
+import { can } from "@/lib/sessions/access";
+import { findSession, requireMember, slotsOf, nameOf } from "@/lib/sessions/queries";
+import { findConflict } from "@/lib/sessions/conflicts";
+import { logSession } from "@/lib/sessions/log";
 
-const roleAssignmentLimits: { [key: string]: { count: number; resetTime: number } } = {};
-function checkRoleAssignmentRateLimit(req: NextApiRequest, res: NextApiResponse): boolean {
-  const workspaceId = req.query?.id || 'unknown';
-  const userId = (req as any).session?.userid || 'anonymous';
-  const key = `workspace:${workspaceId}:user:${userId}`;
-  const now = Date.now();
-  const windowMs = 2 * 1000;
-  const maxRequests = 10;
+/**
+ * Claim or give up a role slot in a session.
+ * POST { action: "claim" | "unclaim", roleId, slot, userId?, force? }
+ *
+ * - Claiming for yourself needs the "claim" permission (or "assign").
+ * - Giving a slot to someone else, or removing someone else, needs "assign".
+ * - A slot that's already taken can't be claimed.
+ * - Someone already in an overlapping session needs `force: true` (new in Crewbase).
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      const sessionId = uuidParam(req.query.sid, "session");
+      const action = req.body?.action;
+      if (action !== "claim" && action !== "unclaim") fail(400, 'Invalid action. Must be "claim" or "unclaim"');
+      const roleId = textParam(req.body?.roleId, "Role", 100);
+      const slot = intParam(req.body?.slot, "slot", 0, 500);
 
-  let entry = roleAssignmentLimits[key];
-  if (!entry || now >= entry.resetTime) {
-    entry = { count: 0, resetTime: now + windowMs };
-    roleAssignmentLimits[key] = entry;
-  }
+      const session = await findSession(workspaceId, sessionId);
+      const kind = session.type;
+      const slotDef = slotsOf(session.sessionType).find((s) => s.id === roleId);
+      if (!slotDef) fail(404, "That role isn't part of this session");
+      const maxSlots = Number(slotDef!.slots) > 0 ? Number(slotDef!.slots) : 1;
+      if (slot >= maxSlots) fail(400, "That slot doesn't exist");
 
-  entry.count++;
-  if (entry.count > maxRequests) {
-    res.status(429).json({
-      success: false,
-      error: 'Too many role assignment requests. Slow down!'
-    });
-    return false;
-  }
-  return true;
-}
+      const mayAssign = can(access, kind, "assign");
+      const mayClaim = can(access, kind, "claim");
+      const current = session.users.find((u) => u.roleID === roleId && u.slot === slot);
 
-type Data = {
-  success: boolean;
-  error?: string;
-};
+      if (session.ended && !can(access, kind, "edit_concluded")) fail(400, "This session has already ended");
 
-async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (!checkRoleAssignmentRateLimit(req, res)) return;
-  
-  if (req.method !== "POST") {
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-  }
+      if (action === "unclaim") {
+        if (!current) return res.status(200).json({ success: true });
+        const isSelf = current.userid === userId;
+        if (!(isSelf ? mayClaim || mayAssign : mayAssign)) fail(403, "You do not have permission to remove this role");
 
-  const { sid } = req.query;
-  const { userId, roleId, slot, action } = req.body;
-  const currentUserId = (req as any).session?.userid;
-
-  if (!sid || !roleId || slot === undefined || !action) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Missing required parameters" });
-  }
-
-  if (action !== "claim" && action !== "unclaim") {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        error: 'Invalid action. Must be "claim" or "unclaim"',
-      });
-  }
-
-  try {
-    const session = await prisma.session.findUnique({
-      where: { id: sid as string },
-      include: {
-        users: true,
-        sessionType: true,
-      },
-    });
-
-    if (!session) {
-      return res
-        .status(404)
-        .json({ success: false, error: "Session not found" });
-    }
-    const currentUser = await prisma.user.findFirst({
-      where: { userid: BigInt(currentUserId) },
-      include: {
-        roles: {
-          where: {
-            workspaceGroupId: parseInt(req.query.id as string),
-          },
-        },
-        workspaceMemberships: {
-          where: {
-            workspaceGroupId: parseInt(req.query.id as string),
-          },
-        },
-      },
-    });
-
-    if (!currentUser || !currentUser.roles[0]) {
-      return res.status(403).json({ 
-        success: false, 
-        error: "You do not have permission to perform this action" 
-      });
-    }
-
-    const membership = currentUser.workspaceMemberships[0];
-    const isAdmin = membership?.isAdmin || false;
-    const userPermissions = currentUser.roles[0].permissions;
-    const sessionCategory = session.type?.toLowerCase() || 'other';
-    const validTypes = ['shift', 'training', 'event', 'other'];
-    const type = validTypes.includes(sessionCategory) ? sessionCategory : 'other';
-    const hasAssignPermission = isAdmin || userPermissions.includes(`sessions_${type}_assign`) || userPermissions.includes("admin"); 
-    const hasClaimPermission = isAdmin || userPermissions.includes(`sessions_${type}_claim`) || userPermissions.includes("admin")
-    const isAssigningToSelf = userId && userId.toString() === currentUserId.toString();
-    const sessionSlots = (session.sessionType as any)?.slots || [];
-    const matchingSlot = sessionSlots.find((s: any) => s.id === roleId);
-    const slotName = matchingSlot?.name?.toLowerCase() || '';
-    const isHostRole = !!(matchingSlot?.hostRole);
-
-    if (action === "unclaim") {
-      const existingAssignment = await prisma.sessionUser.findFirst({
-        where: {
-          sessionid: sid as string,
-          roleID: roleId,
-          slot: slot,
-        },
-      });
-
-      const isRemovingSelf = !!(existingAssignment && existingAssignment.userid.toString() === currentUserId.toString());
-      let canUnclaim = false;
-      
-      if (isRemovingSelf) {
-        canUnclaim = hasClaimPermission || hasAssignPermission;
-      } else {
-        canUnclaim = hasAssignPermission;
-      }
-      
-      if (!canUnclaim) {
-        return res.status(403).json({ 
-          success: false, 
-          error: "You do not have permission to remove this role" 
+        await prisma.sessionUser.deleteMany({ where: { sessionid: session.id, roleID: roleId, slot } });
+        await logSession(session.id, userId, "role_unassigned", {
+          targetId: current.userid,
+          metadata: { roleName: slotDef!.name || "Unknown role", slot },
         });
-      }
-    } else if (action === "claim") {
-      let canClaim = false;
-      
-      if (isAssigningToSelf) {
-        canClaim = hasClaimPermission || hasAssignPermission;
-      } else {
-        canClaim = hasAssignPermission;
-      }
-      
-      if (!canClaim) {
-        return res.status(403).json({ 
-          success: false, 
-          error: "You do not have permission to assign this role" 
-        });
-      }
-    }
-
-    console.log(
-      `Role ${action} attempt: session=${sid}, roleId=${roleId}, slot=${slot}, userId=${userId}`
-    );
-
-    if (action === "claim") {
-      if (!userId) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            error: "userId is required for claim action",
-          });
-      }
-
-      const targetUser = await prisma.user.findFirst({
-        where: { userid: BigInt(userId) },
-        include: {
-          roles: {
-            where: {
-              workspaceGroupId: parseInt(req.query.id as string),
-            },
-          },
-        },
-      });
-
-      if (!targetUser) {
-        return res
-          .status(404)
-          .json({ success: false, error: "User not found" });
-      }
-
-      const slotGroupRoles: number[] = Array.isArray((matchingSlot as any)?.groupRoles)
-        ? (matchingSlot as any).groupRoles
-        : [];
-      if (slotGroupRoles.length > 0 && !isAdmin && !hasAssignPermission && isAssigningToSelf) {
-        const workspaceGroupId = parseInt(req.query.id as string);
-        const targetRank = await prisma.rank.findFirst({
-          where: {
-            userId: BigInt(userId),
-            workspaceGroupId,
-          },
-        });
-        const targetRankId = targetRank ? Number(targetRank.rankId) : null;
-        const rankMatches = targetRankId !== null && slotGroupRoles.includes(targetRankId);
-
-        let roleMatches = false;
-        if (!rankMatches) {
-          const eligibleWorkspaceRoles = await prisma.role.findMany({
-            where: {
-              workspaceGroupId,
-              groupRoles: { hasSome: slotGroupRoles },
-              members: { some: { userid: BigInt(userId) } },
-            },
-            select: { id: true },
-          });
-          roleMatches = eligibleWorkspaceRoles.length > 0;
-        }
-
-        if (!rankMatches && !roleMatches) {
-          return res.status(403).json({
-            success: false,
-            error: "This user does not meet the requirements.",
-          });
-        }
-      }
-
-      const existingClaim = await prisma.sessionUser.findFirst({
-        where: {
-          sessionid: sid as string,
-          roleID: roleId,
-          slot: slot,
-        },
-      });
-
-      if (existingClaim) {
-        if (existingClaim.userid.toString() !== userId) {
-          return res
-            .status(400)
-            .json({
-              success: false,
-              error: "This slot is already claimed by another user",
-            });
-        }
         return res.status(200).json({ success: true });
       }
 
-      const result = await prisma.sessionUser.create({
-        data: {
-          userid: BigInt(userId),
-          sessionid: sid as string,
-          roleID: roleId,
-          slot: slot,
-        },
-      });
-    } else {
-      const result = await prisma.sessionUser.deleteMany({
-        where: {
-          sessionid: sid as string,
-          roleID: roleId,
-          slot: slot,
-        },
-      });
-    }
+      // claim
+      const targetId = req.body?.userId !== undefined && req.body?.userId !== null ? userIdParam(req.body.userId) : userId;
+      const isSelf = targetId === userId;
+      if (!(isSelf ? mayClaim || mayAssign : mayAssign)) fail(403, "You do not have permission to assign this role");
 
-    res.status(200).json({ success: true });
-  } catch (error) {
-    console.error("Error managing role claim:", error);
-    res.status(500).json({ success: false, error: "Internal server error" });
-  }
-}
+      const target = await requireMember(workspaceId, targetId);
 
-export default withPermissionCheck(handler);
+      if (current) {
+        if (current.userid === targetId) return res.status(200).json({ success: true });
+        fail(409, "This slot is already taken by someone else");
+      }
+      if (session.users.some((u) => u.userid === targetId && u.roleID === roleId)) {
+        fail(409, `${nameOf(target)} already has this role in this session`);
+      }
+
+      // People claiming for themselves must meet the slot's rank requirements
+      const groupRoles = Array.isArray(slotDef!.groupRoles) ? slotDef!.groupRoles.map(Number) : [];
+      if (groupRoles.length && isSelf && !mayAssign) {
+        const [rank, eligibleRole] = await Promise.all([
+          prisma.rank.findFirst({ where: { userId: targetId, workspaceGroupId: workspaceId } }),
+          prisma.role.findFirst({
+            where: { workspaceGroupId: workspaceId, groupRoles: { hasSome: groupRoles }, members: { some: { userid: targetId } } },
+            select: { id: true },
+          }),
+        ]);
+        const rankOk = rank ? groupRoles.includes(Number(rank.rankId)) : false;
+        if (!rankOk && !eligibleRole) fail(403, "You don't meet the rank requirement for this role");
+      }
+
+      if (req.body?.force !== true) {
+        const conflict = await findConflict(workspaceId, targetId, session);
+        if (conflict) {
+          fail(409, `${isSelf ? "You're" : `${nameOf(target)} is`} already in “${conflict.name}” at that time`, { conflict });
+        }
+      }
+
+      await prisma.sessionUser.create({ data: { userid: targetId, sessionid: session.id, roleID: roleId, slot } });
+      await logSession(session.id, userId, "role_assigned", {
+        targetId,
+        metadata: { roleName: slotDef!.name || "Unknown role", slot },
+      });
+      return res.status(200).json({ success: true });
+    },
+  },
+  { rateLimit: { max: 10, windowMs: 2000, message: "Too many role changes. Slow down a little." } }
+);

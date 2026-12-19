@@ -26,6 +26,7 @@ import axios from "axios";
 import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import toast, { Toaster } from "react-hot-toast";
 import SessionTemplate from "@/components/sessioncard";
+import CalendarSubscribe from "@/components/sessions/calendarsubscribe";
 import PatternEditDialog from "@/components/sessionpatterns";
 import { canCreateAnySession, canAddNotes, canManageSession, canEditConcluded } from "@/utils/sessionPermissions";
 import { Dialog, Transition } from "@headlessui/react";
@@ -857,7 +858,7 @@ const Home: pageWithLayout<pageProps> = (props) => {
       <div className="pagePadding">
       <Toaster position="bottom-center" />
       <div>
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h1 className="text-2xl font-medium text-zinc-900 dark:text-white">
               Sessions
@@ -866,6 +867,7 @@ const Home: pageWithLayout<pageProps> = (props) => {
               Plan, schedule, and manage sessions for your group
             </p>
           </div>
+          {router.query.id && <CalendarSubscribe workspaceId={router.query.id as string} />}
         </div>
 
         <div className="mb-6">
