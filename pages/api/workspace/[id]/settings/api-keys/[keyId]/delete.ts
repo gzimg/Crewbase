@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { withPermissionCheck } from "@/utils/permissionsManager"
 import prisma from "@/utils/database"
+import { logAudit } from "@/utils/logs"
 
 type Data = {
   success: boolean
@@ -37,6 +38,7 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
       },
     })
 
+    logAudit(workspaceId, Number(req.session.userid), "settings.apikeys.delete", `apikey:${keyId}`, { name: apiKey.name }).catch(() => {})
     return res.status(200).json({ success: true })
   } catch (error) {
     console.error("Error deleting API key:", error)

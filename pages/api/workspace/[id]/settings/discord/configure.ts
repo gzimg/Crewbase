@@ -79,6 +79,34 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     return res.status(400).json({ success: false, error: 'Enabled events must be an array' });
   }
 
+  // Crewbase: catch bad input now, instead of messages quietly failing to post later
+  const snowflake = /^\d{15,21}$/;
+  if (!snowflake.test(guildId)) return res.status(400).json({ success: false, error: "That server ID doesn't look right" });
+  if (!snowflake.test(channelId)) return res.status(400).json({ success: false, error: "That channel ID doesn't look right" });
+  if (birthdayChannelId && (typeof birthdayChannelId !== 'string' || !snowflake.test(birthdayChannelId)))
+    return res.status(400).json({ success: false, error: "That birthday channel ID doesn't look right" });
+  if (enabledEvents.length > 200 || enabledEvents.some((e: unknown) => typeof e !== 'string' || e.length > 80))
+    return res.status(400).json({ success: false, error: 'One of the chosen events isn’t valid' });
+  const limits: Array<[RegExp, number, string]> = [
+    [/EmbedTitle$|^embedTitle$/, 256, 'titles'],
+    [/EmbedDescription$/, 4000, 'messages'],
+    [/EmbedFooter$|^embedFooter$/, 2048, 'footers'],
+  ];
+  for (const [field, value] of Object.entries(req.body || {})) {
+    if (value === null || value === undefined || value === '') continue;
+    if (/[Ee]mbedColor$/.test(field)) {
+      if (typeof value !== 'string' || !/^#?[0-9a-f]{6}$/i.test(value))
+        return res.status(400).json({ success: false, error: 'Colours must be hex codes like #3b82f6' });
+      continue;
+    }
+    for (const [re, max, label] of limits) {
+      if (re.test(field) && (typeof value !== 'string' || value.length > max))
+        return res.status(400).json({ success: false, error: `Discord only allows ${max} characters in ${label}` });
+    }
+  }
+  if (typeof guildName === 'string' && guildName.length > 100) return res.status(400).json({ success: false, error: 'Server name is too long' });
+  if (typeof channelName === 'string' && channelName.length > 100) return res.status(400).json({ success: false, error: 'Channel name is too long' });
+
   try {
     let encryptedToken = actualBotToken;
 

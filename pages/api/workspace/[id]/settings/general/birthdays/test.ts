@@ -1,119 +1,69 @@
-import { NextApiRequest, NextApiResponse } from "next";
-import { withSessionRoute } from "@/lib/withSession";
 import prisma from "@/utils/database";
+import { getConfig } from "@/utils/configEngine";
+import { sessionRoute, fail } from "@/lib/sessions/route";
+import { requireAdmin } from "@/lib/workspace/admin";
+import { cleanWebhook } from "@/lib/workspace/webhooks";
 
-async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== "POST") {
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-  }
+/**
+ * Send a test birthday message. Rewritten for Crewbase.
+ * POST { url? } → { success }   admins only. Without url, tests the saved link.
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, access }) => {
+      requireAdmin(access);
+      const given = req.body?.url;
+      let url: string;
+      if (!given || (typeof given === "string" && given.includes("••"))) {
+        const saved = ((await getConfig("birthday_webhook", workspaceId)) || {}) as { url?: string };
+        if (!saved.url) fail(400, "Add a Discord webhook link first");
+        url = saved.url!;
+      } else {
+        url = cleanWebhook(given);
+      }
 
-  const workspaceId = parseInt(req.query.id as string);
-  const userId = req.session.userid;
+      const workspace = await prisma.workspace.findUnique({
+        where: { groupId: workspaceId },
+        select: { groupName: true },
+      });
 
-  if (!userId || isNaN(workspaceId)) {
-    return res.status(400).json({ success: false, error: "Invalid request" });
-  }
+      const embed = {
+        title: "🎂 Birthday Notification Test",
+        description: "This is a test of the birthday notification system!",
+        color: 0xFF0099,
+        fields: [
+          {
+            name: "Status",
+            value: "✅ Webhook is configured correctly",
+            inline: false,
+          },
+          {
+            name: "Workspace",
+            value: workspace?.groupName || "Unknown",
+            inline: true,
+          },
+        ],
+        footer: {
+          text: "Crewbase Birthday Notifications",
+        },
+        timestamp: new Date().toISOString(),
+      };
 
-  // Check if user has admin permission
-  const user = await prisma.user.findFirst({
-    where: { userid: userId },
-    include: {
-      roles: {
-        where: { workspaceGroupId: workspaceId },
-      },
-      workspaceMemberships: {
-        where: { workspaceGroupId: workspaceId },
-      },
+      const webhookBody = {
+        embeds: [embed],
+        username: "Crewbase Birthdays",
+        avatar_url: `${process.env.NEXTAUTH_URL || ""}/crewbase.png`,
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(webhookBody),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) fail(400, response.status === 404 ? "Discord says that webhook doesn't exist any more" : `Discord turned the message down (status ${response.status})`);
+      return res.status(200).json({ success: true });
     },
-  });
-
-  const membership = user?.workspaceMemberships?.[0];
-  const isAdmin = membership?.isAdmin || false;
-  const userRole = user?.roles?.[0];
-  const hasAdminPermission =
-    userRole?.permissions?.includes("admin") || isAdmin;
-
-  if (!hasAdminPermission) {
-    return res.status(403).json({ success: false, error: "Forbidden" });
-  }
-
-  try {
-    const { url } = req.body;
-
-    if (!url || typeof url !== "string") {
-      return res
-        .status(400)
-        .json({ success: false, error: "Webhook URL is required" });
-    }
-
-    // Validate Discord webhook URL format
-    if (!url.match(/^https:\/\/discord\.com\/api\/webhooks\/\d+\/.+/)) {
-      return res.status(400).json({
-        success: false,
-        error: "Invalid Discord webhook URL format",
-      });
-    }
-
-    const workspace = await prisma.workspace.findUnique({
-      where: { groupId: workspaceId },
-      select: { groupName: true },
-    });
-
-    const embed = {
-      title: "🎂 Birthday Notification Test",
-      description: "This is a test of the birthday notification system!",
-      color: 0xFF0099,
-      fields: [
-        {
-          name: "Status",
-          value: "✅ Webhook is configured correctly",
-          inline: false,
-        },
-        {
-          name: "Workspace",
-          value: workspace?.groupName || "Unknown",
-          inline: true,
-        },
-      ],
-      footer: {
-        text: "Crewbase Birthday Notifications",
-      },
-      timestamp: new Date().toISOString(),
-    };
-
-    const webhookBody = {
-      embeds: [embed],
-      username: "Crewbase Birthdays",
-      avatar_url: `${process.env.NEXTAUTH_URL || ""}/crewbase.png`,
-    };
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(webhookBody),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Discord webhook error:", errorText);
-      return res.status(400).json({
-        success: false,
-        error: `Discord webhook returned status ${response.status}`,
-      });
-    }
-
-    return res.status(200).json({ success: true });
-  } catch (error) {
-    console.error("Error testing birthday webhook:", error);
-    return res.status(500).json({
-      success: false,
-      error: error instanceof Error ? error.message : "Internal server error",
-    });
-  }
-}
-
-export default withSessionRoute(handler);
+  },
+  { rateLimit: { max: 5, windowMs: 60_000 } }
+);

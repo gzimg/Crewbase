@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-19-integrations-safer",
+    at: "2026-12-19T09:00:00.000Z",
+    tag: "fixed",
+    title: "Safer integrations and API keys",
+    body: "API keys are now stored as a fingerprint instead of the key itself, so even Crewbase's database can't show them again. Older keys keep working and switch over the first time they're used. Your birthday webhook link is now hidden from everyone except admins, who see only the start of it (anyone with the full link can post in that Discord channel). Only admins can test a Roblox API key, and only against your own group. Discord setup now checks server and channel IDs, colours and message lengths when you save, and creating or deleting an API key is written to the audit log.",
+  },
+  {
     id: "2026-12-19-settings-safer",
     at: "2026-12-19T07:00:00.000Z",
     tag: "fixed",

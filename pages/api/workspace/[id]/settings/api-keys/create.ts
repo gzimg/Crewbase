@@ -2,6 +2,8 @@ import type { NextApiRequest, NextApiResponse } from "next"
 import { withPermissionCheck } from "@/utils/permissionsManager"
 import prisma from "@/utils/database"
 import crypto from "crypto"
+import { hashApiKey } from "@/utils/api-auth"
+import { logAudit } from "@/utils/logs"
 
 type Data = {
 	success: boolean
@@ -22,9 +24,12 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
 	if (!req.query.id) return res.status(400).json({ success: false, error: "Missing workspace ID" })
 
 	const workspaceId = Number.parseInt(req.query.id as string)
-	const { name, expiresIn } = req.body
+	const name = typeof req.body?.name === "string" ? req.body.name.trim() : ""
+	const expiresIn = req.body?.expiresIn ?? "never"
+	if (name.length > 60) return res.status(400).json({ success: false, error: "Keep the name under 60 characters" })
+	if (!["never", "30days", "90days", "1year"].includes(expiresIn)) return res.status(400).json({ success: false, error: "Pick when the key expires" })
 
-	if (!name) return res.status(400).json({ success: false, error: "API key name is required" })
+	if (!name) return res.status(400).json({ success: false, error: "Give the key a name" })
 
 	try {
 		const apiKeyCount = await prisma.apiKey.count({
@@ -65,19 +70,21 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
 		data: {
 			id: crypto.randomUUID(),
 			name,
-			key: apiKeyValue,
+			// Only a fingerprint is stored; the full key is shown once, in the reply below
+			key: hashApiKey(apiKeyValue),
 			expiresAt,
 			workspaceGroupId: workspaceId,
 			createdById: req.session.userid,
 		},
 		})
 
+		logAudit(workspaceId, Number(req.session.userid), "settings.apikeys.create", `apikey:${apiKey.id}`, { name }).catch(() => {})
 		return res.status(200).json({
 			success: true,
 			apiKey: {
 				id: apiKey.id,
 				name: apiKey.name,
-				key: apiKey.key,
+				key: apiKeyValue,
 				expiresAt: apiKey.expiresAt,
 			},
 		})

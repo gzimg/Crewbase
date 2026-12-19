@@ -109,9 +109,9 @@ function BirthdayWebhook() {
         );
         toast.success("Birthday webhook settings saved!");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving birthday settings:", error);
-      toast.error("Failed to save settings");
+      toast.error(error?.response?.data?.error || "Failed to save settings");
     } finally {
       setLoading(false);
     }

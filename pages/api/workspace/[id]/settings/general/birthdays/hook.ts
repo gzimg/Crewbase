@@ -1,84 +1,36 @@
-import { NextApiRequest, NextApiResponse } from "next";
-import { withSessionRoute } from "@/lib/withSession";
 import { getConfig, setConfig } from "@/utils/configEngine";
-import prisma from "@/utils/database";
+import { sessionRoute, fail } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { requireAdmin } from "@/lib/workspace/admin";
+import { cleanWebhook, maskWebhook } from "@/lib/workspace/webhooks";
 
-async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const workspaceId = parseInt(req.query.id as string);
-  const userId = req.session.userid;
-
-  if (!userId || isNaN(workspaceId)) {
-    return res.status(400).json({ success: false, error: "Invalid request" });
-  }
-
-  // Check if user has admin permission
-  const user = await prisma.user.findFirst({
-    where: { userid: userId },
-    include: {
-      roles: {
-        where: { workspaceGroupId: workspaceId },
-      },
-      workspaceMemberships: {
-        where: { workspaceGroupId: workspaceId },
-      },
-    },
-  });
-
-  const membership = user?.workspaceMemberships?.[0];
-  const isAdmin = membership?.isAdmin || false;
-  const userRole = user?.roles?.[0];
-  const hasAdminPermission =
-    userRole?.permissions?.includes("admin") || isAdmin;
-
-  if (req.method === "GET") {
-    try {
-      const config = await getConfig("birthday_webhook", workspaceId);
-      return res.status(200).json({
-        success: true,
-        value: config || { enabled: false, url: "" },
-      });
-    } catch (error) {
-      console.error("Error fetching birthday webhook config:", error);
-      return res.status(500).json({ success: false, error: "Internal server error" });
-    }
-  }
-
-  if (req.method === "PATCH") {
-    if (!hasAdminPermission) {
-      return res.status(403).json({ success: false, error: "Forbidden" });
-    }
-
-    try {
-      const { enabled, url } = req.body;
-
-      if (typeof enabled !== "boolean") {
-        return res.status(400).json({ success: false, error: "Invalid enabled value" });
-      }
-
-      if (enabled && (!url || typeof url !== "string")) {
-        return res.status(400).json({ success: false, error: "Webhook URL is required when enabled" });
-      }
-
-      if (enabled && url && !url.match(/^https:\/\/discord\.com\/api\/webhooks\/\d+\/.+/)) {
-        return res.status(400).json({ 
-          success: false, 
-          error: "Invalid Discord webhook URL format" 
-        });
-      }
-
-      await setConfig("birthday_webhook", {
-        enabled,
-        url: url || "",
-      }, workspaceId);
-
-      return res.status(200).json({ success: true });
-    } catch (error) {
-      console.error("Error updating birthday webhook config:", error);
-      return res.status(500).json({ success: false, error: "Internal server error" });
-    }
-  }
-
-  return res.status(405).json({ success: false, error: "Method not allowed" });
-}
-
-export default withSessionRoute(handler);
+/**
+ * Birthday webhook. Rewritten for Crewbase.
+ * GET   → { success, value: { enabled, url (hidden), saved } }   admins only
+ * PATCH { enabled, url? } → { success }
+ * Firefli sent the full webhook link to anyone signed in, and anyone with that link
+ * can post in your Discord channel. Now only admins can see it, and only the start.
+ * Leave url empty when saving to keep the link you already saved.
+ */
+export default sessionRoute({
+  GET: async ({ res, workspaceId, access }) => {
+    requireAdmin(access);
+    const config = ((await getConfig("birthday_webhook", workspaceId)) || {}) as { enabled?: boolean; url?: string };
+    return res.status(200).json({
+      success: true,
+      value: { enabled: !!config.enabled, url: maskWebhook(config.url), saved: !!config.url },
+    });
+  },
+  PATCH: async ({ req, res, workspaceId, userId, access }) => {
+    requireAdmin(access);
+    const { enabled, url } = req.body || {};
+    if (typeof enabled !== "boolean") fail(400, "Choose whether birthday messages are on or off");
+    const old = ((await getConfig("birthday_webhook", workspaceId)) || {}) as { url?: string };
+    const keep = !url || (typeof url === "string" && url.includes("••"));
+    const next = keep ? old.url || "" : cleanWebhook(url);
+    if (enabled && !next) fail(400, "Add a Discord webhook link to turn birthday messages on");
+    await setConfig("birthday_webhook", { enabled, url: next }, workspaceId);
+    await audit(workspaceId, userId, "settings.birthdays.webhook", "workspace", { enabled, changedLink: !keep });
+    return res.status(200).json({ success: true });
+  },
+});

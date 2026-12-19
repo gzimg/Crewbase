@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next"
 import { withPermissionCheck } from "@/utils/permissionsManager"
 import prisma from "@/utils/database"
+import { maskStoredKey } from "@/utils/api-auth"
 
 type Data = {
   success: boolean
@@ -43,7 +44,7 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
       })
       const maskedKeys = apiKeys.map((key: any) => ({
         ...key,
-        key: `****${key.key.slice(-4)}`,
+        key: maskStoredKey(key.key),
         lastUsedAt: key.lastUsed ? key.lastUsed.toISOString() : null,
         createdAt: key.createdAt.toISOString(),
         expiresAt: key.expiresAt ? key.expiresAt.toISOString() : null,
