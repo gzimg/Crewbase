@@ -30,7 +30,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const membership = user.workspaceMemberships[0];
     const isAdmin = membership?.isAdmin || false;
     const hasEditPermission =
-      isAdmin || user.roles[0].permissions.includes("edit_views");
+      isAdmin || user.roles.some((r: any) => (r.permissions || []).includes("edit_views"));
     const { viewIds } = req.body;
     if (!Array.isArray(viewIds)) {
       return res.status(400).json({ success: false, error: "Invalid viewIds" });

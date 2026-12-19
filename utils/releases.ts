@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-19-back-early",
+    at: "2026-12-19T05:00:00.000Z",
+    tag: "new",
+    title: "End an inactivity notice early",
+    body: "If you're on an approved inactivity notice and come back sooner than planned, the Notices page now shows an “I'm back early” button. It ends your notice right away so your activity counts again from today, and it's noted in the audit log.",
+  },
+  {
+    id: "2026-12-19-profiles-safer",
+    at: "2026-12-19T04:59:00.000Z",
+    tag: "fixed",
+    title: "Safer member profiles and notices",
+    body: "Editing someone's member details can no longer add people who aren't in your workspace, and birthdays, emails, Discord IDs, line managers and departments are now checked before saving, with a clear message when something's wrong. Notices can't end before they start, run longer than a year or overlap one you already have. Profile cards only show to members of the workspace and only accept safe https links. People with more than one role now get the permissions of all their roles on profiles, saved views and the logbook, not just their first role.",
+  },
+  {
     id: "2026-12-18-activity-export",
     at: "2026-12-19T03:00:00.000Z",
     tag: "new",

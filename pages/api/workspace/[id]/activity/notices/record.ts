@@ -1,152 +1,34 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import { withSessionRoute } from "@/lib/withSession";
 import prisma from "@/utils/database";
-import { getUsername, getThumbnail } from "@/utils/userinfoEngine";
+import { sessionRoute, fail, userIdParam } from "@/lib/sessions/route";
+import { requireMember } from "@/lib/sessions/queries";
+import { audit } from "@/lib/sessions/log";
+import { noticeDates, noticeReason } from "@/lib/activity/notices";
 
-export default withSessionRoute(async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  if (req.method !== "POST") {
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-  }
+/**
+ * Record an approved notice for a staff member (for managers).
+ * POST { userId, startTime, endTime, reason } → 201 { success, message, notice }   Needs "record_notices".
+ * The person must already be in this workspace. (Firefli would create notices
+ * for any Roblox user, adding them to the database if needed.)
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!access.isAdmin && !access.permissions.has("record_notices")) fail(403, "Insufficient permissions");
+      const target = userIdParam(req.body?.userId);
+      const { start, end } = noticeDates(req.body?.startTime, req.body?.endTime, { allowPast: true });
+      const reason = noticeReason(req.body?.reason);
+      await requireMember(workspaceId, target);
 
-  const workspaceGroupId = parseInt(req.query.id as string, 10);
-  if (!workspaceGroupId) {
-    return res
-      .status(400)
-      .json({ success: false, error: "Invalid workspace id" });
-  }
-
-  const currentUserId = req.session?.userid;
-  if (!currentUserId) {
-    return res.status(401).json({ success: false, error: "Not authenticated" });
-  }
-
-  const user = await prisma.user.findFirst({
-    where: {
-      userid: BigInt(currentUserId),
-    },
-    include: {
-      roles: {
-        where: {
-          workspaceGroupId,
-        },
-      },
-      workspaceMemberships: {
-        where: {
-          workspaceGroupId,
-        },
-      },
-    },
-  });
-
-  const membership = user?.workspaceMemberships?.[0];
-  const isAdmin = membership?.isAdmin || false;
-  const hasManageMembersPermission =
-    isAdmin ||
-    (user?.roles?.some((role) => role.permissions?.includes("record_notices")) ??
-    false);
-
-  if (!hasManageMembersPermission) {
-    return res
-      .status(403)
-      .json({ success: false, error: "Insufficient permissions" });
-  }
-
-  const { userId, startTime, endTime, reason } = req.body;
-
-  if (!userId || !startTime || !endTime || !reason) {
-    return res.status(400).json({
-      success: false,
-      error: "Missing required fields: userId, startTime, endTime, reason",
-    });
-  }
-
-  try {
-    const start = new Date(startTime);
-    const end = new Date(endTime);
-
-    if (start >= end) {
-      return res.status(400).json({
-        success: false,
-        error: "End time must be after start time",
+      const notice = await prisma.inactivityNotice.create({
+        data: { userId: target, workspaceGroupId: workspaceId, startTime: start, endTime: end, reason, reviewed: true, approved: true, approvedAt: new Date() } as any,
       });
-    }
-
-    let targetUser = await prisma.user.findFirst({
-      where: {
-        userid: BigInt(userId),
-      },
-      include: {
-        roles: {
-          where: {
-            workspaceGroupId,
-          },
-        },
-      },
-    });
-
-    if (!targetUser) {
-      try {
-        const username = await getUsername(BigInt(userId));
-        const thumbnail = await getThumbnail(BigInt(userId));
-
-        targetUser = await prisma.user.create({
-          data: {
-            userid: BigInt(userId),
-            username: username,
-            picture: thumbnail,
-            registered: false,
-          },
-          include: {
-            roles: {
-              where: {
-                workspaceGroupId,
-              },
-            },
-          },
-        });
-      } catch (error) {
-        console.error("Error fetching/creating user:", error);
-        return res.status(404).json({
-          success: false,
-          error: "User not found or unable to fetch from Roblox",
-        });
-      }
-    }
-
-    const notice = await prisma.inactivityNotice.create({
-      data: {
-        userId: BigInt(userId),
-        workspaceGroupId,
-        startTime: start,
-        endTime: end,
-        reason: reason.trim(),
-        reviewed: true,
-        approved: true,
-      },
-    });
-
-    return res.status(201).json({
-      success: true,
-      message: "Notice created successfully",
-      notice: {
-        id: notice.id,
-        startTime: notice.startTime,
-        endTime: notice.endTime,
-        reason: notice.reason,
-        approved: notice.approved,
-        reviewed: notice.reviewed,
-      },
-    });
-  } catch (error) {
-    console.error("Error creating admin notice:", error);
-    return res.status(500).json({
-      success: false,
-      error: "Internal server error",
-    });
-  }
-});
+      await audit(workspaceId, userId, "notice.record", `notice:${notice.id}`, { userId: String(target), startTime: start, endTime: end });
+      return res.status(201).json({
+        success: true,
+        message: "Notice created successfully",
+        notice: { id: notice.id, startTime: notice.startTime, endTime: notice.endTime, reason: notice.reason, approved: notice.approved, reviewed: notice.reviewed },
+      });
+    },
+  },
+  { rateLimit: { max: 20, windowMs: 60_000 } }
+);

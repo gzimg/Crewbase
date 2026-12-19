@@ -17,10 +17,10 @@ async function hasManageViewsPermission(req: NextApiRequest, workspaceId: number
     },
   });
   if (!user || !user.roles.length) return false;
-  const role = user.roles[0];
+  const perms = user.roles.flatMap((r: any) => r.permissions || []);
   const membership = user.workspaceMemberships[0];
   const isAdmin = membership?.isAdmin || false;
-  return isAdmin || (role.permissions || []).includes("create_views") || (role.permissions || []).includes("edit_views") || (role.permissions || []).includes("delete_views");
+  return isAdmin || perms.includes("create_views") || perms.includes("edit_views") || perms.includes("delete_views");
 }
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -41,7 +41,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       if (!user || !user.roles.length) return res.status(401).json({ success: false, error: "Unauthorized" });
       const membership = user.workspaceMemberships[0];
       const isAdmin = membership?.isAdmin || false;
-      const hasUseViewsPermission = isAdmin || user.roles[0].permissions.includes("use_views");
+      const hasUseViewsPermission = isAdmin || user.roles.some((r: any) => (r.permissions || []).includes("use_views"));
       const localViews = await prisma.savedView.findMany({
         where: { workspaceGroupId: workspaceId, isLocal: true, createdBy: userId },
         orderBy: { order: 'asc' },
@@ -82,7 +82,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       if (isLocal) {
         // local view creation ONLY
       } else {
-        const hasCreatePermission = isAdmin || user.roles[0].permissions.includes("create_views");
+        const hasCreatePermission = isAdmin || user.roles.some((r: any) => (r.permissions || []).includes("create_views"));
         if (!hasCreatePermission) return res.status(401).json({ success: false, error: "Unauthorized" });
       }
 

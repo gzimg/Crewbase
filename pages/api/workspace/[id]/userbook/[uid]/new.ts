@@ -49,7 +49,7 @@ async function checkPermissionForType(req: NextApiRequest, type: string, workspa
   const isAdmin = membership?.isAdmin || false;
   if (isAdmin) return true;
   
-  return user.roles[0].permissions.includes(requiredPermission);
+  return user.roles.some((r: any) => (r.permissions || []).includes(requiredPermission));
 }
 
 async function hasRankUsersPermission(req: NextApiRequest, workspaceGroupId: number): Promise<boolean> {

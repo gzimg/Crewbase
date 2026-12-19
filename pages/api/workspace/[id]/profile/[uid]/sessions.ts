@@ -49,8 +49,7 @@ export default withSessionRoute(async function handler(
 
     const membership = user.workspaceMemberships[0];
     const isAdmin = membership?.isAdmin || false;
-    const userRole = user.roles[0];
-    if (!isAdmin && !userRole?.permissions?.includes("view_member_profiles")) {
+    if (!isAdmin && !user.roles.some((r: any) => (r.permissions || []).includes("view_member_profiles"))) {
       return res.status(401).json({ success: false, error: "Unauthorized" });
     }
   }

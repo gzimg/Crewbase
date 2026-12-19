@@ -33,7 +33,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
           return res.status(403).json({ success: false, error: "You can only delete your own local views" });
         }
       } else {
-        const hasDeletePermission = isAdmin || user.roles[0].permissions.includes("delete_views");
+        const hasDeletePermission = isAdmin || user.roles.some((r: any) => (r.permissions || []).includes("delete_views"));
         if (!hasDeletePermission) return res.status(401).json({ success: false, error: "Unauthorized" });
       }
       const deleted = await prisma.savedView.deleteMany({ where: { id: viewId, workspaceGroupId: workspaceId } });
@@ -67,7 +67,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
           return res.status(403).json({ success: false, error: "You can only edit your own local views" });
         }
       } else {
-        const hasEditPermission = isAdmin || user.roles[0].permissions.includes("edit_views");
+        const hasEditPermission = isAdmin || user.roles.some((r: any) => (r.permissions || []).includes("edit_views"));
         if (!hasEditPermission) return res.status(401).json({ success: false, error: "Unauthorized" });
       }
 

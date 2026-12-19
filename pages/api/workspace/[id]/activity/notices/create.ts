@@ -1,55 +1,41 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma, { inactivityNotice } from '@/utils/database';
-import { withSessionRoute } from '@/lib/withSession'
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-import { sendNoticeNotification } from '@/utils/notice-notification'
-type Data = {
-	success: boolean
-	error?: string
-	notice?: inactivityNotice
-}
+import prisma from "@/utils/database";
+import { sessionRoute, fail } from "@/lib/sessions/route";
+import { toJson } from "@/lib/sessions/queries";
+import { noticeDates, noticeReason } from "@/lib/activity/notices";
+import { sendNoticeNotification } from "@/utils/notice-notification";
 
-export default withPermissionCheck(handler, "create_notices");
+/**
+ * Ask for an inactivity notice for yourself.
+ * POST { startTime, endTime (ms timestamps), reason } → { success, notice }   Needs "create_notices".
+ * Dates must make sense, the reason has a length limit, and you can't stack a
+ * second request on top of one that's still pending for the same days.
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!access.isAdmin && !access.permissions.has("create_notices")) fail(403, "You don't have permission to request notices");
+      const { start, end } = noticeDates(req.body?.startTime, req.body?.endTime);
+      const reason = noticeReason(req.body?.reason);
 
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' })
-	if (!req.session.userid) return res.status(401).json({ success: false, error: 'Not logged in' });
-	if (!req.body.startTime || !req.body.endTime || !req.body.reason) return res.status(400).json({ success: false, error: "Missing data" });
-	if (typeof req.body.startTime !== "number" || typeof req.body.endTime !== "number") return res.status(400).json({ success: false, error: "Invalid type(s)" });
+      const overlapping = await prisma.inactivityNotice.findFirst({
+        where: {
+          userId,
+          workspaceGroupId: workspaceId,
+          revoked: { not: true },
+          OR: [{ reviewed: false }, { approved: true }],
+          startTime: { lt: end },
+          endTime: { gt: start },
+        },
+        select: { id: true },
+      });
+      if (overlapping) fail(409, "You already have a notice for some of those days");
 
-	try {
-		const session = await prisma.inactivityNotice.create({
-			data: {
-				userId: BigInt(req.session.userid),
-				startTime: new Date(req.body.startTime),
-				endTime: new Date(req.body.endTime),
-				reason: req.body.reason,
-				workspaceGroupId: parseInt(req.query.id as string)
-			}
-		});
-
-		// Send notice notification via Discord DM
-		sendNoticeNotification(
-			parseInt(req.query.id as string),
-			Number(req.session.userid),
-			'submit',
-			{
-				id: session.id,
-				startTime: session.startTime,
-				endTime: session.endTime,
-				reason: req.body.reason,
-			}
-		).catch((e) => console.error('[Notice] Failed to send submit notification:', e));
-
-		return res.status(200).json({ success: true, notice: JSON.parse(JSON.stringify(session, (key, value) => (typeof value === 'bigint' ? value.toString() : value))) });
-	} catch (error) {
-		console.error("Notice creation error:", error);
-		return res.status(500).json({ success: false, error: error instanceof Error ? error.message : "Something went wrong" });
-	}
-}
+      const notice = await prisma.inactivityNotice.create({
+        data: { userId, startTime: start, endTime: end, reason, workspaceGroupId: workspaceId },
+      });
+      sendNoticeNotification(workspaceId, Number(userId), "submit", { id: notice.id, startTime: notice.startTime, endTime: notice.endTime, reason }).catch(() => {});
+      return res.status(200).json({ success: true, notice: toJson(notice) });
+    },
+  },
+  { rateLimit: { max: 5, windowMs: 60_000, message: "Please wait a moment before sending another notice." } }
+);

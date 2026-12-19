@@ -225,8 +225,8 @@ export function InformationTab({
       toast.success("Information updated!");
       setEditing(false);
       router.replace(router.asPath);
-    } catch (e) {
-      toast.error("Failed to update information");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error || "Failed to update information");
     } finally {
       setLoading(false);
     }

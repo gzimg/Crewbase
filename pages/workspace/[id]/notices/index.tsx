@@ -1,4 +1,5 @@
 import workspace from "@/layouts/workspace";
+import BackEarly from "@/components/notices/backearly";
 import { pageWithLayout } from "@/layoutTypes";
 import { loginState, workspacestate } from "@/state";
 import axios from "axios";
@@ -618,6 +619,7 @@ const Notices: pageWithLayout<NoticesPageProps> = ({
               </p>
             </div>
           </div>
+          {id && <BackEarly workspaceId={id as string} />}
           {(hasApproveAccess || hasManageAccess) && (
             <div className="flex border-b border-zinc-200 dark:border-zinc-700 mb-6">
               <button

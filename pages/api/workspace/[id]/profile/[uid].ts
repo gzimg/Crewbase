@@ -49,14 +49,13 @@ export default withSessionRoute(async function handler(
 
     const membership = user.workspaceMemberships[0];
     const isAdmin = membership?.isAdmin || false;
-    const userRole = user.roles[0];
-    if (!userRole) {
+    if (!user.roles.length && !isAdmin) {
       return res.status(401).json({ success: false, error: "Unauthorized" });
     }
 
     if (
       !isAdmin &&
-      !userRole.permissions?.includes("view_activity")
+      !user.roles.some((r: any) => (r.permissions || []).includes("view_activity"))
     ) {
       return res.status(401).json({ success: false, error: "Unauthorized" });
     }
