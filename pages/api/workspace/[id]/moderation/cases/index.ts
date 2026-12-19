@@ -1,3 +1,4 @@
+import { CASE_ACTIONS, LIMITS, expiryError, robloxIdError, textError } from "@/lib/moderation/validate";
 import { NextApiRequest, NextApiResponse } from "next";
 import { withPermissionCheck } from "@/utils/permissionsManager";
 import prisma from "@/utils/database";
@@ -139,7 +140,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         });
       }
 
-      const allowedActions = ["warning", "kick", "temp_ban", "perm_ban"];
+      const allowedActions: readonly string[] = CASE_ACTIONS;
 
       if (!action || !allowedActions.includes(action)) {
         return res.status(400).json({
@@ -147,6 +148,20 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
           error: "Invalid action. Must be warning, kick, or ban.",
         });
       }
+
+      // Crewbase: check everything before saving
+      const inputErr =
+        robloxIdError(targetUserId) ||
+        (reportedBy ? robloxIdError(reportedBy) : null) ||
+        textError(targetUsername, "The username", 50) ||
+        textError(reason, "The reason", LIMITS.reason) ||
+        textError(description, "The description", LIMITS.description) ||
+        textError(internalNotes, "Internal notes", LIMITS.notes) ||
+        textError(publicNote, "The public note", LIMITS.publicNote) ||
+        (action === "temp_ban" ? expiryError(expiresAt) : null) ||
+        (banDuration !== undefined && banDuration !== null && !(Number.isInteger(banDuration) && banDuration >= 0 && banDuration <= 10_000_000) ? "Ban length isn't valid" : null) ||
+        (Array.isArray(placeIds) && placeIds.length > LIMITS.places ? `Pick up to ${LIMITS.places} places` : null);
+      if (inputErr) return res.status(400).json({ success: false, error: inputErr });
 
       if (action === "temp_ban" && !expiresAt) {
         return res.status(400).json({
@@ -166,9 +181,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
             })
             .filter((id): id is bigint => id !== null)
         : [];
+      // Only fill in a username for players Crewbase hasn't seen before. Firefli overwrote
+      // the saved username with whatever the moderator typed, for every workspace.
       await prisma.user.upsert({
         where: { userid: BigInt(targetUserId) },
-        update: targetUsername ? { username: String(targetUsername) } : {},
+        update: {},
         create: {
           userid: BigInt(targetUserId),
           username: targetUsername ? String(targetUsername) : null,

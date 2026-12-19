@@ -1,3 +1,4 @@
+import { CASE_ACTIONS, EDITABLE_STATUSES, LIMITS, expiryError, safeEvidenceUrl, textError } from "@/lib/moderation/validate";
 import { mergeRoles } from "@/utils/mergeRoles";
 import { NextApiRequest, NextApiResponse } from "next";
 import { withPermissionCheck } from "@/utils/permissionsManager";
@@ -79,9 +80,13 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         });
       }
 
+      const safeCase: any = { ...moderationCase };
+      if (Array.isArray(safeCase.evidence)) {
+        safeCase.evidence = safeCase.evidence.map((e: any) => ({ ...e, fileUrl: safeEvidenceUrl(e.fileUrl) }));
+      }
       return res.status(200).json({
         success: true,
-        data: moderationCase,
+        data: safeCase,
       });
     } catch (error) {
       console.error("Error fetching moderation case:", error);
@@ -153,6 +158,22 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
         });
       }
 
+      // Crewbase: check the changes before saving
+      const inputErr =
+        (status !== undefined && !(EDITABLE_STATUSES as readonly string[]).includes(status) ? "A case can be open or resolved. Use Revoke to revoke it." : null) ||
+        (action !== undefined && !(CASE_ACTIONS as readonly string[]).includes(action) ? "Pick warning, kick, temporary ban or permanent ban" : null) ||
+        (existingCase.status === "revoked" && status !== undefined && status !== "revoked" ? "This case was revoked and can't be reopened" : null) ||
+        textError(reason, "The reason", LIMITS.reason) ||
+        textError(description, "The description", LIMITS.description) ||
+        textError(internalNotes, "Internal notes", LIMITS.notes) ||
+        textError(publicNote, "The public note", LIMITS.publicNote) ||
+        (expiresAt ? expiryError(expiresAt) : null) ||
+        (banDuration !== undefined && banDuration !== null && !(Number.isInteger(banDuration) && banDuration >= 0 && banDuration <= 10_000_000) ? "Ban length isn't valid" : null) ||
+        (isPermanent !== undefined && typeof isPermanent !== "boolean" ? "Permanent must be yes or no" : null) ||
+        (Array.isArray(placeIds) && placeIds.length > LIMITS.places ? `Pick up to ${LIMITS.places} places` : null);
+      if (inputErr) return res.status(400).json({ success: false, error: inputErr });
+      if (reason !== undefined && !String(reason).trim()) return res.status(400).json({ success: false, error: "A case needs a reason" });
+
       const updateData: any = {};
       if (status !== undefined) updateData.status = status;
       if (action !== undefined) updateData.action = action;
@@ -171,7 +192,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
           : [];
       }
       if (status === "resolved" && existingCase.status !== "resolved") {
-        updateData.resolvedAt = resolvedAt || new Date();
+        updateData.resolvedAt = new Date();
         updateData.resolvedBy = req.session.userid!;
       }
 

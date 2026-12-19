@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-19-moderation-safer",
+    at: "2026-12-19T11:00:00.000Z",
+    tag: "fixed",
+    title: "Safer moderation",
+    body: "Checking whether a player is banned now needs the View moderation permission. Before, it needed no login at all. It also only counts bans from your own workspace, and no longer shows Crewbase account suspensions. Banning from a case can only close cases in your own workspace. Evidence lists only show your own workspace's cases, only people with Upload evidence can add evidence, and evidence links must be normal web links, so a link can't run code when someone clicks it. Creating a case no longer changes the player's saved username for everyone.",
+  },
+  {
+    id: "2026-12-19-moderation-checks",
+    at: "2026-12-19T10:59:00.000Z",
+    tag: "improved",
+    title: "Clearer moderation errors",
+    body: "Cases and bans are now checked before saving: a reason is required, text has sensible limits, temporary bans must end in the future and within 10 years, and a revoked case can't be reopened by editing it. When something can't be done, the moderation pages now say why instead of a general error.",
+  },
+  {
     id: "2026-12-19-integrations-safer",
     at: "2026-12-19T09:00:00.000Z",
     tag: "fixed",

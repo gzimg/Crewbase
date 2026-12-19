@@ -286,8 +286,8 @@ const ModerationDashboard: pageWithLayout<ModerationDashboardProps> = ({
         setShowCreateModal(false);
         refreshCases(1, searchQuery, filterStatus);
       }
-    } catch (error) {
-      toast.error("Failed to create case");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || "Failed to create case");
     }
   };
 
@@ -309,8 +309,8 @@ const ModerationDashboard: pageWithLayout<ModerationDashboardProps> = ({
         toast.success(response.data.data.message);
         refreshCases(currentPage, searchQuery, filterStatus);
       }
-    } catch (error) {
-      toast.error("Failed to execute ban");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || "Failed to execute ban");
     }
   };
 

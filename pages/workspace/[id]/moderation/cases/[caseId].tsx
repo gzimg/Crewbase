@@ -1,4 +1,5 @@
 import workspace from "@/layouts/workspace";
+import { safeEvidenceUrl } from "@/lib/moderation/validate";
 import { pageWithLayout } from "@/layoutTypes";
 import axios from "axios";
 import { useRouter } from "next/router";
@@ -250,8 +251,9 @@ export const getServerSideProps = withPermissionCheckSsr(
       return {
         props: {
           case: JSON.parse(
-            JSON.stringify(moderationCase, (_, value) =>
-              typeof value === "bigint" ? value.toString() : value,
+            JSON.stringify(
+              { ...moderationCase, evidence: (moderationCase as any).evidence?.map((e: any) => ({ ...e, fileUrl: safeEvidenceUrl(e.fileUrl) })) },
+              (_, value) => (typeof value === "bigint" ? value.toString() : value),
             ),
           ),
           logs: JSON.parse(
@@ -518,8 +520,8 @@ const CaseDetailPage: pageWithLayout<CaseDetailProps> = ({
         toast.success("Ban executed successfully");
         router.replace(router.asPath);
       }
-    } catch (error) {
-      toast.error("Failed to execute ban");
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || "Failed to execute ban");
     }
   };
 
@@ -953,7 +955,7 @@ const CaseDetailPage: pageWithLayout<CaseDetailProps> = ({
                         {!isExternalLink && (
                           <Tooltip orientation="left" tooltipText="Download">
                             <a
-                              href={ev.fileUrl}
+                              href={safeEvidenceUrl(ev.fileUrl)}
                               download
                               className="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors p-1"
                             >
@@ -1362,7 +1364,7 @@ const CaseDetailPage: pageWithLayout<CaseDetailProps> = ({
                       External video link
                     </p>
                     <a
-                      href={previewEvidence.fileUrl}
+                      href={safeEvidenceUrl(previewEvidence.fileUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-colors font-medium"
@@ -1403,7 +1405,7 @@ const CaseDetailPage: pageWithLayout<CaseDetailProps> = ({
                 </div>
                 {previewEvidence.fileType !== "external_link" && (
                   <a
-                    href={previewEvidence.fileUrl}
+                    href={safeEvidenceUrl(previewEvidence.fileUrl)}
                     download
                     className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg transition-colors font-medium text-sm"
                   >

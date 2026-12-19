@@ -91,8 +91,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     const mimeType = fileType?.mime || evidence.fileType || "application/octet-stream";
 
     res.setHeader("Content-Type", mimeType);
+    // Crewbase: never let a browser guess a different file type, and don't run anything in it
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'");
     res.setHeader("Content-Length", fileBuffer.length);
-    res.setHeader("Content-Disposition", `inline; filename="${fileName}"`);
+    res.setHeader("Content-Disposition", `inline; filename="${String(fileName).replace(/[^A-Za-z0-9._-]/g, "_")}"`);
     res.setHeader("Cache-Control", "private, max-age=3600");
 
     return res.send(fileBuffer);
