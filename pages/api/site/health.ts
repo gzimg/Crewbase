@@ -42,7 +42,6 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     { name: "NEXTAUTH_URL", ok: env("NEXTAUTH_URL"), detail: process.env.NEXTAUTH_URL || "Your site address" },
     { name: "BLOB_READ_WRITE_TOKEN", ok: env("BLOB_READ_WRITE_TOKEN"), detail: "Stores moderation evidence files on Vercel." },
     { name: "NEXT_PUBLIC_CONTACT_EMAIL", ok: env("NEXT_PUBLIC_CONTACT_EMAIL"), detail: "Shown on the Terms and Privacy pages." },
-    { name: "NEXT_PUBLIC_SOURCE_URL", ok: env("NEXT_PUBLIC_SOURCE_URL"), detail: "Link to your source code (GPL-3.0)." },
   ];
 
   let plainSecrets = 0;

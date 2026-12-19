@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-18-source",
+    at: "2026-12-19T00:30:00.000Z",
+    tag: "fixed",
+    title: "Source code links now go to Crewbase",
+    body: "Every “Source code” and GitHub link on the site now opens Crewbase’s own code at github.com/gzimg/Crewbase, instead of Firefli’s. Crewbase is open source under the GPL-3.0, like Firefli, and our repository now clearly states that Crewbase is a modified version of Firefli and lists what we changed. Firefli, Orbit and Tovy are still credited on the Credits page.",
+  },
+  {
     id: "2026-12-14-faster-open",
     at: "2026-12-14T20:00:00.000Z",
     tag: "improved",

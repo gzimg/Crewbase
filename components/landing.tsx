@@ -1,11 +1,12 @@
 import Head from "next/head";
+import { SOURCE_URL } from "@/utils/source";
 import Link from "next/link";
 import { IconBrandDiscord, IconCheck, IconChevronDown, IconCircleDashed } from "@tabler/icons-react";
 
 export type LandingMode = "checking" | "login" | "setup" | "loggedIn";
 type LandingProps = { mode: LandingMode; displayName?: string; avatar?: string; workspaceHref?: string };
 
-const SOURCE = process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/TeamFirefli/firefli";
+const SOURCE = SOURCE_URL;
 const DISCORD = process.env.NEXT_PUBLIC_DISCORD_INVITE || "";
 
 /* Headlines use Bricolage Grotesque; everything else uses the site font (Onest). */

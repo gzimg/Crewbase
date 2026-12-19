@@ -1,4 +1,5 @@
 import { NextPage } from "next";
+import { SOURCE_URL } from "@/utils/source";
 import { useForm, FormProvider, SubmitHandler } from "react-hook-form";
 import React, { useEffect, useState, useRef } from "react";
 import { useRecoilState } from "recoil";
@@ -810,7 +811,7 @@ const Login: NextPage = () => {
         <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
           Crewbase is based on Firefli, Orbit and Tovy, and is open source under GPL-3.0.{" "}
           <Link href="/credits" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Credits</Link> ·{" "}
-          <a href={process.env.NEXT_PUBLIC_SOURCE_URL || "https://github.com/TeamFirefli/firefli"} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Source code</a>
+          <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Source code</a>
         </p>
       </div>
       <CrewBoard />
