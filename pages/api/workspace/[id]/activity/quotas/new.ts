@@ -1,106 +1,93 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import prisma from '@/utils/database';
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { logAudit } from '@/utils/logs';
+import prisma from "@/utils/database";
+import { sessionRoute, fail, textParam } from "@/lib/sessions/route";
+import { toJson } from "@/lib/sessions/queries";
+import { audit } from "@/lib/sessions/log";
 
-type Data = {
-	success: boolean
-	error?: string
-	quota?: any
-}
+/**
+ * Create a quota. POST {
+ *   name, type, value? (not for "custom"), description?, roles: roleId[], departments: departmentId[],
+ *   sessionType?: "shift" | "training" | "event" | "other" | null, completionType?: "user_complete" | "manager_signoff"
+ * } → { success, quota }      Needs "create_quotas".
+ *
+ * Roles and departments must belong to this workspace, and targets must be sensible
+ * numbers. (Firefli accepted anything, including negative targets and other workspaces' roles.)
+ */
+const TYPES = [
+  "mins",
+  "sessions_hosted",
+  "sessions_secondary_host",
+  "sessions_attended",
+  "sessions_logged",
+  "alliance_visits",
+  "recommendation_submissions",
+  "recommendation_votes",
+  "custom",
+] as const;
+const SESSION_TYPES = ["shift", "training", "event", "other"];
+const MAX_TARGET: Record<string, number> = { mins: 100_000 };
 
-export default withPermissionCheck(handler, 'create_quotas');
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!access.isAdmin && !access.permissions.has("create_quotas")) fail(403, "You don't have permission to create quotas");
+      const b = req.body || {};
+      const name = textParam(b.name, "Name", 100);
+      const description = textParam(b.description, "Description", 1000, false) || null;
+      const type = String(b.type || "");
+      if (!(TYPES as readonly string[]).includes(type)) fail(400, "Invalid quota type");
+      const isCustom = type === "custom";
 
-async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') {
-		return res.status(405).json({ success: false, error: 'Method not allowed' });
-	}
+      let value: number | undefined;
+      if (!isCustom) {
+        value = Number(b.value);
+        if (!Number.isInteger(value) || value < 1 || value > (MAX_TARGET[type] ?? 10_000)) fail(400, "Enter a whole number target above 0");
+      }
 
-	if (!req.session.userid) {
-		return res.status(401).json({ success: false, error: 'Not logged in' });
-	}
+      const roleIds: string[] = Array.isArray(b.roles) ? Array.from(new Set(b.roles.map(String))) : [];
+      const deptIds: string[] = Array.isArray(b.departments) ? Array.from(new Set(b.departments.map(String))) : [];
+      if (!roleIds.length && !deptIds.length) fail(400, "Pick at least one role or department");
+      if (roleIds.length + deptIds.length > 100) fail(400, "Too many roles or departments");
 
-	const { name, type, value, roles, departments, description, sessionType, completionType } = req.body;
- const isCustom = type == "custom";
-	const hasRoles = Array.isArray(roles) && roles.length > 0;
-	const hasDepartments = Array.isArray(departments) && departments.length > 0;
+      const [roles, depts] = await Promise.all([
+        roleIds.length ? prisma.role.findMany({ where: { id: { in: roleIds }, workspaceGroupId: workspaceId }, select: { id: true, name: true } }) : [],
+        deptIds.length ? prisma.department.findMany({ where: { id: { in: deptIds }, workspaceGroupId: workspaceId }, select: { id: true } }) : [],
+      ]);
+      if (roles.length !== roleIds.length || depts.length !== deptIds.length) fail(400, "One of those roles or departments isn't part of this workspace");
 
-const parsedValue = value != undefined ? Number(value): null;
+      const sessionType =
+        !isCustom && b.sessionType && ["sessions_hosted", "sessions_secondary_host", "sessions_attended", "sessions_logged"].includes(type)
+          ? String(b.sessionType)
+          : null;
+      if (sessionType && !SESSION_TYPES.includes(sessionType)) fail(400, "Invalid session type");
+      const completionType = isCustom ? (b.completionType === "user_complete" ? "user_complete" : "manager_signoff") : undefined;
 
-	if (!name || !type || (!isCustom && (parsedValue === null || Number.isNaN(parsedValue))) || (!hasRoles && !hasDepartments)) {
-		return res.status(400).json({ success: false, error: "Missing or invalid data" });
-	}
+      const count = await prisma.quota.count({ where: { workspaceGroupId: workspaceId } });
+      if (count >= 200) fail(400, "This workspace has too many quotas. Delete some old ones first.");
 
-	try {
-		const quotaData: any = {
-			name,
-			type,
-			workspaceGroupId: parseInt(req.query.id as string),
-			description: description || null,
-		};
-		if (!isCustom) {
-			quotaData.value = parsedValue;
-		}
-		if (sessionType && !isCustom) {
-			quotaData.sessionType = sessionType;
-		}
-		if (isCustom && completionType) {
-			quotaData.completionType = completionType;
-		}
+      const quota = await prisma.quota.create({
+        data: {
+          name,
+          type,
+          description,
+          workspaceGroupId: workspaceId,
+          ...(value !== undefined ? { value } : {}),
+          ...(sessionType ? { sessionType } : {}),
+          ...(completionType ? { completionType } : {}),
+          quotaRoles: { create: roles.map((r) => ({ roleId: r.id })) },
+          quotaDepartments: { create: depts.map((d) => ({ departmentId: d.id })) },
+        } as any,
+        include: { quotaRoles: { include: { role: true } }, quotaDepartments: { include: { department: true } } },
+      });
 
-		const quota = await prisma.quota.create({
-		  data: quotaData
-		});
-	  
-		if (Array.isArray(roles) && roles.length > 0) {
-		  await prisma.quotaRole.createMany({
-			data: roles.map((roleId: string) => ({
-			  quotaId: quota.id,
-			  roleId: roleId
-			}))
-		  });
-		}
-
-		if (Array.isArray(departments) && departments.length > 0) {
-		  await prisma.quotaDepartment.createMany({
-			data: departments.map((departmentId: string) => ({
-			  quotaId: quota.id,
-			  departmentId: departmentId
-			}))
-		  });
-		}
-	  
-		const fullQuota = await prisma.quota.findUnique({
-		  where: { id: quota.id },
-		  include: {
-			quotaRoles: {
-			  include: {
-				role: true
-			  }
-			},
-			quotaDepartments: {
-			  include: {
-				department: true
-			  }
-			}
-		  }
-		});
-
-		try {
-			await logAudit(parseInt(req.query.id as string), (req as any).session?.userid || null, 'activity.quota.create', `quota:${fullQuota?.id}`, { id: fullQuota?.id, name: fullQuota?.name, type: fullQuota?.type, value: fullQuota?.value, roles: (fullQuota?.quotaRoles || []).map((r: any) => r.role ? r.role.name : r.roleId) });
-		} catch (e) {}
-
-		return res.status(200).json({
-			success: true,
-			quota: JSON.parse(JSON.stringify(fullQuota, (key, value) => (typeof value === 'bigint' ? value.toString() : value)))
-		});
-	  } catch (error) {
-		console.error(error);
-		return res.status(500).json({ success: false, error: "Something went wrong" });
-	  }
-	  
-}
+      await audit(workspaceId, userId, "activity.quota.create", `quota:${quota.id}`, {
+        id: quota.id,
+        name,
+        type,
+        value: value ?? null,
+        roles: roles.map((r) => r.name),
+      });
+      return res.status(200).json({ success: true, quota: toJson(quota) });
+    },
+  },
+  { rateLimit: { max: 10, windowMs: 60_000 } }
+);

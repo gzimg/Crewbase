@@ -1,6 +1,7 @@
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
+import { sessionMinutes } from "@/lib/activity/minutes";
 import { withPermissionCheck } from "@/utils/permissionsManager";
 import { withSessionRoute } from "@/lib/withSession";
 import {
@@ -52,7 +53,13 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     return res.status(401).json({ success: false, error: "Not logged in" });
 
   const workspaceId = parseInt(req.query.id as string);
-  const cacheKey = `activity_users_${workspaceId}`;
+  // Include the last reset in the cache key, so a reset shows up straight away
+  const latestReset = await prisma.activityReset.findFirst({
+    where: { workspaceGroupId: workspaceId },
+    orderBy: { resetAt: "desc" },
+    select: { resetAt: true },
+  });
+  const cacheKey = `activity_users_${workspaceId}_${latestReset?.resetAt?.getTime() || 0}`;
   const now = Date.now();
   const cached = activityUsersCache.get(cacheKey);
   if (cached) {
@@ -197,29 +204,17 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     (x) => !activeUsers.find((y) => x.userId === y.userId)
   );
 
-  const combinedMinutes: CombinedObj[] = [];
-  sessions.forEach((session) => {
-    if (!session.endTime) return;
-    const found = combinedMinutes.find(
-      (x) => x.userId == Number(session.userId)
-    );
-    const sessionDuration =
-      session.endTime.getTime() - session.startTime.getTime();
-    const idleTimeMs =
-      idleTimeEnabled && session.idleTime
-        ? Number(session.idleTime) * 60000
-        : 0;
-    const effectiveTime = sessionDuration - idleTimeMs;
-
-    if (found) {
-      found.ms.push(effectiveTime);
-    } else {
-      combinedMinutes.push({
-        userId: Number(session.userId),
-        ms: [effectiveTime],
-      });
-    }
-  });
+  // Minutes per person, using the shared Crewbase calculation (away time taken off when counted)
+  const msByUser = new Map<number, number[]>();
+  for (const session of sessions) {
+    if (!session.endTime) continue;
+    const ms = sessionMinutes(session, { idleEnabled: idleTimeEnabled }) * 60000;
+    const uid = Number(session.userId);
+    const list = msByUser.get(uid);
+    if (list) list.push(ms);
+    else msByUser.set(uid, [ms]);
+  }
+  const combinedMinutes: CombinedObj[] = Array.from(msByUser, ([userId, ms]) => ({ userId, ms }));
 
   const adjustments = await prisma.activityAdjustment.findMany({
     where: {
@@ -416,29 +411,17 @@ async function fetchActivityData(workspaceId: number) {
   );
 
   // Calculate combined minutes
-  const combinedMinutes: CombinedObj[] = [];
-  sessions.forEach((session) => {
-    if (!session.endTime) return;
-    const found = combinedMinutes.find(
-      (x) => x.userId == Number(session.userId)
-    );
-    const sessionDuration =
-      session.endTime.getTime() - session.startTime.getTime();
-    const idleTimeMs =
-      idleTimeEnabled && session.idleTime
-        ? Number(session.idleTime) * 60000
-        : 0;
-    const effectiveTime = sessionDuration - idleTimeMs;
-
-    if (found) {
-      found.ms.push(effectiveTime);
-    } else {
-      combinedMinutes.push({
-        userId: Number(session.userId),
-        ms: [effectiveTime],
-      });
-    }
-  });
+  // Minutes per person, using the shared Crewbase calculation (away time taken off when counted)
+  const msByUser = new Map<number, number[]>();
+  for (const session of sessions) {
+    if (!session.endTime) continue;
+    const ms = sessionMinutes(session, { idleEnabled: idleTimeEnabled }) * 60000;
+    const uid = Number(session.userId);
+    const list = msByUser.get(uid);
+    if (list) list.push(ms);
+    else msByUser.set(uid, [ms]);
+  }
+  const combinedMinutes: CombinedObj[] = Array.from(msByUser, ([userId, ms]) => ({ userId, ms }));
 
   // Add adjustments
   adjustments.forEach((adjustment: any) => {

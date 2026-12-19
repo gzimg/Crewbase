@@ -1,6 +1,7 @@
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from "next";
 import { fetchworkspace, getConfig, setConfig } from "@/utils/configEngine";
+import { totals } from "@/lib/activity/minutes";
 import prisma from "@/utils/database";
 import { withSessionRoute } from "@/lib/withSession";
 import { withPermissionCheck } from "@/utils/permissionsManager";
@@ -115,20 +116,12 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
         },
       });
 
-      let sessionMinutes = 0;
-      let totalMessages = 0;
-      let totalIdleTime = 0;
-
-      sessions.forEach((session) => {
-        if (session.endTime) {
-          const duration = Math.round(
-            (session.endTime.getTime() - session.startTime.getTime()) / 60000,
-          );
-          sessionMinutes += duration;
-        }
-        totalMessages += session.messages || 0;
-        totalIdleTime += Number(session.idleTime) || 0;
-      });
+      // Same calculation as the live leaderboard: away time is taken off when the workspace counts it
+      const idleCfg: any = await getConfig("activity", Number(workspaceGroupId)).catch(() => null);
+      const sessionTotals = totals(sessions, { idleEnabled: idleCfg?.idleTimeEnabled ?? true });
+      const sessionMinutes = sessionTotals.minutes;
+      const totalIdleTime = sessionTotals.idle;
+      const totalMessages = sessions.reduce((n: number, x: any) => n + (x.messages || 0), 0);
       const adjustments = await prisma.activityAdjustment.findMany({
         where: {
           userId,
@@ -477,7 +470,7 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
           sessionsHosted,
           sessionsSecondaryHosted,
           sessionsAttended,
-          idleTime: Math.round(totalIdleTime / 60),
+          idleTime: totalIdleTime, // minutes (was saved in hours by mistake)
           wallPosts: totalWallPosts,
           quotaProgress,
         });

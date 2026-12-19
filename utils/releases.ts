@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-18-activity-export",
+    at: "2026-12-19T03:00:00.000Z",
+    tag: "new",
+    title: "Export activity to a spreadsheet",
+    body: "People who can view activity now have an “Export to spreadsheet (CSV)” button on the Leaderboard. It downloads this period's activity for every staff member, with minutes in game, adjustments, time away, messages and sessions hosted, ready for Excel or Google Sheets.",
+  },
+  {
+    id: "2026-12-18-activity-consistent",
+    at: "2026-12-19T02:59:00.000Z",
+    tag: "fixed",
+    title: "Activity totals now match everywhere",
+    body: "Activity resets used to save time in game without taking off time away, so saved periods didn't match what the leaderboard showed, and saved away time appeared 60 times too small. Crewbase now works out minutes the same way everywhere. The leaderboard also updates straight after a reset and loads faster for big teams, and quotas can only use roles and departments from your own workspace, with sensible targets.",
+  },
+  {
     id: "2026-12-18-tracker",
     at: "2026-12-19T02:00:00.000Z",
     tag: "new",

@@ -5,6 +5,7 @@ import axios from "axios";
 import { useRouter } from "next/router";
 import { useEffect, useState, useMemo } from "react";
 import { useRecoilState } from "recoil";
+import { workspacestate } from "@/state";
 import { GetServerSideProps } from "next";
 import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import prisma from "@/utils/database";
@@ -87,6 +88,7 @@ const Leaderboard: pageWithLayout = () => {
   const router = useRouter();
   const { id } = router.query;
   const [login] = useRecoilState(loginState);
+  const [workspace] = useRecoilState(workspacestate);
   const text = useMemo(() => randomText(login.displayname), []);
   const [topStaff, setTopStaff] = useState<StaffMember[]>([]);
   const [activeUsers, setActiveUsers] = useState([]);
@@ -199,7 +201,7 @@ const Leaderboard: pageWithLayout = () => {
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
       <div className="pagePadding">
       <div>
-        <div className="flex items-center gap-3 mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
           <div>
             <h1 className="text-2xl font-medium text-zinc-900 dark:text-white">
               Leaderboard
@@ -208,6 +210,14 @@ const Leaderboard: pageWithLayout = () => {
               Top performers and workspace statistics
             </p>
           </div>
+          {(workspace.isAdmin || workspace.yourPermission?.includes("view_activity")) && (
+            <a
+              href={`/api/workspace/${router.query.id}/activity/export`}
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              Export to spreadsheet (CSV)
+            </a>
+          )}
         </div>
         {topStaff.length > 0 && leaderboardStyle === "podium" && (
           <div className="mb-12">
