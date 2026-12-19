@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
 import { deleteEvidenceFile } from "@/utils/evidenceManager";
@@ -68,7 +69,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       });
       
       const membership = user?.workspaceMemberships[0];
-      const userRole = user?.roles[0];
+      const userRole = mergeRoles(user?.roles);
       const isAdmin = membership?.isAdmin || false;
       const hasEditPermission = userRole?.permissions?.includes("edit_moderation_cases") || isAdmin;
 

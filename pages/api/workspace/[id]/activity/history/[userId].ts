@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import { withPermissionCheck } from "@/utils/permissionsManager";
 import { withSessionRoute } from "@/lib/withSession";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -49,7 +50,7 @@ export default withSessionRoute(async function handler(
 
     const membership = user.workspaceMemberships[0];
     const isAdmin = membership?.isAdmin || false;
-    const userRole = user.roles[0];
+    const userRole = mergeRoles(user.roles);
     if (!userRole) {
       return res.status(401).json({ success: false, error: "Unauthorized" });
     }

@@ -141,8 +141,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
         updateData.allowedTypes = allowedTypes;
       }
 
+      const owned = await prisma.sessionTag.findFirst({ where: { id: String(id), workspaceGroupId: workspaceId }, select: { id: true } });
+      if (!owned) return res.status(404).json({ success: false, error: "Tag not found" });
+
       const tag = await prisma.sessionTag.update({
-        where: { id },
+        where: { id: owned.id },
         data: updateData,
       });
 
@@ -183,13 +186,16 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     }
 
     try {
+      const owned = await prisma.sessionTag.findFirst({ where: { id: String(id), workspaceGroupId: workspaceId }, select: { id: true } });
+      if (!owned) return res.status(404).json({ success: false, error: "Tag not found" });
+
       await prisma.session.updateMany({
-        where: { sessionTagId: id },
+        where: { sessionTagId: owned.id },
         data: { sessionTagId: null },
       });
 
       const tag = await prisma.sessionTag.delete({
-        where: { id },
+        where: { id: owned.id },
       });
 
       const username = await getUsername(BigInt(userId));

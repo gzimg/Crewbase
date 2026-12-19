@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import { NextApiRequest, NextApiResponse } from "next";
 import { withPermissionCheck } from "@/utils/permissionsManager";
 import prisma from "@/utils/database";
@@ -141,7 +142,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       });
       
       const membership = user?.workspaceMemberships[0];
-      const userRole = user?.roles[0];
+      const userRole = mergeRoles(user?.roles);
       const isAdmin = membership?.isAdmin || false;
       const hasEditPermission = userRole?.permissions?.includes("edit_moderation_cases") || isAdmin;
 
@@ -270,7 +271,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       });
       
       const membership = user?.workspaceMemberships[0];
-      const userRole = user?.roles[0];
+      const userRole = mergeRoles(user?.roles);
       const isAdmin = membership?.isAdmin || false;
       const hasDeletePermission = userRole?.permissions?.includes("delete_moderation_cases") || isAdmin;
 

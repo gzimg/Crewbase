@@ -1,91 +1,35 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma from '@/utils/database';
-import { withSessionRoute } from '@/lib/withSession'
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { logAudit } from '@/utils/logs';
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-type Data = {
-	success: boolean
-	error?: string
-}
+import prisma from "@/utils/database";
+import { sessionRoute, fail, userIdParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { requireAdmin, findRole, isOwner, setOnlyRole } from "@/lib/workspace/admin";
 
-export default withPermissionCheck(handler, 'admin');
+/**
+ * Move someone to a different role. Rewritten for Crewbase.
+ * POST { role } → { success }
+ * The role must belong to this workspace (Firefli accepted any role ID, from any workspace).
+ * Only the owner can move people into or out of a role that has the Admin permission.
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      requireAdmin(access);
+      const target = userIdParam(req.query.userid);
+      const role = await findRole(workspaceId, req.body?.role);
 
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const user = await prisma.user.findUnique({
-		where: {
-			userid: parseInt(req.query.userid as string)
-		},
-		include: {
-			roles: {
-				where: {
-					workspaceGroupId: parseInt(req.query.id as string)
-				}
-			},
-			workspaceMemberships: {
-				where: {
-					workspaceGroupId: parseInt(req.query.id as string)
-				}
-			}
-		}
-	});
-	if (!user?.roles.length) return res.status(404).json({ success: false, error: 'User not found' });
-	
-	const newrole = await prisma.role.findUnique({
-		where: {
-			id: req.body.role
-		}
-	});
-	if (!newrole) return res.status(404).json({ success: false, error: 'Role not found' });
-	if (user.roles.length === 0) return res.status(404).json({ success: false, error: 'User not found' });
-	await prisma.user.update({
-		where: {
-			userid: parseInt(req.query.userid as string)
-		},
-		data: {
-			roles: {
-				disconnect: {
-					id: user.roles[0].id
-				},
-				connect: {
-					id: req.body.role
-				}
-			}
-		}
-	});
-	await prisma.roleMember.deleteMany({
-		where: {
-			userId: parseInt(req.query.userid as string),
-			roleId: user.roles[0].id
-		}
-	});
-	await prisma.roleMember.upsert({
-		where: {
-			roleId_userId: {
-				roleId: req.body.role,
-				userId: BigInt(req.query.userid as string)
-			}
-		},
-		update: {
-			manuallyAdded: true
-		},
-		create: {
-			roleId: req.body.role,
-			userId: BigInt(req.query.userid as string),
-			manuallyAdded: true
-		}
-	});
+      const current = await prisma.role.findMany({
+        where: { workspaceGroupId: workspaceId, members: { some: { userid: target } } },
+        select: { id: true, permissions: true },
+      });
+      if (!current.length) fail(404, "That person isn't in this workspace");
 
-	try {
-		const afterUser = await prisma.user.findUnique({ where: { userid: parseInt(req.query.userid as string) }, include: { roles: { where: { workspaceGroupId: parseInt(req.query.id as string) } } } });
-		await logAudit(parseInt(req.query.id as string), (req as any).session?.userid || null, 'settings.users.update', `user:${req.query.userid}`, { before: { role: user.roles[0].id }, after: { role: req.body.role }, userId: parseInt(req.query.userid as string) });
-	} catch (e) {}
+      const touchesAdmin = role.permissions.includes("admin") || current.some((r) => r.permissions.includes("admin"));
+      if (touchesAdmin && !(await isOwner(workspaceId, userId)))
+        fail(403, "Only the workspace owner can change who has the Admin permission");
 
-	res.status(200).json({ success: true })
-}
+      const before = await setOnlyRole(workspaceId, target, role.id, true);
+      await audit(workspaceId, userId, "settings.users.update", `user:${target}`, { before: { roles: before }, after: { role: role.id }, userId: Number(target) });
+      return res.status(200).json({ success: true });
+    },
+  },
+  { rateLimit: { max: 60, windowMs: 60_000 } }
+);

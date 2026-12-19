@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
@@ -42,9 +43,9 @@ export async function handler(
 	const membership = user.workspaceMemberships[0];
 	const isAdmin = membership?.isAdmin || false;
 	
-	if (user.roles[0].permissions.includes('create_docs') || 
-	    user.roles[0].permissions.includes('edit_docs') || 
-	    user.roles[0].permissions.includes('delete_docs') || 
+	if (mergeRoles(user.roles)!.permissions.includes('create_docs') || 
+	    mergeRoles(user.roles)!.permissions.includes('edit_docs') || 
+	    mergeRoles(user.roles)!.permissions.includes('delete_docs') || 
 	    isAdmin) {
 		const docs = await prisma.document.findMany({
 			where: {
@@ -70,7 +71,7 @@ export async function handler(
 			requiresAcknowledgment: false,
 			roles: {
 				some: {
-					id: user.roles[0].id
+					id: { in: user.roles.map((r: any) => r.id) }
 				}
 			}
 		},

@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
 import { withSessionRoute } from "@/lib/withSession";
@@ -46,7 +47,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
 
     const membership = currentUser.workspaceMemberships[0];
     const isAdmin = membership?.isAdmin || false;
-    const userRole = currentUser.roles[0];
+    const userRole = mergeRoles(currentUser.roles);
     const canEdit =
       isAdmin ||
       (userRole?.permissions?.includes("edit_sticky_post") ?? false);

@@ -1,88 +1,50 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma from '@/utils/database';
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { logAudit } from '@/utils/logs';
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-import { getGroupRoles } from '@/utils/roblox';
-type Data = {
-	success: boolean
-	error?: string
-}
+import prisma from "@/utils/database";
+import { sessionRoute, fail, textParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { fetchworkspace } from "@/utils/configEngine";
+import { getGroupRoles } from "@/utils/roblox";
+import { requireAdmin, findRole, isOwner, cleanPermissions, cleanGroupRoles, cleanColor } from "@/lib/workspace/admin";
+import { invalidatePermissionsCache } from "@/utils/permissionsManager";
 
-export default withPermissionCheck(handler, 'admin');
+/**
+ * Save a role. Rewritten for Crewbase.
+ * POST { name, permissions, groupRoles, color } → { success }
+ * The role must belong to this workspace (Firefli let an admin of any workspace edit
+ * any role). Each Roblox rank can only be linked to one role, the Guest rank can't be
+ * linked, and only the owner can add or remove the Admin permission.
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      requireAdmin(access);
+      const role = await findRole(workspaceId, req.query.roleid);
+      const body = req.body || {};
+      const name = textParam(body.name ?? "", "Role name", 60, false).trim() || "Untitled role";
+      const permissions = cleanPermissions(body.permissions);
+      const groupRoles = cleanGroupRoles(body.groupRoles);
+      const color = cleanColor(body.color);
 
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const role = await prisma.role.findUnique({
-		where: {
-			id: (req.query.roleid as string)
-		}
-	});
-	if (!role) return res.status(404).json({ success: false, error: 'Role not found' });
-	
-	const groupRoles = req.body.groupRoles || [];
-	if (groupRoles.length > 0) {
-		const workspace = await fetchworkspace(parseInt(req.query.id as string));
-		if (!workspace) {
-			return res.status(404).json({ success: false, error: 'Workspace not found' });
-		}
-		
-		const robloxRoles = await getGroupRoles(Number(workspace.groupId));
-		const guestRole = robloxRoles.find(r => r.rank === 0);
-		
-		if (guestRole && groupRoles.includes(guestRole.id)) {
-			return res.status(400).json({ 
-				success: false, 
-				error: 'Guest rank cannot be assigned to roles' 
-			});
-		}
-		
-		const conflictingRoles = await prisma.role.findMany({
-			where: {
-				workspaceGroupId: parseInt(req.query.id as string),
-				id: {
-					not: req.query.roleid as string
-				},
-				groupRoles: {
-					hasSome: groupRoles
-				}
-			}
-		});
-		
-		if (conflictingRoles.length > 0) {
-			const conflictingRankIds = conflictingRoles.flatMap(r => r.groupRoles.filter(gr => groupRoles.includes(gr)));
-			return res.status(400).json({ 
-				success: false, 
-				error: `Each rank can only be assigned to one role.` 
-			});
-		}
-	}
-	
-	await prisma.role.update({
-		where: {
-			id: (req.query.roleid as string)
-		},
-		data: {
-			name: req.body.name || 'Untitled Role',
-			permissions: req.body.permissions || [],
-			groupRoles: req.body.groupRoles || [],
-			color: req.body.color || null
-		}
-	});
+      if (permissions.includes("admin") !== role.permissions.includes("admin") && !(await isOwner(workspaceId, userId)))
+        fail(403, "Only the workspace owner can add or remove the Admin permission");
 
-	try {
-		const after = await prisma.role.findUnique({ where: { id: (req.query.roleid as string) } });
-		await logAudit(parseInt(req.query.id as string), (req as any).session?.userid || null, 'settings.roles.update', `role:${req.query.roleid}`, { 
-			roleName: after?.name || role.name,
-			before: role, 
-			after 
-		});
-	} catch (e) {}
+      if (groupRoles.length) {
+        const workspace = await fetchworkspace(workspaceId);
+        if (!workspace) fail(404, "Workspace not found");
+        const robloxRoles = await getGroupRoles(Number(workspace!.groupId)).catch(() => [] as any[]);
+        const guest = robloxRoles.find((r: any) => r.rank === 0);
+        if (guest && groupRoles.includes(guest.id)) fail(400, "The Guest rank can't be linked to a role");
+        const clash = await prisma.role.findFirst({
+          where: { workspaceGroupId: workspaceId, id: { not: role.id }, groupRoles: { hasSome: groupRoles } },
+          select: { name: true },
+        });
+        if (clash) fail(400, `Each rank can only be linked to one role. “${clash.name}” already has one of these ranks.`);
+      }
 
-	res.status(200).json({ success: true })
-}
+      const after = await prisma.role.update({ where: { id: role.id }, data: { name, permissions, groupRoles, color } });
+      invalidatePermissionsCache(undefined, workspaceId);
+      await audit(workspaceId, userId, "settings.roles.update", `role:${role.id}`, { roleName: after.name, before: role, after });
+      return res.status(200).json({ success: true });
+    },
+  },
+  { rateLimit: { max: 60, windowMs: 60_000 } }
+);

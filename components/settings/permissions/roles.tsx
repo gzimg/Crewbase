@@ -340,8 +340,8 @@ const RolesManager: FC<Props> = ({ roles, setRoles, grouproles }) => {
         payload
       );
       toast.success("Role saved!");
-    } catch (e) {
-      toast.error("Failed to save role.");
+    } catch (e: any) {
+      toast.error(e?.response?.data?.error || "Failed to save role.");
     }
   };
 
@@ -393,7 +393,7 @@ const RolesManager: FC<Props> = ({ roles, setRoles, grouproles }) => {
     toast.promise(res, {
       loading: "Deleting role...",
       success: "Role deleted!",
-      error: "Error deleting role",
+      error: (e: any) => e?.response?.data?.error || "Error deleting role",
     });
   };
 

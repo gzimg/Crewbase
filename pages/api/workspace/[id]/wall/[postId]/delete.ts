@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import { NextApiRequest, NextApiResponse } from "next";
 import { withSessionRoute } from "@/lib/withSession";
 import prisma from "@/utils/database";
@@ -32,7 +33,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   const membership = user?.workspaceMemberships?.[0];
   const isAdmin = membership?.isAdmin || false;
   const isOwner = post.authorId === BigInt(userId);
-  const hasPermission = user?.roles[0]?.permissions.includes("delete_wall_posts");
+  const hasPermission = mergeRoles(user?.roles)?.permissions.includes("delete_wall_posts");
   const isInstanceOwner = user?.isOwner === true;
 
   if (!isOwner && !hasPermission && !isInstanceOwner && !isAdmin) {

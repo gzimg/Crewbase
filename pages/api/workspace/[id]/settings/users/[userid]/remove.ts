@@ -1,86 +1,47 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma from '@/utils/database';
-import { withSessionRoute } from '@/lib/withSession'
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-import { logAudit } from '@/utils/logs';
-type Data = {
-	success: boolean
-	error?: string
-}
+import prisma from "@/utils/database";
+import { sessionRoute, fail, userIdParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { requireAdmin, isOwner } from "@/lib/workspace/admin";
+import { invalidatePermissionsCache } from "@/utils/permissionsManager";
 
-export default withPermissionCheck(handler, 'admin');
+/**
+ * Remove someone from the workspace. Rewritten for Crewbase.
+ * DELETE → { success }
+ * Takes away every role they have here (Firefli only removed the first one, so people
+ * with two roles kept access). You can't remove yourself or the owner, and only the
+ * owner can remove someone with the Admin permission.
+ */
+export default sessionRoute(
+  {
+    DELETE: async ({ req, res, workspaceId, userId, access }) => {
+      requireAdmin(access);
+      const target = userIdParam(req.query.userid);
+      if (target === userId) fail(400, "You can't remove yourself");
 
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'DELETE') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const user = await prisma.user.findUnique({
-		where: {
-			userid: parseInt(req.query.userid as string)
-		},
-		include: {
-			roles: {
-				where: {
-					workspaceGroupId: parseInt(req.query.id as string)
-				}
-			},
-			workspaceMemberships: {
-				where: {
-					workspaceGroupId: parseInt(req.query.id as string)
-				}
-			}
-		}
-	});
-	if (!user?.roles.length) return res.status(404).json({ success: false, error: 'User not found' });
-	const membership = user.workspaceMemberships[0];
-	if (membership?.isAdmin) {
-		return res.status(403).json({ success: false, error: 'You cannot remove an admin from the workspace' });
-	}
-	
-	await prisma.user.update({
-		where: {
-			userid: parseInt(req.query.userid as string)
-		},
-		data: {
-			roles: {
-				disconnect: {
-					id: user.roles[0].id
-				}
-			}
-		}
-	});
-	
-	await prisma.roleMember.deleteMany({
-		where: {
-			userId: parseInt(req.query.userid as string),
-			roleId: user.roles[0].id
-		}
-	});
+      const roles = await prisma.role.findMany({
+        where: { workspaceGroupId: workspaceId, members: { some: { userid: target } } },
+        select: { id: true, permissions: true },
+      });
+      const membership = await prisma.workspaceMember.findUnique({
+        where: { workspaceGroupId_userId: { workspaceGroupId: workspaceId, userId: target } },
+      });
+      if (!roles.length && !membership) fail(404, "That person isn't in this workspace");
+      if (membership?.isAdmin) fail(403, "You can't remove the workspace owner");
+      if (roles.some((r) => r.permissions.includes("admin")) && !(await isOwner(workspaceId, userId)))
+        fail(403, "Only the workspace owner can remove someone with the Admin permission");
 
-	await prisma.departmentMember.deleteMany({
-		where: {
-			userId: parseInt(req.query.userid as string),
-			workspaceGroupId: parseInt(req.query.id as string)
-		}
-	}).catch(() => {});
-
-	await prisma.workspaceMember.deleteMany({
-		where: {
-			userId: parseInt(req.query.userid as string),
-			workspaceGroupId: parseInt(req.query.id as string)
-		}
-	});
-
-	await prisma.rank.deleteMany({
-		where: {
-			userId: parseInt(req.query.userid as string),
-			workspaceGroupId: parseInt(req.query.id as string)
-		}
-	}).catch(() => {});
-
-	res.status(200).json({ success: true })
-}
+      const roleIds = roles.map((r) => r.id);
+      await prisma.$transaction([
+        prisma.user.update({ where: { userid: target }, data: { roles: { disconnect: roleIds.map((id) => ({ id })) } } }),
+        prisma.roleMember.deleteMany({ where: { userId: target, roleId: { in: roleIds } } }),
+        prisma.departmentMember.deleteMany({ where: { userId: target, workspaceGroupId: workspaceId } }),
+        prisma.workspaceMember.deleteMany({ where: { userId: target, workspaceGroupId: workspaceId } }),
+        prisma.rank.deleteMany({ where: { userId: target, workspaceGroupId: workspaceId } }),
+      ]);
+      invalidatePermissionsCache(target, workspaceId);
+      await audit(workspaceId, userId, "settings.users.remove", `user:${target}`, { userId: Number(target), roles: roleIds });
+      return res.status(200).json({ success: true });
+    },
+  },
+  { rateLimit: { max: 60, windowMs: 60_000 } }
+);

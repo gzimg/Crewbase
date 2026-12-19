@@ -136,10 +136,17 @@ const Button: FC<Props> = (props) => {
       }
     }
 
-    await axios.post(
-      `/api/workspace/${workspace.groupId}/settings/users/${id}/update`,
-      { role: roleid }
-    );
+    try {
+      await axios.post(
+        `/api/workspace/${workspace.groupId}/settings/users/${id}/update`,
+        { role: roleid }
+      );
+    } catch (err: any) {
+      const toast = (await import("react-hot-toast")).default;
+      toast.error(err?.response?.data?.error || "Couldn't change their role.");
+      fetchRoleCounts();
+      for (const [rid, page] of Object.entries(rolePages)) fetchRoleUsers(rid, (page as any).page);
+    }
   };
 
   const resyncUser = async (id: number) => {
@@ -214,12 +221,16 @@ const Button: FC<Props> = (props) => {
       }
     }
 
-    await axios.delete(
-      `/api/workspace/${workspace.groupId}/settings/users/${id}/remove`
-    );
-    if (typeof window !== "undefined") {
-      const toast = (await import("react-hot-toast")).default;
+    const toast = (await import("react-hot-toast")).default;
+    try {
+      await axios.delete(
+        `/api/workspace/${workspace.groupId}/settings/users/${id}/remove`
+      );
       toast.success("User removed successfully.");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "Couldn't remove them.");
+      fetchRoleCounts();
+      for (const [rid, page] of Object.entries(rolePages)) fetchRoleUsers(rid, (page as any).page);
     }
   };
 

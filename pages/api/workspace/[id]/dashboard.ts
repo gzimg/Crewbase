@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import type { NextApiRequest, NextApiResponse } from 'next';
 import prisma from '@/utils/database';
 import { withPermissionCheck } from '@/utils/permissionsManager';
@@ -63,7 +64,7 @@ async function handler(
       });
     }
 
-    const userRole = user.roles[0];
+    const userRole = mergeRoles(user.roles)!;
     const isAdmin = user.workspaceMemberships[0]?.isAdmin || false;
     const permissions = userRole.permissions;
 

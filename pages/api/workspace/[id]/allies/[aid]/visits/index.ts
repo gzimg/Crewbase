@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 import prisma from '@/utils/database';
@@ -40,7 +41,7 @@ const withAllyPermissionCheck = (handler: any) => {
 		if (!user) return res.status(401).json({ success: false, error: 'Unauthorized' });
 		const membership = user.workspaceMemberships[0];
 		const isAdmin = membership?.isAdmin || false;
-		const userrole = user.roles[0];
+		const userrole = mergeRoles(user.roles);
 		if (!userrole) return res.status(401).json({ success: false, error: 'Unauthorized' });
 		
 		// Check if user has management permissions

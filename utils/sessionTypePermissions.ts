@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import prisma from "@/utils/database";
 
 export type SessionPermissionType =
@@ -32,7 +33,7 @@ export async function hasSessionTypePermission(
   const membership = user.workspaceMemberships[0];
   if (membership?.isAdmin) return true;
 
-  const role = user.roles[0];
+  const role = mergeRoles(user.roles)!;
   const permissionString = `sessions_${sessionType.toLowerCase()}_${permission}`;
 
   return role.permissions.includes(permissionString);
@@ -59,7 +60,7 @@ export async function getUserVisibleSessionTypes(
   const membership = user.workspaceMemberships[0];
   if (membership?.isAdmin) return ["shift", "training", "event", "other"];
 
-  const role = user.roles[0];
+  const role = mergeRoles(user.roles)!;
   const sessionTypes = ["shift", "training", "event", "other"];
 
   return sessionTypes.filter((type) =>
@@ -89,7 +90,7 @@ export async function canPerformAnySessionAction(
   const membership = user.workspaceMemberships[0];
   if (membership?.isAdmin) return true;
 
-  const role = user.roles[0];
+  const role = mergeRoles(user.roles)!;
   const sessionTypes = ["shift", "training", "event", "other"];
 
   return sessionTypes.some((type) =>

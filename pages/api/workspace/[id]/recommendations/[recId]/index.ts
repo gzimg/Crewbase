@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
 import { withPermissionCheck } from "@/utils/permissionsManager";
@@ -24,7 +25,7 @@ async function getActorAccess(userId: number, workspaceGroupId: number) {
 
   return {
     isAdmin: user.workspaceMemberships[0]?.isAdmin || false,
-    permissions: user.roles[0]?.permissions || [],
+    permissions: mergeRoles(user.roles)?.permissions || [],
   };
 }
 

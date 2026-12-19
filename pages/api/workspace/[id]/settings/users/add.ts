@@ -21,14 +21,21 @@ export async function handler(
 	res: NextApiResponse<Data>
 ) {
 	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const userid = await getRobloxUserId(req.body.username).catch(() => null) as bigint | null;
-	if (!userid) return res.status(400).json({ success: false, error: 'Invalid username' });
+	const username = typeof req.body?.username === 'string' ? req.body.username.trim() : '';
+	if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return res.status(400).json({ success: false, error: 'Enter a Roblox username (3–20 letters, numbers or _)' });
+	const userid = await getRobloxUserId(username).catch(() => null) as bigint | null;
+	if (!userid) return res.status(400).json({ success: false, error: 'No Roblox account has that username' });
 
-	const role = await prisma.role.findFirst({
-		where: {
-			workspaceGroupId: parseInt(req.query.id as string),
-		}
-	});
+	// Crewbase: use the role you picked, or the role with the fewest permissions.
+	// Firefli picked whichever role the database returned first, which could be an admin role.
+	const workspaceRoles = await prisma.role.findMany({ where: { workspaceGroupId: parseInt(req.query.id as string) } });
+	const picked = typeof req.body?.role === 'string' ? workspaceRoles.find(r => r.id === req.body.role) : undefined;
+	if (req.body?.role && !picked) return res.status(404).json({ success: false, error: "That role isn't in this workspace" });
+	const role = picked || workspaceRoles.filter(r => !r.permissions.includes('admin')).sort((a, b) => a.permissions.length - b.permissions.length)[0] || null;
+	if (role?.permissions.includes('admin')) {
+		const me = await prisma.workspaceMember.findUnique({ where: { workspaceGroupId_userId: { workspaceGroupId: parseInt(req.query.id as string), userId: BigInt((req as any).session.userid) } } });
+		if (!me?.isAdmin) return res.status(403).json({ success: false, error: 'Only the workspace owner can add people to a role with the Admin permission' });
+	}
 	const u = await prisma.user.findFirst({
 		where: {
 			userid: userid,
@@ -40,7 +47,7 @@ export async function handler(
 		},
 	});
 	if (u) return res.status(400).json({ success: false, error: 'User already exists' });
-	if (!role) return res.status(404).json({ success: false, error: 'Role not found' });
+	if (!role) return res.status(400).json({ success: false, error: 'Make a role without the Admin permission first, then add people to it' });
 
 	const user = await prisma.user.upsert({
 		where: {
@@ -170,7 +177,7 @@ export async function handler(
 			role
 		],
 		userid: Number(user.userid),
-		username: req.body.username,
+		username,
 		displayName: await getDisplayName(userid),
 		thumbnail: await getThumbnail(userid)
 	}

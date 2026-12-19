@@ -1,3 +1,4 @@
+import { mergeRoles } from "@/utils/mergeRoles";
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
@@ -153,7 +154,7 @@ async function checkUncompletPermission(
     quota.completionType === "manager_signoff" ||
     quota.completionType === "user_complete"
   ) {
-    return user.roles[0].permissions.includes("signoff_custom_quotas");
+    return mergeRoles(user.roles)!.permissions.includes("signoff_custom_quotas");
   }
   return false;
 }

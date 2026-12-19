@@ -8,6 +8,27 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-19-settings-safer",
+    at: "2026-12-19T07:00:00.000Z",
+    tag: "fixed",
+    title: "Safer roles and user settings",
+    body: "Roles, the user list and session tags can now only be changed from inside their own workspace. Before, an admin of one workspace could edit another workspace's roles or tags. Removing someone now takes away all of their roles, not just the first one, and you can't remove yourself or the owner. Role names, colours, permissions and linked ranks are checked before saving, and the settings screens now show the real reason when something can't be saved.",
+  },
+  {
+    id: "2026-12-19-owner-admin",
+    at: "2026-12-19T06:59:00.000Z",
+    tag: "improved",
+    title: "Only the owner can hand out Admin",
+    body: "Giving a role the Admin permission, taking it away, or moving people into or out of an Admin role is now something only the workspace owner can do. Other admins can still manage every other role and person. Deleting a role moves its members to the normal role with the fewest permissions (never an Admin role unless you pick it) in one step, and new people you add start in the role with the fewest permissions, not whichever role happened to come first.",
+  },
+  {
+    id: "2026-12-19-all-roles",
+    at: "2026-12-19T06:58:00.000Z",
+    tag: "fixed",
+    title: "Every role you have now counts",
+    body: "If you have more than one role, Crewbase now gives you the permissions of all of them everywhere: the dashboard, docs, announcements, the wall, allies, moderation cases, recommendations, quotas and session types. Docs shared with any of your roles now show up too.",
+  },
+  {
     id: "2026-12-19-back-early",
     at: "2026-12-19T05:00:00.000Z",
     tag: "new",
