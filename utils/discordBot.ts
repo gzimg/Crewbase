@@ -230,7 +230,7 @@ export async function minutesInGame(groupId: string, userIds: bigint[], days = 7
   const totals = new Map<string, number>();
   for (const s of sessions) {
     const end = s.endTime ? s.endTime.getTime() : s.active ? Date.now() : s.startTime.getTime();
-    const minutes = Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0) / 60);
+    const minutes = Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0));
     totals.set(s.userId.toString(), (totals.get(s.userId.toString()) || 0) + minutes);
   }
   return totals;

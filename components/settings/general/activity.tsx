@@ -134,9 +134,6 @@ const Activity: FC<props> = (props) => {
     window.open(`/api/workspace/${router.query.id}/settings/activity/download`);
   };
 
-  const downloadBetaLoader = async () => {
-    window.open(`/api/workspace/${router.query.id}/settings/activity/download-beta`);
-  };
 
   const updateRole = async (id: number) => {
     const req = await axios.post(
@@ -430,32 +427,27 @@ const Activity: FC<props> = (props) => {
           </Listbox>
         </div>
 
-        <div className="mb-6">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mb-6 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold text-zinc-900 dark:text-white">Crewbase activity tracker</p>
+              <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Counts your staff&apos;s time in game, minutes away and chat messages.</p>
+            </div>
             <button
               onClick={downloadLoader}
               className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-lg transition-colors"
             >
-              Download loader
-            </button>
-            <button
-              onClick={downloadBetaLoader}
-              className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors flex items-center gap-2"
-            >
-              <IconAlertTriangle className="w-4 h-4" />
-              Download beta loader
+              Download tracker
             </button>
           </div>
-          <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded-lg">
-            <div className="flex items-start gap-2">
-              <IconAlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-              <div className="text-xs text-amber-700 dark:text-amber-300">
-                <p className="font-semibold">Beta loader</p>
-                <p className="mt-1">Uses batched requests and DataStore retry to avoid Roblox HTTP rate limits.</p>
-                <p className="mt-1">Still under testing, so please use at your own risk. The stable loader is recommended for production use.</p>
-              </div>
-            </div>
-          </div>
+          <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-zinc-600 dark:text-zinc-300">
+            <li>Drag the downloaded file into Roblox Studio and put the script in <strong>ServerScriptService</strong>.</li>
+            <li>In <strong>Game Settings &gt; Security</strong>, turn on <strong>Allow HTTP Requests</strong>.</li>
+            <li>Publish your game. Activity starts counting the next time staff play.</li>
+          </ol>
+          <p className="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+            Already using the older Firefli loader? It keeps working, but the new tracker works out away time on the server so it can&apos;t be faked, and picks up rank changes you make here without editing the game. Remove the old loader when you add this one, so time isn&apos;t counted twice.
+          </p>
         </div>
       </div>
 

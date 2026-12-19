@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-18-tracker",
+    at: "2026-12-19T02:00:00.000Z",
+    tag: "new",
+    title: "A new Crewbase activity tracker for your game",
+    body: "Download the new tracker from Settings > Activity. It's one small script instead of a bundle of libraries. Away time is now worked out by your game's server from movement and chat, so players can't fake it. Rank changes you make in Crewbase apply without editing your game, failed requests are retried, and the tracker tells you in the output if something's set up wrong. Older trackers already in games keep working.",
+  },
+  {
+    id: "2026-12-18-activity-fixes",
+    at: "2026-12-19T01:59:00.000Z",
+    tag: "fixed",
+    title: "More accurate activity time",
+    body: "Away time was subtracted the wrong way in a few places, so the home page totals, insights, the Discord bot's /activity and promotion paths counted time in game as higher than it was. That's fixed. Adding time by hand is now limited to one day at a time and only for workspace members, and activity sessions from other workspaces can't be opened.",
+  },
+  {
     id: "2026-12-18-sessions-calendar",
     at: "2026-12-19T01:00:00.000Z",
     tag: "new",

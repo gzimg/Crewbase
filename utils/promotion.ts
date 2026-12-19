@@ -30,7 +30,7 @@ export async function progressFor(groupId: number, userId: string) {
   const now = Date.now();
   const minutes = sessions.reduce((sum, s) => {
     const end = s.endTime ? s.endTime.getTime() : s.active ? now : s.startTime.getTime();
-    return sum + Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0) / 60);
+    return sum + Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0));
   }, 0);
   const hoursPerWeek = Math.round((minutes / 60 / 4) * 10) / 10;
   const daysOnTeam = member?.joinDate ? Math.floor((now - new Date(member.joinDate).getTime()) / 86_400_000) : 0;

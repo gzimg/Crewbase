@@ -1,51 +1,15 @@
-import type { NextApiRequest, NextApiResponse } from 'next';
-import prisma from '@/utils/database';
-import { withPermissionCheck } from '@/utils/permissionsManager';
+import prisma from "@/utils/database";
+import { sessionRoute } from "@/lib/sessions/route";
+import { toJson } from "@/lib/sessions/queries";
 
-type Data = {
-  success: boolean;
-  lastReset?: any;
-  error?: string;
-};
-
-export default withPermissionCheck(handler);
-
-export async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<Data>
-) {
-  if (req.method !== 'GET') {
-    return res.status(405).json({ success: false, error: 'Method not allowed' });
-  }
-
-  const workspaceGroupId = Number(req.query.id as string);
-
-  try {
+/** When activity was last reset, and by whom. GET → { success, lastReset } */
+export default sessionRoute({
+  GET: async ({ res, workspaceId }) => {
     const lastReset = await prisma.activityReset.findFirst({
-      where: { workspaceGroupId },
-      orderBy: { resetAt: 'desc' },
-      include: {
-        resetBy: {
-          select: {
-            username: true,
-            picture: true,
-          }
-        }
-      }
+      where: { workspaceGroupId: workspaceId },
+      orderBy: { resetAt: "desc" },
+      include: { resetBy: { select: { username: true, picture: true } } },
     });
-
-    if (!lastReset) {
-      return res.status(200).json({ success: true, lastReset: null });
-    }
-
-    const serializedReset = JSON.parse(
-      JSON.stringify(lastReset, (key, value) =>
-        typeof value === 'bigint' ? value.toString() : value
-      )
-    );
-
-    return res.status(200).json({ success: true, lastReset: serializedReset });
-  } catch (error) {
-    return res.status(500).json({ success: false, error: 'Internal server error' });
-  }
-}
+    return res.status(200).json({ success: true, lastReset: lastReset ? toJson(lastReset) : null });
+  },
+});

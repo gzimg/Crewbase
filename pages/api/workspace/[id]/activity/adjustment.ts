@@ -1,46 +1,32 @@
-import { withPermissionCheck } from '@/utils/permissionsManager';
-import type { NextApiRequest, NextApiResponse } from 'next';
-import prisma from '@/utils/database';
-import { logAudit } from '@/utils/logs';
+import prisma from "@/utils/database";
+import { sessionRoute, fail, userIdParam, intParam, textParam } from "@/lib/sessions/route";
+import { requireMember, toJson } from "@/lib/sessions/queries";
+import { audit } from "@/lib/sessions/log";
 
-async function handler(req: NextApiRequest, res: NextApiResponse) {
-  if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-  const { id } = req.query;
-  const { userId, minutes, reason, action } = req.body as { userId?: number; minutes?: number; reason?: string; action?: 'award' | 'remove' };
+/**
+ * Award or remove activity minutes, with a reason.
+ * POST { userId, minutes (1-1000), action?: "award" | "remove", reason? } → { success, adjustment }
+ * Needs "activity_adjustments". The person must be in this workspace.
+ */
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!access.isAdmin && !access.permissions.has("activity_adjustments")) fail(403, "You don't have permission to adjust activity");
+      const target = userIdParam(req.body?.userId);
+      const minutes = intParam(Math.trunc(Number(req.body?.minutes)), "minutes", 1, 1000);
+      const action = req.body?.action || "award";
+      if (action !== "award" && action !== "remove") fail(400, "Invalid action");
+      const reason = textParam(req.body?.reason, "Reason", 500, false) || null;
+      await requireMember(workspaceId, target);
 
-  if (!id || !userId || typeof minutes !== 'number') {
-    return res.status(400).json({ success: false, error: 'Missing required fields' });
-  }
-  if (minutes <= 0) return res.status(400).json({ success: false, error: 'Minutes must be > 0' });
-  if (minutes > 1000) return res.status(400).json({ success: false, error: 'Minutes cannot exceed 1000 per adjustment' });
-  if (action && !['award','remove'].includes(action)) return res.status(400).json({ success: false, error: 'Invalid action' });
-
-  const workspaceGroupId = parseInt(id as string);
-  const actorId = req.session.userid;
-  if (!actorId) return res.status(401).json({ success: false, error: 'Unauthorized' });
-
-  const signedMinutes = action === 'remove' ? -Math.trunc(minutes) : Math.trunc(minutes);
-
-  const adjustment = await prisma.activityAdjustment.create({
-    data: {
-      userId: BigInt(userId),
-      actorId: BigInt(actorId),
-      workspaceGroupId,
-      minutes: signedMinutes,
-      reason: reason?.trim() || null,
+      const signed = action === "remove" ? -minutes : minutes;
+      const adjustment = await prisma.activityAdjustment.create({
+        data: { userId: target, actorId: userId, workspaceGroupId: workspaceId, minutes: signed, reason },
+        include: { actor: { select: { username: true } } },
+      });
+      await audit(workspaceId, userId, "activity.adjustment", `user:${target}`, { minutes: signed, reason, actorId: String(userId), userId: String(target) });
+      return res.status(200).json({ success: true, adjustment: toJson(adjustment) });
     },
-    include: {
-      actor: {
-        select: { username: true }
-      }
-    }
-  });
-  try {
-    await logAudit(workspaceGroupId, actorId ? Number(actorId) : null, 'activity.adjustment', `user:${userId}`, { minutes: signedMinutes, reason: reason || null, actorId, userId });
-  } catch (e) {}
-
-  const safe = JSON.parse(JSON.stringify(adjustment, (_k, v) => typeof v === 'bigint' ? v.toString() : v));
-  return res.status(200).json({ success: true, adjustment: safe });
-}
-
-export default withPermissionCheck(handler, 'activity_adjustments');
+  },
+  { rateLimit: { max: 30, windowMs: 60_000 } }
+);

@@ -1,105 +1,50 @@
-import type { NextApiRequest, NextApiResponse } from "next"
-import prisma from "@/utils/database"
-import { withPermissionCheck } from "@/utils/permissionsManager"
+import prisma from "@/utils/database";
+import { sessionRoute, fail, uuidParam } from "@/lib/sessions/route";
 
-export default withPermissionCheck(handler)
+/**
+ * Who else was in game during an activity session.
+ * GET ?sessionId&startTime&endTime → { users, totalConcurrent }
+ */
+export default sessionRoute({
+  GET: async ({ req, res, workspaceId }) => {
+    const sessionId = uuidParam(req.query.sessionId, "session");
+    const start = new Date(String(req.query.startTime));
+    const end = new Date(String(req.query.endTime));
+    if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) fail(400, "Invalid times");
+    if (end.getTime() - start.getTime() > 2 * 24 * 3600_000) fail(400, "That time range is too long");
 
-async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const { id: workspaceId, sessionId, startTime, endTime } = req.query
-
-  if (!workspaceId || !sessionId || !startTime || !endTime) {
-    return res.status(400).json({ message: "Missing required parameters" })
-  }
-
-  if (req.method !== "GET") {
-    return res.status(405).json({ message: "Method not allowed" })
-  }
-
-  try {
-    const sessionStart = new Date(startTime as string)
-    const sessionEnd = new Date(endTime as string)
-    const concurrentSessions = await prisma.activitySession.findMany({
+    // Overlapping: started before this ended, and ended after this started (or still going)
+    const sessions = await prisma.activitySession.findMany({
       where: {
-        workspaceGroupId: parseInt(workspaceId as string),
-        id: {
-          not: sessionId as string,
-        },
+        workspaceGroupId: workspaceId,
+        id: { not: sessionId },
         archived: { not: true },
-        OR: [
-          {
-            startTime: {
-              lte: sessionStart,
-            },
-            endTime: {
-              gte: sessionStart,
-            },
-          },
-          {
-            startTime: {
-              gte: sessionStart,
-              lte: sessionEnd,
-            },
-          },
-          {
-            endTime: {
-              gte: sessionStart,
-              lte: sessionEnd,
-            },
-          },
-        ],
+        startTime: { lte: end },
+        OR: [{ endTime: { gte: start } }, { endTime: null, active: true }],
       },
-      include: {
-        user: {
-          select: {
-            userid: true,
-            username: true,
-            picture: true,
-          },
-        },
-      },
-      orderBy: {
-        startTime: "asc",
-      },
-    })
+      include: { user: { select: { userid: true, username: true, picture: true } } },
+      orderBy: { startTime: "asc" },
+      take: 500,
+    });
 
-    const concurrentUsers = concurrentSessions.map((session) => ({
-      userId: session.userId.toString(),
-      username: session.user?.username || "Unknown User",
-      picture: session.user?.picture || null,
-      sessionId: session.id,
-      startTime: session.startTime,
-      endTime: session.endTime,
-      duration: session.endTime 
-        ? Math.floor((new Date(session.endTime).getTime() - new Date(session.startTime).getTime()) / (1000 * 60))
-        : null,
-      overlapStart: new Date(Math.max(sessionStart.getTime(), new Date(session.startTime).getTime())),
-      overlapEnd: session.endTime 
-        ? new Date(Math.min(sessionEnd.getTime(), new Date(session.endTime).getTime()))
-        : sessionEnd,
-    }))
-
-    const uniqueUsersMap = new Map()
-    concurrentUsers.forEach((user) => {
-      if (!uniqueUsersMap.has(user.userId)) {
-        uniqueUsersMap.set(user.userId, user)
-      }
-    })
-    const uniqueUsers = Array.from(uniqueUsersMap.values())
-
-    return res.status(200).json(
-      JSON.parse(
-        JSON.stringify(
-          {
-            users: uniqueUsers,
-            totalConcurrent: uniqueUsers.length,
-          },
-          (key, value) =>
-            typeof value === "bigint" ? value.toString() : value
-        )
-      )
-    )
-  } catch (error) {
-    console.error("Error fetching concurrent users:", error)
-    return res.status(500).json({ message: "Internal server error" })
-  }
-}
+    const seen = new Map<string, any>();
+    for (const s of sessions) {
+      const id = s.userId.toString();
+      if (seen.has(id)) continue;
+      const sEnd = s.endTime || end;
+      seen.set(id, {
+        userId: id,
+        username: s.user?.username || "Unknown user",
+        picture: s.user?.picture || null,
+        sessionId: s.id,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        duration: s.endTime ? Math.floor((s.endTime.getTime() - s.startTime.getTime()) / 60_000) : null,
+        overlapStart: new Date(Math.max(start.getTime(), s.startTime.getTime())),
+        overlapEnd: new Date(Math.min(end.getTime(), sEnd.getTime())),
+      });
+    }
+    const users = Array.from(seen.values());
+    return res.status(200).json({ users, totalConcurrent: users.length });
+  },
+});

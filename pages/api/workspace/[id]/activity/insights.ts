@@ -36,7 +36,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   for (const s of sessions) {
     const id = s.userId.toString();
     const end = s.endTime ? s.endTime.getTime() : s.active ? now : s.startTime.getTime();
-    const minutes = Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0) / 60);
+    const minutes = Math.max(0, (end - s.startTime.getTime()) / 60000 - Number(s.idleTime || 0));
     const bucket = Math.min(3, Math.floor((now - s.startTime.getTime()) / WEEK)); // 0 = this week
     const arr = weeks.get(id) || [0, 0, 0, 0];
     arr[bucket] += minutes;

@@ -71,7 +71,7 @@ export async function buildPassport(token: string) {
       }),
     ]);
     const certName = new Map(certs.map((c) => [c.id, c.name]));
-    const hours = Math.round(sessions.reduce((s, x) => s + Math.max(0, ((x.endTime?.getTime() || x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0) / 60), 0) / 60);
+    const hours = Math.round(sessions.reduce((s, x) => s + Math.max(0, ((x.endTime?.getTime() || x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0)), 0) / 60);
     workspaces.push({
       groupId: m.workspaceGroupId.toString(),
       groupName: m.workspace?.groupName || "A Roblox group",

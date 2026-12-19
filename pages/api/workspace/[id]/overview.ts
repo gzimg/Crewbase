@@ -24,7 +24,7 @@ async function communityStats(groupId: number) {
     prisma.workspaceMember.count({ where: { workspaceGroupId: gid, joinDate: { gte: weekAgo } } }),
   ]);
   const now = Date.now();
-  const minutes = sessions.reduce((s, x) => s + Math.max(0, ((x.endTime ? x.endTime.getTime() : x.active ? now : x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0) / 60), 0);
+  const minutes = sessions.reduce((s, x) => s + Math.max(0, ((x.endTime ? x.endTime.getTime() : x.active ? now : x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0)), 0);
   const data = {
     groupMembers: typeof group?.memberCount === "number" ? group.memberCount : null,
     staff,
@@ -55,7 +55,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     }),
     listItems(groupId, "tasks", { take: 300 }).catch(() => []),
   ]);
-  const minutes = mySessions.reduce((s, x) => s + Math.max(0, ((x.endTime ? x.endTime.getTime() : x.active ? Date.now() : x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0) / 60), 0);
+  const minutes = mySessions.reduce((s, x) => s + Math.max(0, ((x.endTime ? x.endTime.getTime() : x.active ? Date.now() : x.startTime.getTime()) - x.startTime.getTime()) / 60000 - Number(x.idleTime || 0)), 0);
   const next = myShifts.map((s) => s.session).sort((a, b) => a.date.getTime() - b.date.getTime())[0];
 
   return res.status(200).json({
