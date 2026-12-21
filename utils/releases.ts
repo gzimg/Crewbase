@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-20-database-sleep",
+    at: "2026-12-20T05:00:00.000Z",
+    tag: "improved",
+    title: "Lighter on the database",
+    body: "Crewbase's background jobs now run together on the hour and half hour, instead of some of them every 5 minutes, so the database gets to rest in between. The leaderboard, activity page and status page also stop refreshing while their tab is in the background. Shift announcements now go out a little earlier rather than right on time, and sessions count as over as soon as their end time passes. Deploys also keep working if the database can't be reached during the build.",
+  },
+  {
     id: "2026-12-19-members-only",
     at: "2026-12-19T13:00:00.000Z",
     tag: "fixed",

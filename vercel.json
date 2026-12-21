@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "prisma generate && prisma migrate deploy && next build",
+  "buildCommand": "prisma generate && node prisma/deploy.mjs && next build",
   "functions": {
     "pages/api/cron/*.ts": {
       "maxDuration": 300
@@ -26,19 +26,19 @@
   "crons": [
     {
       "path": "/api/cron/update-sessions",
-      "schedule": "*/5 * * * *"
+      "schedule": "0,30 * * * *"
     },
     {
       "path": "/api/cron/close-stale-sessions",
-      "schedule": "*/30 * * * *"
+      "schedule": "0,30 * * * *"
     },
     {
       "path": "/api/cron/reset-activity",
-      "schedule": "5 * * * *"
+      "schedule": "0 * * * *"
     },
     {
       "path": "/api/cron/update-roles",
-      "schedule": "20 * * * *"
+      "schedule": "0 * * * *"
     },
     {
       "path": "/api/cron/update-users",
@@ -54,11 +54,11 @@
     },
     {
       "path": "/api/cron/team-reminders",
-      "schedule": "10 * * * *"
+      "schedule": "0 * * * *"
     },
     {
       "path": "/api/cron/shift-announcements",
-      "schedule": "*/5 * * * *"
+      "schedule": "0,30 * * * *"
     },
     {
       "path": "/api/cron/anniversaries",

@@ -213,6 +213,7 @@ const Activity: pageWithLayout = () => {
       setLoadingData(true);
       fetchUserData();
       const interval = setInterval(() => {
+        if (document.hidden) return; // let the database sleep while the tab is hidden
         fetchUserData();
       }, 30000);
       return () => clearInterval(interval);

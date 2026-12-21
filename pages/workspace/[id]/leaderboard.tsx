@@ -141,7 +141,8 @@ const Leaderboard: pageWithLayout = () => {
 
     if (id) {
       fetchLeaderboardData();
-      const interval = setInterval(fetchLeaderboardData, 60000);
+      // Only refresh while the tab is open, so the database can sleep
+      const interval = setInterval(() => { if (!document.hidden) fetchLeaderboardData(); }, 60000);
       return () => clearInterval(interval);
     }
   }, [id]);

@@ -34,7 +34,7 @@ export default sessionRoute(
       const mayClaim = can(access, kind, "claim");
       const current = session.users.find((u) => u.roleID === roleId && u.slot === slot);
 
-      if (session.ended && !can(access, kind, "edit_concluded")) fail(400, "This session has already ended");
+      if ((session.ended || new Date(session.date).getTime() + (session.duration || 30) * 60_000 <= Date.now()) && !can(access, kind, "edit_concluded")) fail(400, "This session has already ended");
 
       if (action === "unclaim") {
         if (!current) return res.status(200).json({ success: true });

@@ -20,8 +20,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     maintenance = site.maintenance.enabled;
     const runs = await getCronRuns();
     const last = runs["update-sessions"];
-    // Sessions sync every 5 minutes; flag it if nothing has run for 30 minutes
-    jobs = !!last && Date.now() - new Date(last).getTime() < 30 * 60_000;
+    // Sessions sync every 30 minutes; flag it if nothing has run for 90 minutes
+    jobs = !!last && Date.now() - new Date(last).getTime() < 90 * 60_000;
   } catch {
     // leave defaults
   }

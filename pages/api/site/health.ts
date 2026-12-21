@@ -6,7 +6,7 @@ import { getCronRuns } from "@/utils/siteSettings";
 import { isEncryptedSecret } from "@/utils/secrets";
 
 const CRON_JOBS = [
-  { name: "update-sessions", every: "5 minutes", maxGapMinutes: 30 },
+  { name: "update-sessions", every: "30 minutes", maxGapMinutes: 90 },
   { name: "close-stale-sessions", every: "30 minutes", maxGapMinutes: 120 },
   { name: "reset-activity", every: "hour", maxGapMinutes: 180 },
   { name: "update-roles", every: "hour", maxGapMinutes: 180 },
@@ -14,7 +14,7 @@ const CRON_JOBS = [
   { name: "birthdays", every: "day", maxGapMinutes: 60 * 30 },
   { name: "plans", every: "day", maxGapMinutes: 60 * 30 },
   { name: "team-reminders", every: "hour", maxGapMinutes: 180 },
-  { name: "shift-announcements", every: "5 minutes", maxGapMinutes: 30 },
+  { name: "shift-announcements", every: "30 minutes", maxGapMinutes: 90 },
   { name: "anniversaries", every: "day", maxGapMinutes: 60 * 30 },
 ];
 

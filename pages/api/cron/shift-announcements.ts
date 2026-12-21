@@ -4,7 +4,7 @@ import { checkCronRequest } from "@/utils/cronAuth";
 import { getTeamSettings, postAsBot, postToWebhook } from "@/utils/teamNotify";
 
 /**
- * Every 5 minutes: announces shifts (sessions) that start soon, in each workspace’s
+ * Every 30 minutes (on the hour and half hour): announces shifts (sessions) that start soon, in each workspace’s
  * chosen Discord channel (as the Crewbase bot) or webhook. Each shift is announced once.
  */
 const ORANGE = 0xf28c28;
@@ -30,7 +30,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const sessions = await prisma.session.findMany({
         where: {
           sessionType: { workspaceGroupId },
-          date: { gte: new Date(now), lte: new Date(now + s.leadMinutes * 60_000) },
+          // This job runs every 30 minutes, so look 30 minutes further ahead. That way a
+          // shift is announced a little early rather than too late (or missed).
+          date: { gte: new Date(now), lte: new Date(now + (s.leadMinutes + 30) * 60_000) },
           ended: null,
         },
         select: { id: true, name: true, date: true, duration: true, ownerId: true, sessionType: { select: { name: true, slots: true } } },

@@ -22,7 +22,7 @@ export default sessionRoute(
       const kind = session.type;
       const mayAssign = can(access, kind, "assign");
       const mayClaim = can(access, kind, "claim");
-      if (session.ended && !can(access, kind, "edit_concluded")) fail(400, "This session has already ended");
+      if ((session.ended || new Date(session.date).getTime() + (session.duration || 30) * 60_000 <= Date.now()) && !can(access, kind, "edit_concluded")) fail(400, "This session has already ended");
 
       const raw = req.body?.ownerId;
       const newHost = raw === null || raw === undefined || raw === "" ? null : userIdParam(raw, "host");
