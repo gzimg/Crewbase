@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { withSessionRoute } from '@/lib/withSession';
 import prisma from '@/utils/database';
+import { getWorkspaceAccess } from '@/lib/sessions/access';
 
 export default withSessionRoute(async function handler(req: NextApiRequest, res: NextApiResponse) {
 	const workspaceGroupId = parseInt(req.query.id as string, 10);
@@ -21,17 +22,20 @@ export default withSessionRoute(async function handler(req: NextApiRequest, res:
 	const actor = await prisma.user.findFirst({
 		where: { userid: BigInt(actingUserId) },
 		include: {
-			roles: { where: { workspaceGroupId }, take: 1 },
+			roles: { where: { workspaceGroupId } },
 			workspaceMemberships: { where: { workspaceGroupId }, take: 1 }
 		}
 	});
 	
 	const actorMembership = actor?.workspaceMemberships?.[0];
 	const isAdmin = actorMembership?.isAdmin || false;
-	const actorRole = actor?.roles?.[0];
-	const perms = actorRole?.permissions || [];
+	const perms = (actor?.roles || []).flatMap((r: any) => r.permissions || []);
 	const allowed = isAdmin || perms.includes('manage_users');
 	if (!allowed) return res.status(403).json({ success: false, error: 'Insufficient permissions' });
+
+	// Crewbase: the person must already be in this workspace
+	const target = await getWorkspaceAccess(targetUserId, workspaceGroupId);
+	if (!target.isMember) return res.status(404).json({ success: false, error: "That person isn't a member of this workspace" });
 
 	if (req.method === 'GET') {
 		const member = await prisma.workspaceMember.findUnique({
@@ -48,6 +52,9 @@ export default withSessionRoute(async function handler(req: NextApiRequest, res:
 		(month !== 0 && (typeof month !== 'number' || month < 1 || month > 12))
 		) {
 		return res.status(400).json({ success: false, error: 'Invalid day or month' });
+		}
+		if (day !== 0 && month !== 0 && day > new Date(2024, month, 0).getDate()) {
+		return res.status(400).json({ success: false, error: "That month doesn't have that many days" });
 		}
 		await prisma.workspaceMember.upsert({
 		where: { workspaceGroupId_userId: { workspaceGroupId, userId: targetUserId } },

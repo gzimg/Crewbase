@@ -1,12 +1,17 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { withSessionRoute } from '@/lib/withSession';
 import prisma from '@/utils/database';
+import { getWorkspaceAccess } from '@/lib/sessions/access';
 
 export default withSessionRoute(async function handler(req: NextApiRequest, res: NextApiResponse) {
   const workspaceGroupId = parseInt(req.query.id as string, 10);
   if (!workspaceGroupId) return res.status(400).json({ success: false, error: 'Invalid workspace id' });
   const userid = req.session.userid ? Number(req.session.userid) : null;
   if (!userid) return res.status(401).json({ success: false, error: 'Not logged in' });
+
+  // Crewbase: only members. Firefli made anyone who saved a birthday here a member.
+  const access = await getWorkspaceAccess(userid, workspaceGroupId);
+  if (!access.isMember) return res.status(403).json({ success: false, error: "You're not a member of this workspace" });
 
   if (req.method === 'GET') {
     const member = await prisma.workspaceMember.findUnique({
@@ -24,14 +29,20 @@ export default withSessionRoute(async function handler(req: NextApiRequest, res:
     ) {
       return res.status(400).json({ success: false, error: 'Invalid day or month' });
     }
+    if (day !== 0 && month !== 0 && day > new Date(2024, month, 0).getDate()) {
+      return res.status(400).json({ success: false, error: "That month doesn't have that many days" });
+    }
+    if (timezone !== undefined && timezone !== null && (typeof timezone !== 'string' || timezone.length > 64 || !/^[A-Za-z0-9_+\-\/: ]+$/.test(timezone))) {
+      return res.status(400).json({ success: false, error: 'Unknown timezone' });
+    }
     const now = new Date();
+    // Crewbase: changing your birthday no longer resets your join date
     await prisma.workspaceMember.upsert({
       where: { workspaceGroupId_userId: { workspaceGroupId, userId: userid } },
       update: { 
         birthdayDay: day, 
         birthdayMonth: month,
         ...(timezone && { timezone }),
-        joinDate: now
       },
       create: { 
         workspaceGroupId, 

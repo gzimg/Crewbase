@@ -46,6 +46,10 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     }
 
     const membership = currentUser.workspaceMemberships[0];
+    // Crewbase: only members can read a workspace's announcement
+    if (!membership && !currentUser.roles.length) {
+      return res.status(403).json({ success: false, error: "You're not a member of this workspace" });
+    }
     const isAdmin = membership?.isAdmin || false;
     const userRole = mergeRoles(currentUser.roles);
     const canEdit =

@@ -8,6 +8,20 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-19-members-only",
+    at: "2026-12-19T13:00:00.000Z",
+    tag: "fixed",
+    title: "Workspaces are members-only again",
+    body: "Opening the upcoming birthdays panel or saving your birthday used to quietly add you as a member of that workspace, even if you'd never been invited. Now only people with a role (and the owner) count as members, and anyone added that way in the past no longer gets in. The announcement, new members, birthdays and games on the home page are also members-only now.",
+  },
+  {
+    id: "2026-12-19-home-fixes",
+    at: "2026-12-19T12:59:00.000Z",
+    tag: "fixed",
+    title: "Birthday and announcement fixes",
+    body: "Changing your birthday no longer resets the date you joined the workspace, and birthdays like 30 February are turned down. Setting someone else's birthday counts all of your roles and only works for people already in the workspace. Announcements now have sensible limits (a 120-character title and up to 20 sections), and images must be https links.",
+  },
+  {
     id: "2026-12-19-moderation-safer",
     at: "2026-12-19T11:00:00.000Z",
     tag: "fixed",

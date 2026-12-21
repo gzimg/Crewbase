@@ -65,7 +65,9 @@ export async function getWorkspaceAccess(userId: number | bigint | string, works
   return {
     userId: uid,
     workspaceId,
-    isMember: !!membership || roles.length > 0,
+    // A member holds at least one role here, or is the owner. A bare membership row
+    // isn't enough: older versions created those for anyone who opened certain pages.
+    isMember: roles.length > 0 || !!membership?.isAdmin,
     isAdmin: !!membership?.isAdmin || permissions.has("admin"),
     permissions,
     roleIds,

@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { getWorkspaceAccess } from '@/lib/sessions/access';
 import { getConfig } from '@/utils/configEngine';
 import { withSessionRoute } from '@/lib/withSession';
 import { fetchApi, isAnyErrorResponse } from 'rozod';
@@ -56,6 +57,9 @@ export default withSessionRoute(async function handler(req: NextApiRequest, res:
 
   const workspaceId = parseInt(req.query.id as string, 10);
   if (!workspaceId) return res.status(400).json({ success: false, error: 'Invalid workspace id' });
+
+  const access = await getWorkspaceAccess(req.session.userid, workspaceId);
+  if (!access.isMember) return res.status(403).json({ success: false, error: "You're not a member of this workspace" });
 
   try {
     const gamesConfig = await getConfig('games', workspaceId);

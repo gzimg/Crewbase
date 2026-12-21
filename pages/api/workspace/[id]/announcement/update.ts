@@ -38,6 +38,18 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     });
   }
 
+  // Crewbase: sensible limits, and images only from normal https links
+  if (typeof title !== "string" || !title.trim() || title.length > 120)
+    return res.status(400).json({ success: false, error: "The title must be 1–120 characters" });
+  if (subtitle && (typeof subtitle !== "string" || subtitle.length > 300))
+    return res.status(400).json({ success: false, error: "The subtitle can be up to 300 characters" });
+  if (sections.length > 20)
+    return res.status(400).json({ success: false, error: "An announcement can have up to 20 sections" });
+  if (sections.some((s: any) => s?.imageUrl && !/^https:\/\//i.test(String(s.imageUrl))))
+    return res.status(400).json({ success: false, error: "Images must be https:// links" });
+  if (sections.some((s: any) => Array.isArray(s?.items) && s.items.length > 50))
+    return res.status(400).json({ success: false, error: "A list can have up to 50 items" });
+
   try {
     const userInfo = await prisma.user.findUnique({
       where: { userid: BigInt(userId) },

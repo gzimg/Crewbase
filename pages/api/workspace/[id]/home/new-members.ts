@@ -32,6 +32,12 @@ export default withSessionRoute(async function handler(req: NextApiRequest, res:
 		}
 	}
 
+	// Crewbase: only members can see who joined
+	if (userRoles.length === 0) {
+		const m = await prisma.workspaceMember.findUnique({ where: { workspaceGroupId_userId: { workspaceGroupId, userId: userid } } });
+		if (!m) return res.status(403).json({ success: false, error: "You're not a member of this workspace" });
+	}
+
 	const cutoff = new Date(Date.now() - windowDays * 24 * 60 * 60 * 1000);
 
 	const recent = await prisma.workspaceMember.findMany({

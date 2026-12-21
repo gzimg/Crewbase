@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
 import { withSessionRoute } from "@/lib/withSession";
+import { getWorkspaceAccess } from "@/lib/sessions/access";
 
 export default withSessionRoute(async function handler(
   req: NextApiRequest,
@@ -17,13 +18,19 @@ export default withSessionRoute(async function handler(
       .json({ success: false, error: "Invalid workspace id" });
 
   const userid = Number(req.session.userid);
-  try {
-    await prisma.workspaceMember.upsert({
-      where: { workspaceGroupId_userId: { workspaceGroupId, userId: userid } },
-      create: { workspaceGroupId, userId: userid },
-      update: {},
-    });
-  } catch {}
+  // Crewbase: only members can see this. Firefli added anyone who opened this
+  // link as a member of the workspace, which then let them into other pages.
+  const access = await getWorkspaceAccess(userid, workspaceGroupId);
+  if (!access.isMember) return res.status(403).json({ success: false, error: "You're not a member of this workspace" });
+  if (access.roleIds.length) {
+    try {
+      await prisma.workspaceMember.upsert({
+        where: { workspaceGroupId_userId: { workspaceGroupId, userId: userid } },
+        create: { workspaceGroupId, userId: userid },
+        update: {},
+      });
+    } catch {}
+  }
 
   const memberBirthdays = await prisma.workspaceMember.findMany({
     where: {
