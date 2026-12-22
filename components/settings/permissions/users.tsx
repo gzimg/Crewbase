@@ -51,6 +51,44 @@ const Button: FC<Props> = (props) => {
   const [userToRemove, setUserToRemove] = React.useState<number | null>(null);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [searchDebounce, setSearchDebounce] = React.useState("");
+  // Crewbase: select several people and change them together
+  const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const [bulkRole, setBulkRole] = React.useState<string>("");
+  const [bulkBusy, setBulkBusy] = React.useState(false);
+  const toggleSelected = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const runBulk = async (action: "move" | "remove") => {
+    if (!selected.size) return;
+    if (action === "move" && !bulkRole) return;
+    if (action === "remove" && !window.confirm(`Remove ${selected.size} ${selected.size === 1 ? "person" : "people"} from this workspace?`)) return;
+    setBulkBusy(true);
+    const toast = (await import("react-hot-toast")).default;
+    try {
+      const r = await axios.post(`/api/workspace/${workspace.groupId}/settings/users/bulk`, {
+        action,
+        role: action === "move" ? bulkRole : undefined,
+        userIds: Array.from(selected),
+      });
+      const done = r.data.done?.length || 0;
+      const skipped: { username: string | null; userId: string; reason: string }[] = r.data.skipped || [];
+      toast.success(`${action === "move" ? "Moved" : "Removed"} ${done} ${done === 1 ? "person" : "people"}`);
+      if (skipped.length) {
+        toast(`Skipped ${skipped.map((x) => `${x.username || x.userId} (${x.reason})`).join(", ")}`, { duration: 8000 });
+      }
+      setSelected(new Set());
+      fetchRoleCounts();
+      for (const [rid, page] of Object.entries(rolePages)) fetchRoleUsers(rid, (page as any).page);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.error || "That didn't work");
+    } finally {
+      setBulkBusy(false);
+    }
+  };
 
   const userForm = useForm<form>();
   const { roles } = props;
@@ -380,6 +418,17 @@ const Button: FC<Props> = (props) => {
                               className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-3 rounded-lg border border-gray-200 dark:border-zinc-700"
                             >
                               <div className="flex items-center space-x-3">
+                                {!user.workspaceMemberships?.[0]?.isAdmin && String(user.userid) !== String(login.userId) ? (
+                                  <input
+                                    type="checkbox"
+                                    checked={selected.has(String(user.userid))}
+                                    onChange={() => toggleSelected(String(user.userid))}
+                                    aria-label={`Select ${user.displayName}`}
+                                    className="h-4 w-4 shrink-0 rounded border-zinc-300 text-primary focus:ring-primary dark:border-zinc-600 dark:bg-zinc-700"
+                                  />
+                                ) : (
+                                  <span className="w-4 shrink-0" aria-hidden="true" />
+                                )}
                                 <img
                                   src={user.thumbnail}
                                   alt={user.displayName}
@@ -623,6 +672,45 @@ const Button: FC<Props> = (props) => {
           </div>
         </Dialog>
       </Transition>
+
+      {selected.size > 0 && (
+        <div className="sticky bottom-4 z-20 mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-800" role="region" aria-label="Change selected people">
+          <span className="text-sm font-medium text-zinc-900 dark:text-white">
+            {selected.size} selected
+          </span>
+          <div className="flex flex-1 flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="bulk-role">Move to role</label>
+            <select
+              id="bulk-role"
+              value={bulkRole}
+              onChange={(e) => setBulkRole(e.target.value)}
+              className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm text-zinc-800 dark:border-zinc-600 dark:bg-zinc-700 dark:text-white"
+            >
+              <option value="">Move to…</option>
+              {roles.map((r: any) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
+            <button
+              disabled={!bulkRole || bulkBusy}
+              onClick={() => runBulk("move")}
+              className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            >
+              Move
+            </button>
+            <button
+              disabled={bulkBusy}
+              onClick={() => runBulk("remove")}
+              className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/40"
+            >
+              Remove
+            </button>
+          </div>
+          <button onClick={() => setSelected(new Set())} className="text-sm text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white">
+            Clear
+          </button>
+        </div>
+      )}
     </div>
   );
 };

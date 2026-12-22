@@ -81,3 +81,20 @@ export async function setOnlyRole(workspaceId: number, userId: bigint, roleId: s
   invalidatePermissionsCache(userId, workspaceId);
   return current.map((r) => r.id);
 }
+
+/**
+ * Make the RoleMember list match the roles someone actually has in this workspace,
+ * and refresh their permissions. Used after promotions, demotions and terminations.
+ */
+export async function syncRoleMembers(workspaceId: number, userId: bigint) {
+  const roles = await prisma.role.findMany({
+    where: { workspaceGroupId: workspaceId, members: { some: { userid: userId } } },
+    select: { id: true },
+  });
+  const keep = roles.map((r) => r.id);
+  await prisma.$transaction([
+    prisma.roleMember.deleteMany({ where: { userId, role: { workspaceGroupId: workspaceId }, roleId: { notIn: keep } } }),
+    prisma.roleMember.createMany({ data: keep.map((roleId) => ({ roleId, userId, manuallyAdded: false })), skipDuplicates: true }),
+  ]);
+  invalidatePermissionsCache(userId, workspaceId);
+}

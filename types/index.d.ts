@@ -6,6 +6,7 @@ declare module "iron-session" {
 		userid: number;
 		verificationCode: string;
 		isReset?: boolean;
+		expiresAt?: number;
 	  }
 	}
   }

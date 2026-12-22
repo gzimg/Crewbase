@@ -1,5 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { withSessionRoute } from "@/lib/withSession";
+import prisma from "@/utils/database";
+
+const tries = new Map<string, { count: number; reset: number }>();
 import { fetchOpenCloudGroupMembers } from "@/utils/openCloud";
 
 async function handler(req: NextApiRequest, res: NextApiResponse) {
@@ -7,7 +10,22 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     return res.status(405).json({ valid: false, message: "Method not allowed" });
   }
 
-  const { apiKey, groupId } = req.body;
+  // Crewbase: only for signed-in users, or during first-time setup before anyone can
+  // sign in. Firefli let anyone on the internet test any key through this server.
+  if (req.method !== "POST") return res.status(405).json({ valid: false, message: "Method not allowed" });
+  if (!req.session?.userid) {
+    const setUp = await prisma.workspace.findFirst({ select: { groupId: true } }).catch(() => null);
+    if (setUp) return res.status(401).json({ valid: false, message: "Sign in first" });
+  }
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
+  const now = Date.now();
+  const hit = tries.get(ip);
+  if (hit && hit.reset > now) {
+    if (++hit.count > 10) return res.status(429).json({ valid: false, message: "Too many tries. Wait a minute and try again." });
+  } else tries.set(ip, { count: 1, reset: now + 60_000 });
+
+  const { apiKey, groupId } = req.body || {};
+  if (typeof apiKey === "string" && apiKey.length > 2000) return res.status(400).json({ valid: false, message: "That key is too long" });
 
   if (!apiKey || typeof apiKey !== "string") {
     return res.status(400).json({ valid: false, message: "API key is required" });

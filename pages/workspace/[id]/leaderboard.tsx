@@ -22,6 +22,7 @@ import {
 import randomText from "@/utils/randomText";
 import Tooltip from "@/components/tooltip";
 import moment from "moment";
+import NeedsAttention from "@/components/activity/needsattention";
 
 interface StaffMember {
   userId: string;
@@ -220,6 +221,9 @@ const Leaderboard: pageWithLayout = () => {
             </a>
           )}
         </div>
+        {(workspace.isAdmin || workspace.yourPermission?.includes("view_activity")) && router.query.id && (
+          <NeedsAttention workspaceId={String(router.query.id)} />
+        )}
         {topStaff.length > 0 && leaderboardStyle === "podium" && (
           <div className="mb-12">
             <div className="flex items-end justify-center gap-4 sm:gap-6 mb-8">

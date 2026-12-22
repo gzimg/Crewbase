@@ -1,4 +1,5 @@
 import { mergeRoles } from "@/utils/mergeRoles";
+import { cleanVisit } from '@/lib/allies';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 import prisma from '@/utils/database';
@@ -78,6 +79,12 @@ export async function handler(
 	if (!req.query.aid) return res.status(400).json({ success: false, error: 'Missing ally id' });
 	if (typeof req.query.aid !== 'string') return res.status(400).json({ success: false, error: 'Invalid ally id' })
 	const { name, time, participants, eventType, description, hostRole } = req.body
+	// Crewbase: the ally must be in this workspace
+	const ownAlly = await prisma.ally.findFirst({ where: { id: req.query.aid, workspaceGroupId: BigInt(req.query.id as string) }, select: { id: true } })
+	if (!ownAlly) return res.status(404).json({ success: false, error: 'Alliance not found' })
+	// Crewbase: check the visit before saving
+	const checked = cleanVisit(req.body)
+	if ('error' in checked) return res.status(400).json({ success: false, error: checked.error })
 	if(!name || !time) return res.status(400).json({ success: false, error: 'Missing content' })
 
 

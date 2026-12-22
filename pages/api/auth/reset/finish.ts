@@ -12,6 +12,15 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (!verification || !verification.isReset)
     return res.status(400).json({ success: false, error: "Invalid verification session" });
 
+  if (verification.expiresAt && Date.now() > verification.expiresAt) {
+    delete req.session.verification;
+    await req.session.save();
+    return res.status(400).json({ success: false, error: "That code has expired. Start again to get a new one." });
+  }
+  // Crewbase: the same rule as signing up (Firefli accepted any length here)
+  const newPassword = req.body?.password;
+  if (typeof newPassword !== "string" || newPassword.length < 7) return res.status(400).json({ success: false, error: "Password must be at least 7 characters long." });
+  if (newPassword.length > 72) return res.status(400).json({ success: false, error: "Password can be up to 72 characters." });
   const { userid, verificationCode } = verification;
 
   const blurb = await getRobloxBlurb(Number(userid)).catch(() => null);

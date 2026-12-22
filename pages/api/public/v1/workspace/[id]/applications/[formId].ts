@@ -61,6 +61,9 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     try { userIdBig = BigInt(userIdRaw); } catch { return res.status(400).json({ success: false, error: "Invalid userId" }); }
     if (userIdBig <= 0n) return res.status(400).json({ success: false, error: "Invalid userId" });
     if (!Array.isArray(answersRaw)) return res.status(400).json({ success: false, error: "answers must be an array" });
+    // Crewbase: keep submissions a sensible size
+    if (answersRaw.length > 200) return res.status(400).json({ success: false, error: "Too many answers" });
+    if (JSON.stringify(answersRaw).length > 100_000) return res.status(400).json({ success: false, error: "Answers are too long" });
 
     const requiredRankId = (form as any).requiredRankId as bigint | null | undefined;
     if (requiredRankId !== null && requiredRankId !== undefined) {

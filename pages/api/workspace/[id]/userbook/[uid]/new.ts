@@ -1,5 +1,7 @@
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from "next";
+import { getWorkspaceAccess } from "@/lib/sessions/access";
+import { syncRoleMembers } from "@/lib/workspace/admin";
 import { fetchworkspace, getConfig, setConfig } from "@/utils/configEngine";
 import prisma, { SessionType, document } from "@/utils/database";
 import { logAudit } from "@/utils/logs";
@@ -109,6 +111,20 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
       error: "You cannot perform actions on yourself.",
     });
   }
+
+  // Crewbase: notes have a length limit, rank changes are only for members of this
+  // workspace, and nobody but the owner can take action against the owner.
+  if (typeof notes === "string" && notes.length > 4000)
+    return res.status(400).json({ success: false, error: "Notes can be up to 4000 characters" });
+  const [targetAccess, targetMembership, callerMembership] = await Promise.all([
+    getWorkspaceAccess(userId, workspaceGroupId),
+    prisma.workspaceMember.findUnique({ where: { workspaceGroupId_userId: { workspaceGroupId, userId: BigInt(userId) } }, select: { isAdmin: true } }),
+    prisma.workspaceMember.findUnique({ where: { workspaceGroupId_userId: { workspaceGroupId, userId: BigInt(req.session.userid) } }, select: { isAdmin: true } }),
+  ]);
+  if (targetMembership?.isAdmin && !callerMembership?.isAdmin)
+    return res.status(403).json({ success: false, error: "Only the workspace owner can do this to the owner." });
+  if (type !== "note" && type !== "warning" && !targetAccess.isMember)
+    return res.status(404).json({ success: false, error: "That person isn't a member of this workspace." });
 
   const [targetUserRankCheck, adminUserRankCheck] = await Promise.all([
     prisma.rank.findFirst({
@@ -675,6 +691,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
     }
   }
 
+  // Crewbase: keep both role records in step and refresh their permissions right away
+  if (type === "promotion" || type === "demotion" || type === "rank_change" || type === "termination" || type === "resignation") {
+    await syncRoleMembers(workspaceGroupId, BigInt(userId)).catch((e) => console.error("[userbook] role sync failed", e));
+  }
+
   res.status(200).json({
     success: true,
     log: JSON.parse(
@@ -682,7 +703,12 @@ async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
         typeof value === "bigint" ? value.toString() : value
       )
     ),
-    ...(type === 'termination' || type === 'resignation' ? { terminated: true } : {}),
+    // Crewbase: only say they were removed if they really lost their roles here
+    ...(type === 'termination' || type === 'resignation'
+      ? (await prisma.role.count({ where: { workspaceGroupId, members: { some: { userid: BigInt(userId) } } } })) === 0
+        ? { terminated: true }
+        : { terminated: false, stillStaff: true }
+      : {}),
   });
 }
 

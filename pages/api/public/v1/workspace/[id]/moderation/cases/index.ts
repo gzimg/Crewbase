@@ -156,7 +156,8 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
     await Promise.all([
       prisma.user.upsert({
         where: { userid: BigInt(targetId) },
-        update: targetUsername ? { username: String(targetUsername) } : {},
+        // Crewbase: never overwrite a known player's saved username with whatever was sent
+        update: {},
         create: { userid: BigInt(targetId), username: targetUsername ? String(targetUsername) : null },
       }),
       prisma.user.upsert({

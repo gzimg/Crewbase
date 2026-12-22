@@ -27,6 +27,7 @@ import { withPermissionCheckSsr } from "@/utils/permissionsManager";
 import toast, { Toaster } from "react-hot-toast";
 import SessionTemplate from "@/components/sessioncard";
 import CalendarSubscribe from "@/components/sessions/calendarsubscribe";
+import ExportSessions from "@/components/sessions/exportsessions";
 import PatternEditDialog from "@/components/sessionpatterns";
 import { canCreateAnySession, canAddNotes, canManageSession, canEditConcluded } from "@/utils/sessionPermissions";
 import { Dialog, Transition } from "@headlessui/react";
@@ -867,7 +868,12 @@ const Home: pageWithLayout<pageProps> = (props) => {
               Plan, schedule, and manage sessions for your group
             </p>
           </div>
-          {router.query.id && <CalendarSubscribe workspaceId={router.query.id as string} />}
+          {router.query.id && (
+            <div className="flex items-center gap-2">
+              <ExportSessions workspaceId={router.query.id as string} />
+              <CalendarSubscribe workspaceId={router.query.id as string} />
+            </div>
+          )}
         </div>
 
         <div className="mb-6">

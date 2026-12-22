@@ -13,6 +13,8 @@ import wall from "@/components/home/wall";
 import StickyWidget from "@/components/home/sticky";
 import QuotaWidget from "@/components/home/quota";
 import GamesWidget from "@/components/home/games";
+import HealthWidget from "@/components/home/health";
+import AwayWidget from "@/components/home/away";
 import Birthdays from "@/components/birthdays";
 import NewToTeam from "@/components/newmembers";
 import { useRecoilState } from "recoil";
@@ -41,6 +43,8 @@ import {
   IconPin,
   IconTarget,
   IconWorld,
+  IconHeartbeat,
+  IconBeach,
 } from "@tabler/icons-react";
 import clsx from "clsx";
 import { withPermissionCheckSsr } from "@/utils/permissionsManager";
@@ -232,6 +236,22 @@ const Home: pageWithLayout = () => {
       description: "Your quota progress this period",
       color:
         "bg-gradient-to-br from-rose-50 to-rose-100 dark:from-rose-900/20 dark:to-rose-800/20",
+    },
+    away: {
+      component: AwayWidget,
+      icon: IconBeach,
+      title: "Who's Away",
+      description: "People on an approved notice now or this week",
+      color:
+        "bg-gradient-to-br from-indigo-50 to-indigo-100 dark:from-indigo-900/20 dark:to-indigo-800/20",
+    },
+    health: {
+      component: HealthWidget,
+      icon: IconHeartbeat,
+      title: "Workspace Health",
+      description: "Activity, notices, cases and sessions at a glance",
+      color:
+        "bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/20 dark:to-emerald-800/20",
     },
     games: {
       component: GamesWidget,

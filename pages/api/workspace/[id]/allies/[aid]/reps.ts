@@ -30,16 +30,21 @@ export async function handler(
 	if (!ally || ally.workspaceGroupId !== BigInt(req.query.id as string)) return res.status(404).json({ success: false, error: 'Alliance not found' })
 
 
+	// Crewbase: reps must be people in this workspace
+	if (reps.length > 25) return res.status(400).json({ success: false, error: 'An alliance can have up to 25 reps' })
+	if (reps.some((r: unknown) => !/^\d{1,19}$/.test(String(r)))) return res.status(400).json({ success: false, error: 'One of the reps isn\'t valid' })
+	const ids = Array.from(new Set(reps.map((r: unknown) => BigInt(String(r)))))
+	const members = await prisma.user.count({ where: { userid: { in: ids }, roles: { some: { workspaceGroupId: BigInt(req.query.id as string) } } } })
+	if (members !== ids.length) return res.status(400).json({ success: false, error: 'Reps must be members of this workspace' })
+
 	try {
-
-
 		await prisma.ally.update({
 			where: {
 				id: String(req.query.aid)
 			}, 
 			data: {
 				reps: {
-					set: reps.map(( user: Number ) => ({ userid: BigInt(user as number) }))
+					set: ids.map((userid) => ({ userid }))
 				}
 			}
 		})

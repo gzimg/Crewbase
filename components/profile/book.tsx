@@ -195,6 +195,8 @@ const Book: FC<Props> = ({ userBook, onRefetch, logbookPermissions }) => {
 
       if (response.data.terminated) {
         toast.success("User terminated successfully!");
+      } else if (response.data.stillStaff) {
+        toast.success("Logged. They still have their role here: change their rank in Roblox, or remove them in Settings → Users.", { duration: 8000 });
       } else {
         const isRankGunAction =
           rankGunEnabled &&

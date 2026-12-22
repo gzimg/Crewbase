@@ -1,4 +1,5 @@
 import { mergeRoles } from "@/utils/mergeRoles";
+import { cleanVisit } from '@/lib/allies';
 // Next.js API route support: https://nextjs.org/docs/api-routes/introduction
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
@@ -79,15 +80,16 @@ export async function handler(
 	if (!req.session.userid) return res.status(401).json({ success: false, error: 'Not logged in' });
 	if (!req.query.vid) return res.status(400).json({ success: false, error: 'Missing ally id' });
 	if (typeof req.query.aid !== 'string') return res.status(400).json({ success: false, error: 'Invalid ally id' })
+	// Crewbase: the visit must belong to this ally, in this workspace
+	const owned = await prisma.allyVisit.findFirst({
+		where: { id: String(req.query.vid), allyId: req.query.aid, ally: { workspaceGroupId: BigInt(req.query.id as string) } },
+		select: { id: true },
+	})
+	if (!owned) return res.status(404).json({ success: false, error: 'Visit not found' })
+
 	if(req.method == "DELETE") {
 		try {
-			// @ts-ignore
-			const visit = await prisma.allyVisit.delete({
-				where: {
-					// @ts-ignore
-					id: req.query.vid
-				}
-			})
+			await prisma.allyVisit.delete({ where: { id: owned.id } })
 			
 	
 			return res.status(200).json({ success: true });
@@ -97,32 +99,12 @@ export async function handler(
 		}
 	} else if (req.method == "PATCH") {
 		try {
-			if(!req.body.name || !req.body.time) return res.status(400).json({ success: false, error: 'Missing data' })
+			const checked = cleanVisit(req.body)
+			if ('error' in checked) return res.status(400).json({ success: false, error: checked.error })
+			const updateData: any = checked.data
 
-			const updateData: any = {
-				name: req.body.name,
-				time: new Date(req.body.time)
-			};
-
-			if (req.body.participants !== undefined) {
-				updateData.participants = req.body.participants.map((p: number) => BigInt(p));
-			}
-			if (req.body.eventType !== undefined) {
-				updateData.eventType = req.body.eventType;
-			}
-			if (req.body.description !== undefined) {
-				updateData.description = req.body.description;
-			}
-			if (req.body.hostRole !== undefined) {
-				updateData.hostRole = req.body.hostRole;
-			}
-
-			// @ts-ignore
 			await prisma.allyVisit.update({
-				where: {
-					// @ts-ignore
-					id: req.query.vid
-				},
+				where: { id: owned.id },
 				data: updateData
 			})
 

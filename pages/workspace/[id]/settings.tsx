@@ -43,7 +43,7 @@ export const getServerSideProps: GetServerSideProps = withPermissionCheckSsr(asy
   
   const membership = currentUser?.workspaceMemberships?.[0];
   const isAdmin = membership?.isAdmin || false;
-  const userPermissions = currentUser?.roles?.[0]?.permissions || [];
+  const userPermissions = Array.from(new Set((currentUser?.roles || []).flatMap((r: any) => r.permissions || []))) as string[];
 
   const grouproles = await getGroupRoles(Number(params.id))
   

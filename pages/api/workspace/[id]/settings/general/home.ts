@@ -35,7 +35,7 @@ export async function handler(
 	try {
 		const workspaceId = parseInt(req.query.id as string);
 		const before = await getConfig('home', workspaceId);
-		const allowedWidgets = new Set(['sessions', 'wall', 'documents', 'notices', 'birthdays', 'new_members', 'sticky_notes', 'quota', 'games']);
+		const allowedWidgets = new Set(['sessions', 'wall', 'documents', 'notices', 'birthdays', 'new_members', 'health', 'away', 'sticky_notes', 'quota', 'games']);
 		const hideableWidgets = new Set(['birthdays', 'new_members']);
 		const requestedWidgets = Array.isArray(req.body?.widgets) ? req.body.widgets : [];
 		const sanitizedWidgets = requestedWidgets.filter((w: unknown): w is string => typeof w === 'string' && allowedWidgets.has(w));

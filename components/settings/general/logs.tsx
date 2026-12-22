@@ -2,7 +2,7 @@ import axios from 'axios';
 import React, { useEffect, useState, Fragment } from 'react';
 import { workspacestate } from '@/state';
 import { useRecoilState } from 'recoil';
-import { IconSearch, IconRefresh, IconFilter, IconChevronDown, IconChevronLeft, IconChevronRight, IconUser, IconClock, IconPlus, IconPencil, IconTrash, IconSettings, IconActivity } from '@tabler/icons-react';
+import { IconSearch, IconRefresh, IconFilter, IconChevronDown, IconChevronLeft, IconChevronRight, IconUser, IconClock, IconPlus, IconPencil, IconTrash, IconSettings, IconActivity, IconDownload } from '@tabler/icons-react';
 import { Popover, Transition } from '@headlessui/react';
 import { FC } from '@/types/settingsComponent';
 
@@ -598,6 +598,15 @@ const AuditLogs: FC<{ triggerToast?: any }> = () => {
             className="block w-full pl-10 pr-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-lg bg-white dark:bg-zinc-900/50 text-zinc-900 dark:text-zinc-200 placeholder-zinc-500 dark:placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-transparent transition-all text-sm"
           />
         </div>
+
+        <a
+          href={`/api/workspace/${workspace.groupId}/audit/export?${new URLSearchParams({ ...(actionFilter ? { action: actionFilter } : {}), ...(search ? { search } : {}) }).toString()}`}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border bg-zinc-50 dark:bg-zinc-700/50 border-zinc-200 dark:border-zinc-600 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 hover:text-zinc-900 dark:hover:text-white"
+          title="Download the entries matching these filters (newest 10,000)"
+        >
+          <IconDownload className="w-4 h-4" aria-hidden="true" />
+          Export
+        </a>
 
         <Popover className="relative">
           {({ open, close }) => (

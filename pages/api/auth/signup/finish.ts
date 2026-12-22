@@ -141,6 +141,9 @@ export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
         .json({ success: false, error: "Password is required", code: 400 });
     }
 
+    if (password.length > 72) {
+      return res.status(400).json({ success: false, error: "Password can be up to 72 characters.", code: 400 });
+    }
     if (password.length < 7) {
       return res.status(400).json({
         success: false,

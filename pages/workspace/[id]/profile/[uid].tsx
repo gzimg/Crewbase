@@ -1,4 +1,5 @@
 import Activity from "@/components/profile/activity";
+import Streak from "@/components/profile/streak";
 import Book from "@/components/profile/book";
 import Notices from "@/components/profile/notices";
 import toast, { Toaster } from "react-hot-toast";
@@ -183,9 +184,14 @@ export const getServerSideProps = withPermissionCheckSsr(
       (p) => p,
     );
 
-    if (!hasManagePermission) {
+    // Crewbase: everyone can open their own profile. Firefli needed View member
+    // profiles even for that.
+    const isSelf = String(currentUserId) === String(query.uid);
+    if (!hasManagePermission && !isSelf) {
       return { notFound: true };
     }
+    // On your own profile, without logbook access, managers' entries about you stay hidden
+    const hideLogbook = !hasManagePermission && !hasAnyLogbookPermission;
 
     let userTakingAction = await prisma.user.findFirst({
       where: {
@@ -852,7 +858,7 @@ export const getServerSideProps = withPermissionCheckSsr(
           ),
         ),
         userBook: JSON.parse(
-          JSON.stringify(ubook, (_k, v) =>
+          JSON.stringify(hideLogbook ? [] : ubook, (_k, v) =>
             typeof v === "bigint" ? v.toString() : v,
           ),
         ),
@@ -1449,6 +1455,9 @@ const Profile: pageWithLayout<pageProps> = ({
                   />
                 </Tab.Panel>
                 <Tab.Panel>
+                  {selectedWeek === 0 && router.query.id && router.query.uid && (
+                    <Streak workspaceId={String(router.query.id)} userId={String(router.query.uid)} />
+                  )}
                   <Activity
                     timeSpent={displayData.timeSpent}
                     timesPlayed={displayData.timesPlayed}
