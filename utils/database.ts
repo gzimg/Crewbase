@@ -1,28 +1,8 @@
-import { PrismaClient, role, workspace, user, Session, SessionType, schedule, ActivitySession, document, wallPost, inactivityNotice, sessionUser, Quota, Ally, allyVisit, RoleMember } from "@prisma/client";
-import { PrismaPg } from '@prisma/adapter-pg';
-import { Pool } from 'pg';
+import { role, workspace, user, Session, SessionType, schedule, ActivitySession, document, wallPost, inactivityNotice, sessionUser, Quota, Ally, allyVisit, RoleMember } from "@prisma/client";
+import prisma from "@/lib/db/failover";
 
-declare global {
-    var prisma: PrismaClient;
-    var pgPool: Pool;
-}
-
-const pool = globalThis.pgPool || new Pool({
-    connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL,
-    // Serverless instances each open their own pool, so keep it small on Vercel
-    max: parseInt(process.env.DB_POOL_MAX ?? (process.env.VERCEL ? '5' : '20')),
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000,
-});
-
-if (process.env.NODE_ENV === 'development') globalThis.pgPool = pool;
-
-const adapter = new PrismaPg(pool);
-const prisma = globalThis.prisma || new PrismaClient({ adapter });
-
-if (process.env.NODE_ENV === 'development') globalThis.prisma = prisma
-
-// Middleware to hide passwordhash and tfa configurations from API responses
+// Crewbase: the client switches to the backup database (BACKUP_DATABASE_URL) when the
+// main database is down. See lib/db/failover.ts.
 
 export type { role, workspace, user, Session, SessionType, schedule, ActivitySession, document, wallPost, inactivityNotice, sessionUser, Quota, Ally, allyVisit, RoleMember };
 export default prisma;

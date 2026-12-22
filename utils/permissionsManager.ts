@@ -102,6 +102,9 @@ function safeHandler(handler: NextApiHandler): NextApiHandler {
         console.error("[api] error after response was sent", req.url, e);
         return;
       }
+      if (e?.name === "DatabaseReadOnlyError") {
+        return res.status(503).json({ success: false, error: e.message, readOnly: true });
+      }
       const code = e?.code as string | undefined;
       const name = e?.name || e?.constructor?.name;
       if (code === "P2025" || code === "P2003" || code === "P2015") {

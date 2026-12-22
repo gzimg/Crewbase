@@ -16,6 +16,7 @@ const CRON_JOBS = [
   { name: "team-reminders", every: "hour", maxGapMinutes: 180 },
   { name: "shift-announcements", every: "30 minutes", maxGapMinutes: 90 },
   { name: "anniversaries", every: "day", maxGapMinutes: 60 * 30 },
+  { name: "backup", every: "day", maxGapMinutes: 60 * 30 },
 ];
 
 /** Checks that the instance is set up correctly. Admins only. */

@@ -18,7 +18,7 @@ type Health = {
   plainSecrets: number;
   cron: { name: string; every: string; lastRun: string | null; ok: boolean }[];
 };
-type Tab = "team" | "settings" | "plans" | "changelog" | "health" | "audit";
+type Tab = "team" | "settings" | "plans" | "changelog" | "health" | "backup" | "audit";
 
 const errorText = (e: any) => e?.response?.data?.error || "Something went wrong";
 
@@ -48,6 +48,9 @@ const actionLabels: Record<string, string> = {
   report_resolved: "resolved a report from",
   report_dismissed: "dismissed a report from",
   report_open: "reopened a report from",
+  set_backup_mode: "changed what happens when the database is down:",
+  backup_now: "backed up the database:",
+  backup_switch_back: "switched back to the main database:",
 };
 
 export default function SiteAdminPage() {
@@ -63,6 +66,7 @@ export default function SiteAdminPage() {
           { id: "plans", label: "Plans" },
           { id: "changelog", label: "What’s new" },
           { id: "health", label: "Health" },
+          { id: "backup", label: "Backup" },
           { id: "audit", label: "Audit log" },
         ]}
       />
@@ -71,6 +75,7 @@ export default function SiteAdminPage() {
       {tab === "plans" && <PlanSettingsTab />}
       {tab === "changelog" && <ChangelogTab />}
       {tab === "health" && <HealthTab />}
+      {tab === "backup" && <BackupTab />}
       {tab === "audit" && <AuditTab />}
     </SiteShell>
   );
@@ -412,6 +417,139 @@ function HealthTab() {
           ))}
         </ul>
         <p className="mt-3 text-xs text-zinc-500">Jobs that haven’t run show amber. They start reporting after your next deploy with this update.</p>
+      </Panel>
+    </div>
+  );
+}
+
+/* ---------------- Backup ---------------- */
+
+type BackupStatus = {
+  configured: boolean;
+  backupError?: string;
+  mode?: "off" | "read-only" | "full";
+  state?: { active: boolean; wrote: boolean; switching: boolean; since: string | null; reason: string | null };
+  lastCopy?: { at: string; ok: boolean; rows?: number; tables?: number; ms?: number; error?: string; direction: "to-backup" | "to-main" } | null;
+  mainReachable?: boolean;
+};
+
+const MODES: { id: "read-only" | "full" | "off"; title: string; body: string }[] = [
+  { id: "read-only", title: "Read-only", body: "People can still open Crewbase and look at everything, but saving is paused. Goes back to the main database by itself once it answers." },
+  { id: "full", title: "Keep everything working", body: "Saving works too, on the backup. When the main database is back, you press “Copy back and switch” below so nothing is lost." },
+  { id: "off", title: "Off", body: "Don’t switch. If the main database is down, Crewbase is down." },
+];
+
+function BackupTab() {
+  const [status, setStatus] = useState<BackupStatus | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    axios.get("/api/site/backup").then((r) => setStatus(r.data)).catch((e) => toast.error(errorText(e)));
+  }, []);
+  useEffect(load, [load]);
+
+  const run = async (action: string, body: Record<string, unknown> = {}, done?: (d: any) => string) => {
+    setBusy(action);
+    try {
+      const r = await axios.post("/api/site/backup", { action, ...body });
+      toast.success(done ? done(r.data) : "Saved");
+      load();
+    } catch (e) {
+      toast.error(errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  if (!status) return <p className="text-sm text-zinc-500">Checking the databases…</p>;
+
+  if (!status.configured) {
+    return (
+      <Panel title="Backup database">
+        <p className="max-w-xl text-sm text-zinc-600 dark:text-zinc-300">
+          No backup database is set up. Add <code className="rounded bg-zinc-100 px-1 dark:bg-zinc-800">BACKUP_DATABASE_URL</code> in Vercel
+          under Settings → Environment Variables, then redeploy. Crewbase sets up the backup’s tables during the build and copies everything
+          into it every night.
+        </p>
+      </Panel>
+    );
+  }
+  if (status.backupError) {
+    return (
+      <Panel title="Backup database" action={<button onClick={load} className={buttonClass}>Check again</button>}>
+        <p className="text-sm text-red-600 dark:text-red-400">{status.backupError}</p>
+        <p className="mt-2 text-xs text-zinc-500">Check BACKUP_DATABASE_URL in Vercel, and that the backup project isn’t paused.</p>
+      </Panel>
+    );
+  }
+
+  const st = status.state!;
+  const last = status.lastCopy;
+  return (
+    <div className="space-y-6">
+      <Panel title="Right now" action={<button onClick={load} className={buttonClass}>Refresh</button>}>
+        <ul className="space-y-2 text-sm text-zinc-800 dark:text-zinc-200">
+          <li className="flex items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full ${status.mainReachable ? "bg-emerald-500" : "bg-red-500"}`} aria-hidden="true" />
+            Main database: {status.mainReachable ? "answering" : "not answering"}
+          </li>
+          <li className="flex items-center gap-2">
+            <span className={`h-2.5 w-2.5 rounded-full ${st.active ? "bg-amber-500" : "bg-emerald-500"}`} aria-hidden="true" />
+            {st.active
+              ? `Crewbase is running on the backup${st.since ? ` since ${new Date(st.since).toLocaleString()}` : ""}${st.reason ? `. ${st.reason}.` : "."}`
+              : "Crewbase is using the main database."}
+          </li>
+          {st.active && st.wrote && <li className="text-amber-700 dark:text-amber-400">Things have been saved on the backup, so the site stays there until you copy them back.</li>}
+          {st.switching && <li className="text-amber-700 dark:text-amber-400">Copying back to the main database now. Saving is paused until it finishes.</li>}
+        </ul>
+        {st.active && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <button
+              disabled={!!busy || !status.mainReachable}
+              onClick={() => {
+                if (st.wrote && !window.confirm("Copy everything from the backup to the main database and switch back? Saving pauses for about a minute while it copies.")) return;
+                run("switch-back", {}, (d) => (d.copied ? `Copied ${d.result?.rows ?? 0} rows back. Using the main database again.` : "Using the main database again."));
+              }}
+              className={primaryButtonClass}
+            >
+              {busy === "switch-back" ? "Switching…" : st.wrote ? "Copy back and switch" : "Switch back to main"}
+            </button>
+            {!status.mainReachable && <span className="text-xs text-zinc-500">Available once the main database answers again.</span>}
+          </div>
+        )}
+      </Panel>
+
+      <Panel title="When the main database is down">
+        <div className="grid gap-3 md:grid-cols-3">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              disabled={!!busy}
+              onClick={() => status.mode !== m.id && run("mode", { mode: m.id }, () => `Set to ${m.title.toLowerCase()}`)}
+              className={`rounded-xl border p-4 text-left transition ${status.mode === m.id ? "border-zinc-900 bg-zinc-50 dark:border-white dark:bg-zinc-800" : "border-zinc-200 hover:border-zinc-400 dark:border-zinc-700"}`}
+              aria-pressed={status.mode === m.id}
+            >
+              <p className="text-sm font-semibold text-zinc-900 dark:text-white">{m.title}</p>
+              <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">{m.body}</p>
+            </button>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel title="Nightly copy">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="max-w-lg text-sm text-zinc-600 dark:text-zinc-300">
+            {last
+              ? last.ok
+                ? `Last copied ${timeAgo(last.at)}: ${last.rows?.toLocaleString()} rows from ${last.tables} tables in ${((last.ms || 0) / 1000).toFixed(1)}s${last.direction === "to-main" ? " (back to the main database)" : ""}.`
+                : `The last copy ${timeAgo(last.at)} didn’t work: ${last.error}`
+              : "Nothing copied yet. It runs every night at 3:00 UTC, or now with the button."}
+          </p>
+          <button disabled={!!busy || st.active} onClick={() => run("backup", {}, (d) => `Copied ${d.rows} rows`)} className={buttonClass}>
+            {busy === "backup" ? "Copying…" : "Back up now"}
+          </button>
+        </div>
+        {st.active && <p className="mt-2 text-xs text-zinc-500">Paused while the site runs on the backup, so the backup’s newer data isn’t overwritten.</p>}
       </Panel>
     </div>
   );

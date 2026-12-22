@@ -54,7 +54,15 @@ export function withSessionRoute(handler: NextApiHandler) {
       });
     }
 
-    return handler(req, res);
+    try {
+      return await handler(req, res);
+    } catch (e: any) {
+      // Crewbase: saving while the site runs read-only on the backup database
+      if (e?.name === "DatabaseReadOnlyError" && !res.headersSent) {
+        return res.status(503).json({ success: false, error: e.message, readOnly: true });
+      }
+      throw e;
+    }
   };
 }
 

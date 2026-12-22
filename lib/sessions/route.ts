@@ -98,6 +98,9 @@ export function sessionRoute(handlers: Partial<Record<Method, Handler>>, options
       if (e instanceof SessionError) {
         return res.status(e.status).json({ success: false, error: e.message, ...(e.extra || {}) });
       }
+      if (e?.name === "DatabaseReadOnlyError") {
+        return res.status(503).json({ success: false, error: e.message, readOnly: true });
+      }
       const code = e?.code as string | undefined;
       if (code === "P2025" || code === "P2003") return res.status(404).json({ success: false, error: "Not found. It may have been deleted." });
       if (code === "P2002") return res.status(409).json({ success: false, error: "That's already been done." });

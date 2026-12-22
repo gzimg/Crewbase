@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-21-backup-database",
+    at: "2026-12-21T05:00:00.000Z",
+    tag: "new",
+    title: "A backup database",
+    body: "Crewbase can now keep a second copy of everything in a backup database, copied over every night. If the main database goes down or runs out of its monthly allowance, Crewbase switches to the backup by itself and shows a notice at the top of the page. Site admins choose what happens then: read-only (look around, saving paused) or keep everything working (saving goes to the backup and is copied back afterwards with one button). It's all under Site admin → Backup.",
+  },
+  {
     id: "2026-12-20-database-sleep",
     at: "2026-12-20T05:00:00.000Z",
     tag: "improved",
