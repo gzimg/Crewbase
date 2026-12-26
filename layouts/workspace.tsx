@@ -195,7 +195,7 @@ const workspace: LayoutProps = ({ children }) => {
 			"bg-sky-400": "#38bdf8",
 			"bg-indigo-400": "#818cf8",
 			"bg-violet-400": "#a78bfa",
-			"bg-firefli": "#d66c18",
+			"bg-firefli": "#0d7a4f",
 			"bg-rose-600": "#e11d48",
 			"bg-orange-600": "#ea580c",
 			"bg-amber-600": "#d97706",
@@ -217,7 +217,7 @@ const workspace: LayoutProps = ({ children }) => {
 			"bg-black": "#000000",
 			"bg-zinc-500": "#6b7280",
 		};
-		const raw = themes[groupTheme] || "#d66c18";
+		const raw = themes[groupTheme] || "#0d7a4f";
 		const r = parseInt(raw.substring(1, 3), 16);
 		const g = parseInt(raw.substring(3, 5), 16);
 		const b = parseInt(raw.substring(5, 7), 16);

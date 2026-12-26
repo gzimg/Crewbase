@@ -29,7 +29,7 @@ function Breakdown({ data, labels = {} }: { data: Record<string, number>; labels
       {Object.entries(data).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
         <li key={k} className="text-sm">
           <div className="flex justify-between text-zinc-700 dark:text-zinc-300"><span className="capitalize">{labels[k] || k.replace(/_/g, " ")}</span><span className="tabular-nums">{v}</span></div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700"><div className="h-full rounded-full bg-[#F28C28]" style={{ width: `${(v / total) * 100}%` }} /></div>
+          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700"><div className="h-full rounded-full bg-[#17925F]" style={{ width: `${(v / total) * 100}%` }} /></div>
         </li>
       ))}
     </ul>

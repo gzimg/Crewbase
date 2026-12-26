@@ -198,11 +198,11 @@ const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
     );
 
     const itemClassName = clsx(
-      "group flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg cursor-pointer",
+      "group flex items-center gap-2.5 px-3 py-[7px] rounded-full cursor-pointer",
       draggable && "cursor-grab active:cursor-grabbing",
       isActive
-        ? "bg-primary/10 text-primary font-semibold"
-        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/70",
+        ? "bg-white text-zinc-950 font-semibold shadow-sm ring-1 ring-zinc-900/[0.05] dark:bg-zinc-800 dark:text-white dark:ring-white/[0.06]"
+        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-zinc-800/70",
     );
 
     if (item.href && !item.onClick) {
@@ -276,12 +276,12 @@ const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
     <aside
       className={clsx(
         "w-56 hidden md:flex flex-col flex-shrink-0 h-full",
-        "bg-white dark:bg-zinc-950 border-r border-zinc-200/80 dark:border-zinc-800/80",
+        "bg-[#f5f6f3] dark:bg-zinc-950 border-r border-zinc-900/[0.06] dark:border-white/[0.06]",
         className,
       )}
     >
       {!hideHeader && (
-        <div className="px-4 py-3 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="px-4 py-3 border-b border-zinc-900/[0.06] dark:border-white/[0.06]">
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-white">
             {title}
           </h3>
@@ -463,10 +463,10 @@ const SecondarySidebar: React.FC<SecondarySidebarProps> = ({
                     );
 
                     const itemClassName = clsx(
-                      "group flex items-center gap-2.5 px-2.5 py-[7px] rounded-lg cursor-pointer",
+                      "group flex items-center gap-2.5 px-3 py-[7px] rounded-full cursor-pointer",
                       isActive
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/70",
+                        ? "bg-white text-zinc-950 font-semibold shadow-sm ring-1 ring-zinc-900/[0.05] dark:bg-zinc-800 dark:text-white dark:ring-white/[0.06]"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white/70 dark:hover:bg-zinc-800/70",
                     );
 
                     if (item.href && !item.onClick) {

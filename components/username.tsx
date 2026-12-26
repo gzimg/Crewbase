@@ -10,8 +10,8 @@ import {
  */
 const ICONS: Record<string, { Icon: any; color: string; label: string }> = {
   founder: { Icon: Crown, color: "#F2B428", label: "Crewbase founder" },
-  site_admin: { Icon: ShieldStar, color: "#F28C28", label: "Crewbase site admin" },
-  site_staff: { Icon: ShieldCheck, color: "#F28C28", label: "Crewbase staff" },
+  site_admin: { Icon: ShieldStar, color: "#17925F", label: "Crewbase site admin" },
+  site_staff: { Icon: ShieldCheck, color: "#17925F", label: "Crewbase staff" },
   partner: { Icon: Handshake, color: "#EAB308", label: "Crewbase partner" },
   early_supporter: { Icon: Plant, color: "#22C55E", label: "Early supporter" },
   beta_tester: { Icon: Flask, color: "#A855F7", label: "Beta tester" },

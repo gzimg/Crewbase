@@ -94,7 +94,7 @@ const PromotionPaths: pageWithLayout = () => {
                 {p.ready ? <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">Ready for promotion</span> : <span className="text-sm font-medium text-zinc-500">{p.progress}% there</span>}
               </div>
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700" role="progressbar" aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100} aria-label="Overall progress">
-                <div className="h-full rounded-full" style={{ width: `${p.progress}%`, backgroundColor: p.ready ? "#10B981" : "#F28C28" }} />
+                <div className="h-full rounded-full" style={{ width: `${p.progress}%`, backgroundColor: p.ready ? "#10B981" : "#17925F" }} />
               </div>
               <ul className="mt-4 space-y-2">
                 {p.requirements.map((r) => (

@@ -32,7 +32,7 @@ type Result = { data: Record<string, any> } | { error: string };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const bool = (v: unknown) => v === true;
-const hex = (v: unknown, fallback = "#F28C28") => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback);
+const hex = (v: unknown, fallback = "#17925F") => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : fallback);
 const userIdOf = (v: unknown) => (typeof v === "string" && /^\d{1,15}$/.test(v) ? v : typeof v === "number" ? String(v) : "");
 const isoDate = (v: unknown) => {
   if (typeof v !== "string" || !v) return null;

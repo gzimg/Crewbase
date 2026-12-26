@@ -23,7 +23,7 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === "POST") {
     const label = typeof req.body?.label === "string" ? req.body.label.trim().slice(0, 24) : "";
     const description = typeof req.body?.description === "string" ? req.body.description.trim().slice(0, 140) : "";
-    const color = isValidHexColor(req.body?.color) ? req.body.color : "#F28C28";
+    const color = isValidHexColor(req.body?.color) ? req.body.color : "#17925F";
     if (!label) return res.status(400).json({ success: false, error: "Give the badge a name" });
     if (badges.length >= 10) return res.status(400).json({ success: false, error: "A workspace can have up to 10 badges" });
     await setWorkspaceBadges(groupId, [...badges, { id: newId(), label, color, description, by: caller.userId, at: new Date().toISOString() }]);

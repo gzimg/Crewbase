@@ -8,7 +8,7 @@ import { logAudit } from "@/utils/logs";
 
 const ALL_PERMS = new Set(Object.values(PERMISSION_CATALOG).flatMap((c) => Object.values(c)));
 const ICONS = ["Briefcase", "Crown", "UsersThree", "ShieldCheck", "Megaphone", "Headset", "Code", "PaintBrush", "Confetti", "Handshake", "ChartLineUp", "BookOpen", "Gavel", "Lifebuoy", "Star", "Lightning", "Heart", "Flag", "Wrench", "GraduationCap", "Binoculars", "ChatsCircle", "Trophy", "Sparkle"];
-const COLORS = ["#F28C28", "#3B82F6", "#22C55E", "#A855F7", "#EC4899", "#EAB308", "#14B8A6", "#EF4444"];
+const COLORS = ["#17925F", "#3B82F6", "#22C55E", "#A855F7", "#EC4899", "#EAB308", "#14B8A6", "#EF4444"];
 
 function clean(b: any, existing?: Department): Department | { error: string } {
   const name = typeof b.name === "string" ? b.name.trim().slice(0, 50) : existing?.name || "";

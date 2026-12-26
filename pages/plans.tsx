@@ -38,11 +38,11 @@ export default function PlansPage() {
         <>
           <div className="grid gap-4 md:grid-cols-3">
             {data.plans.map((p) => (
-              <div key={p.id} className="flex flex-col rounded-2xl border bg-zinc-800 p-6" style={{ borderColor: `${p.color}80` }}>
-                <PlanBadge name={p.name} color={p.color} size="md" />
-                <p className="mt-4 text-3xl font-bold">Free</p>
-                <p className="mt-2 text-sm text-zinc-400">{p.tagline}</p>
-                <ul className="mt-5 space-y-2 text-sm text-zinc-300">
+              <div key={p.id} className="flex flex-col rounded-[24px] border bg-white p-7 dark:bg-zinc-800" style={{ borderColor: `${p.color}80` }}>
+                <div className="self-start"><PlanBadge name={p.name} color={p.color} size="md" /></div>
+                <p className="mt-5 font-display text-4xl font-extrabold tracking-[-0.03em]">Free</p>
+                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{p.tagline}</p>
+                <ul className="mt-5 space-y-2 text-sm text-zinc-700 dark:text-zinc-300">
                   <li>Up to {p.limits.members.toLocaleString()} members</li>
                   <li>{p.limits.evidenceFiles.toLocaleString()} moderation evidence files</li>
                   <li>Evidence files up to {p.limits.evidenceFileMb} MB</li>
@@ -73,17 +73,17 @@ export default function PlansPage() {
               ["Get it from staff", "Crewbase staff can give any workspace a plan, sometimes for a set time, like a trial or event."],
               ["Grow into it", data.auto.enabled ? "Workspaces that reach the size and age above move up automatically." : "Automatic upgrades are turned off right now."],
             ].map(([t, d], i) => (
-              <div key={t} className="rounded-2xl border border-zinc-700/70 bg-zinc-800 p-6">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F28C28] text-sm font-bold text-zinc-900">{i + 1}</span>
+              <div key={t} className="rounded-2xl border border-zinc-900/10 dark:border-zinc-700/70 bg-white dark:bg-zinc-800 p-6">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#17925F] text-sm font-bold text-zinc-900">{i + 1}</span>
                 <h2 className="mt-4 font-semibold">{t}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">{d}</p>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{d}</p>
               </div>
             ))}
           </div>
 
-          <p className="mt-10 text-sm text-zinc-400">
+          <p className="mt-10 text-sm text-zinc-600 dark:text-zinc-400">
             Every workspace shows a plan badge in its colour. Crewbase staff can also give workspaces special badges, like Verified or
-            Partner, on any plan. Questions? Visit the <Link href="/help" className="text-white underline">help center</Link>.
+            Partner, on any plan. Questions? Visit the <Link href="/help" className="text-zinc-950 dark:text-white underline">help center</Link>.
           </p>
         </>
       )}

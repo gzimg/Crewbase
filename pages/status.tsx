@@ -52,24 +52,24 @@ export default function StatusPage() {
 
   return (
     <PublicLayout title="Status" intro="Live status of the Crewbase website. This page refreshes every minute.">
-      <div className="rounded-2xl border border-zinc-700/70 bg-zinc-800 p-6">
+      <div className="rounded-2xl border border-zinc-900/10 dark:border-zinc-700/70 bg-white dark:bg-zinc-800 p-6">
         <div className="flex items-center gap-3">
           <span className={`h-3 w-3 rounded-full ${labels[worst as Component["status"]].dot}`} aria-hidden="true" />
           <p className="text-xl font-semibold">{components || failed ? headline : "Checking…"}</p>
         </div>
         {checkedAt && <p className="mt-1 text-sm text-zinc-500">Last checked {new Date(checkedAt).toLocaleTimeString()}</p>}
       </div>
-      <ul className="mt-4 divide-y divide-zinc-700/70 overflow-hidden rounded-2xl border border-zinc-700/70 bg-zinc-800">
+      <ul className="mt-4 divide-y divide-zinc-900/10 dark:divide-zinc-700/70 overflow-hidden rounded-2xl border border-zinc-900/10 dark:border-zinc-700/70 bg-white dark:bg-zinc-800">
         {(components || []).map((c) => (
           <li key={c.name} className="flex items-center justify-between gap-4 px-6 py-4">
-            <span className="text-zinc-200">{c.name}</span>
-            <span className="flex items-center gap-2 text-sm text-zinc-400">
+            <span className="text-zinc-800 dark:text-zinc-200">{c.name}</span>
+            <span className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
               <span className={`h-2.5 w-2.5 rounded-full ${labels[c.status].dot}`} aria-hidden="true" />
               {labels[c.status].text}
             </span>
           </li>
         ))}
-        {failed && <li className="px-6 py-4 text-zinc-400">We couldn’t reach Crewbase’s servers.</li>}
+        {failed && <li className="px-6 py-4 text-zinc-600 dark:text-zinc-400">We couldn’t reach Crewbase’s servers.</li>}
       </ul>
     </PublicLayout>
   );

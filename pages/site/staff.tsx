@@ -700,7 +700,7 @@ function PlansTab({ onChanged }: { onChanged: () => void }) {
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState({ plan: "", expiresAt: "", note: "" });
-  const [badge, setBadge] = useState({ label: "", color: "#F28C28", description: "" });
+  const [badge, setBadge] = useState({ label: "", color: "#17925F", description: "" });
 
   const load = useCallback(() => {
     axios
@@ -742,7 +742,7 @@ function PlansTab({ onChanged }: { onChanged: () => void }) {
     try {
       await axios.post("/api/site/plans/badges", { groupId, ...badge });
       toast.success("Badge added");
-      setBadge({ label: "", color: "#F28C28", description: "" });
+      setBadge({ label: "", color: "#17925F", description: "" });
       load();
     } catch (e) {
       toast.error(errorText(e));
@@ -835,7 +835,7 @@ function PlansTab({ onChanged }: { onChanged: () => void }) {
                     onClick={() => {
                       setEditing(isOpen ? null : w.groupId);
                       setDraft({ plan: w.plan, expiresAt: "", note: "" });
-                      setBadge({ label: "", color: "#F28C28", description: "" });
+                      setBadge({ label: "", color: "#17925F", description: "" });
                     }}
                     className={buttonClass}
                   >

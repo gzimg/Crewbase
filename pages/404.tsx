@@ -11,12 +11,12 @@ export default function Error() {
         <meta name="robots" content="noindex" />
       </Head>
 
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-zinc-900 via-zinc-950 to-zinc-900 px-6">
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f6f3] dark:bg-gradient-to-b dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 px-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45 }}
-          className="max-w-4xl w-full bg-zinc-900/60 backdrop-blur-md rounded-2xl p-8 sm:p-12 text-center shadow-2xl border border-zinc-800"
+          className="max-w-4xl w-full bg-white dark:bg-zinc-900/60 backdrop-blur-md rounded-[28px] p-8 sm:p-12 text-center shadow-xl border border-zinc-200 dark:border-zinc-800"
         >
           <div className="flex flex-col sm:flex-row items-center gap-8">
             <div className="flex-shrink-0">
@@ -24,7 +24,7 @@ export default function Error() {
                 initial={{ scale: 0.9 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.5 }}
-                className="text-7xl font-extrabold text-[#F28C28]"
+                className="text-7xl font-extrabold text-[#17925F]"
                 aria-hidden
               >
                 404
@@ -32,8 +32,8 @@ export default function Error() {
             </div>
 
             <div className="text-left flex-1">
-              <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-200">Page not found</h1>
-              <p className="mt-3 text-zinc-400 max-w-xl">
+              <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-800 dark:text-zinc-200">Page not found</h1>
+              <p className="mt-3 text-zinc-600 dark:text-zinc-400 max-w-xl">
                 Looks like you've ventured into uncharted space. The page you're
                 looking for doesn't exist (or moved). No worries - here are a few
                 options to get back on course.
@@ -44,7 +44,7 @@ export default function Error() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => Router.push('/')}
-                  className="inline-flex items-center justify-center px-5 py-2 rounded-lg bg-[#F28C28] text-white font-medium shadow-sm hover:bg-orange-600 transition"
+                  className="inline-flex items-center justify-center px-5 py-2 rounded-lg bg-[#17925F] text-white font-medium shadow-sm hover:bg-[#0D7A4F] transition"
                   aria-label="Return to home"
                 >
                   Return to home
@@ -54,7 +54,7 @@ export default function Error() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => Router.back()}
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-800/90 transition"
+                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800/90 transition"
                   aria-label="Go back"
                 >
                   Go back

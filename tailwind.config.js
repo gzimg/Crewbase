@@ -8,7 +8,7 @@ module.exports = {
 	theme: {
 	  extend: {
 		colors: {
-		  firefli: "#C25E10",
+		  firefli: "#0B6141",
 		  primary: 'rgb(var(--group-theme) / <alpha-value>)',
 		},
 	  },

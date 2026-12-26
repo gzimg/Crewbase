@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-24-new-look",
+    at: "2026-12-22T22:28:55.000Z",
+    tag: "new",
+    title: "A whole new look",
+    body: "Crewbase has been redesigned. It's light by default now, with a new green colour, bigger and bolder headings, rounder cards and pill-shaped buttons and menus, across the homepage, public pages and every workspace page. Dark mode is still one click away and remembers your choice. Workspaces that picked their own colour keep it; workspaces on the default colour switch from orange to the new green.",
+  },
+  {
     id: "2026-12-22-audit-export",
     at: "2026-12-22T01:27:13.000Z",
     tag: "new",

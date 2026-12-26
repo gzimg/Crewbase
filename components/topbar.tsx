@@ -106,7 +106,7 @@ const Topbar: NextPage = () => {
 	}
 
 	return (
-		<header className="sticky top-0 z-40 bg-white dark:bg-zinc-950 border-b border-zinc-200/80 dark:border-zinc-800/80">
+		<header className="sticky top-0 z-40 bg-[#f5f6f3]/90 backdrop-blur dark:bg-zinc-950/90 border-b border-zinc-900/[0.06] dark:border-white/[0.06]">
 			<div className="w-full px-3">
 				<div className="flex justify-between items-center h-[52px]">
 					<div className="flex items-center space-x-3">
@@ -258,7 +258,7 @@ const Topbar: NextPage = () => {
 						</div>
 					)}						<Menu as="div" className="relative">
 						<Menu.Button className="relative flex items-center space-x-2 px-2 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
-							{hasNews && <span className="absolute left-1.5 top-1 z-10 h-2.5 w-2.5 rounded-full bg-[#F28C28] ring-2 ring-white dark:ring-zinc-950" aria-label="There’s something new in Crewbase" />}
+							{hasNews && <span className="absolute left-1.5 top-1 z-10 h-2.5 w-2.5 rounded-full bg-[#17925F] ring-2 ring-white dark:ring-zinc-950" aria-label="There’s something new in Crewbase" />}
 							<div className={`h-7 w-7 rounded-full ${getRandomBg(login?.userId)} flex items-center justify-center overflow-hidden`}>
 								<img
 									src={login?.thumbnail}
@@ -377,7 +377,7 @@ const Topbar: NextPage = () => {
 											>
 												<IconSparkles className="mr-2 h-5 w-5 text-zinc-500 dark:text-zinc-400" />
 												<span className="flex-1 text-left text-zinc-700 dark:text-zinc-200">What’s new</span>
-												{hasNews && <span className="rounded-full bg-[#F28C28] px-1.5 text-[10px] font-semibold text-zinc-900">New</span>}
+												{hasNews && <span className="rounded-full bg-[#17925F] px-1.5 text-[10px] font-semibold text-zinc-900">New</span>}
 											</button>
 										)}
 									</Menu.Item>

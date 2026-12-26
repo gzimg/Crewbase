@@ -129,7 +129,7 @@ export default function TermsPage() {
       </p>
 
       <h2>12. Disclaimers</h2>
-      <p className="uppercase text-zinc-400">
+      <p className="uppercase text-zinc-600 dark:text-zinc-400">
         Crewbase is provided “as is” and “as available”, without warranties of any kind, whether express or implied, including
         warranties of merchantability, fitness for a particular purpose, non-infringement, or that the service will be accurate,
         secure, uninterrupted or error-free. Activity tracking, rank syncing and other automated features may be wrong or
@@ -137,7 +137,7 @@ export default function TermsPage() {
       </p>
 
       <h2>13. Limitation of liability</h2>
-      <p className="uppercase text-zinc-400">
+      <p className="uppercase text-zinc-600 dark:text-zinc-400">
         To the fullest extent allowed by law, Crewbase and its operator and volunteers won’t be liable for any indirect,
         incidental, special, consequential or punitive damages, or for any loss of data, ranks, game progress, revenue or
         goodwill, arising from your use of Crewbase. Our total liability for any claim relating to Crewbase is limited to fifty

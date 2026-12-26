@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@300..800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap');
 
 /* TipTap WYSIWYG editor */
 .ProseMirror {
@@ -200,10 +200,10 @@ ul[data-type="taskList"] {
   }
 
 /* ---------- Crewbase polish ---------- */
-::selection { background: rgba(242, 140, 40, 0.28); }
+::selection { background: rgba(23, 146, 95, 0.28); }
 
 /* A clear, consistent keyboard focus ring everywhere */
-:focus-visible { outline: 2px solid rgb(var(--group-theme, 214 108 24)); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid rgb(var(--group-theme, 13 122 79)); outline-offset: 2px; border-radius: 6px; }
 button:focus:not(:focus-visible), a:focus:not(:focus-visible) { outline: none; }
 
 /* Slimmer scrollbars that match the theme */
@@ -226,18 +226,33 @@ a, button, [role="button"], input, select, textarea {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* Slightly deeper dark background, so cards stand out */
-html.dark, html.dark body { background-color: #12151b; }
-html:not(.dark), html:not(.dark) body { background-color: #f6f7f9; }
+/* Page backgrounds: cool "chalk" in light mode, deep green-black in dark mode */
+html.dark, html.dark body { background-color: #111310; }
+html:not(.dark), html:not(.dark) body { background-color: #f5f6f3; }
 
 /* ---------- Crewbase redesign (update 52) ---------- */
 /* Checkboxes, radios and switches use the workspace colour instead of the default blue */
-[type='checkbox'], [type='radio'] { color: rgb(var(--group-theme, 214 108 24)); }
-input, select, textarea { accent-color: rgb(var(--group-theme, 214 108 24)); }
-[type='checkbox']:focus, [type='radio']:focus { --tw-ring-color: rgb(var(--group-theme, 214 108 24) / 0.35); }
+[type='checkbox'], [type='radio'] { color: rgb(var(--group-theme, 13 122 79)); }
+input, select, textarea { accent-color: rgb(var(--group-theme, 13 122 79)); }
+[type='checkbox']:focus, [type='radio']:focus { --tw-ring-color: rgb(var(--group-theme, 13 122 79) / 0.35); }
 
-/* Headings a touch tighter, numbers line up */
-h1, h2, h3 { letter-spacing: -0.012em; }
+/* ---------- Crewbase 2026 redesign ---------- */
+/* Page and section headings use the bold display face, tightly set */
+h1, h2 { font-family: var(--font-display); letter-spacing: -0.025em; }
+h1 { font-weight: 750; }
+h3 { letter-spacing: -0.012em; }
+
+/* Main buttons are pills everywhere (the workspace colour, or Crewbase green) */
+button.bg-primary, a.bg-primary, button.bg-firefli, a.bg-firefli,
+button[class*="bg-[#0D7A4F]"], a[class*="bg-[#0D7A4F]"], button[class*="bg-[#17925F]"], a[class*="bg-[#17925F]"] {
+  border-radius: 9999px;
+}
+
+/* Text fields and dropdowns: a little rounder and softer */
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"],
+input[type="url"], input[type="date"], input[type="time"], input[type="datetime-local"], input:not([type]), select, textarea {
+  border-radius: var(--radius-lg);
+}
 
 /* ---------- Page change animation (update 55) ---------- */
 /* Each new page eases in: a quick fade with a small upward settle. */

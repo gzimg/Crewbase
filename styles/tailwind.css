@@ -8,52 +8,67 @@
 @custom-variant dark (.dark &);
 
 /*
-  Crewbase design tokens (update 52 redesign).
-  The whole site uses Tailwind's zinc and gray scales, so we retune them here
-  to Crewbase's own "ink" neutrals: cool slate greys that sit well against
-  the orange brand colour. Every page picks this up without per-page edits.
+  Crewbase design tokens (2026 redesign).
+  Light by default, with roomy rounded shapes and bold headings. The whole site
+  uses Tailwind's zinc and gray scales, so retuning them here restyles every page:
+  a cool "chalk" neutral with a faint green cast, to sit with the green brand colour.
 */
 @theme {
   --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Bricolage Grotesque", "Onest", ui-sans-serif, system-ui, sans-serif;
 
-  --color-zinc-50: #f6f7f9;
-  --color-zinc-100: #eceef2;
-  --color-zinc-200: #dde1e7;
-  --color-zinc-300: #c3c9d2;
-  --color-zinc-400: #8e97a5;
-  --color-zinc-500: #667080;
-  --color-zinc-600: #4b5462;
-  --color-zinc-700: #343a46;
-  --color-zinc-800: #242933;
-  --color-zinc-900: #1a1e26;
-  --color-zinc-950: #11141a;
+  --color-zinc-50: #f5f6f3;
+  --color-zinc-100: #ebede8;
+  --color-zinc-200: #dee1da;
+  --color-zinc-300: #c5c9c0;
+  --color-zinc-400: #8e9489;
+  --color-zinc-500: #676c63;
+  --color-zinc-600: #4b5049;
+  --color-zinc-700: #343832;
+  --color-zinc-800: #232622;
+  --color-zinc-900: #191b18;
+  --color-zinc-950: #101210;
 
-  --color-gray-50: #f6f7f9;
-  --color-gray-100: #eceef2;
-  --color-gray-200: #dde1e7;
-  --color-gray-300: #c3c9d2;
-  --color-gray-400: #8e97a5;
-  --color-gray-500: #667080;
-  --color-gray-600: #4b5462;
-  --color-gray-700: #343a46;
-  --color-gray-800: #242933;
-  --color-gray-900: #1a1e26;
-  --color-gray-950: #11141a;
+  --color-gray-50: #f5f6f3;
+  --color-gray-100: #ebede8;
+  --color-gray-200: #dee1da;
+  --color-gray-300: #c5c9c0;
+  --color-gray-400: #8e9489;
+  --color-gray-500: #676c63;
+  --color-gray-600: #4b5049;
+  --color-gray-700: #343832;
+  --color-gray-800: #232622;
+  --color-gray-900: #191b18;
+  --color-gray-950: #101210;
 
-  --radius-sm: 0.3125rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1.125rem;
+  /* Crewbase green ("on shift"), for marketing pages and the default workspace colour */
+  --color-crew-50: #ecf8f2;
+  --color-crew-100: #d3efe1;
+  --color-crew-200: #a8dfc5;
+  --color-crew-300: #6fc8a1;
+  --color-crew-400: #37ad7c;
+  --color-crew-500: #17925f;
+  --color-crew-600: #0d7a4f;
+  --color-crew-700: #0b6141;
+  --color-crew-800: #0c4d35;
+  --color-crew-900: #0b3f2c;
+  --color-crew-950: #052418;
 
-  --shadow-sm: 0 1px 2px rgb(16 20 27 / 0.06), 0 0 0 1px rgb(16 20 27 / 0.02);
-  --shadow: 0 1px 3px rgb(16 20 27 / 0.08), 0 1px 2px rgb(16 20 27 / 0.04);
-  --shadow-md: 0 4px 10px -2px rgb(16 20 27 / 0.08), 0 2px 4px -2px rgb(16 20 27 / 0.05);
-  --shadow-lg: 0 12px 24px -8px rgb(16 20 27 / 0.14), 0 4px 8px -4px rgb(16 20 27 / 0.06);
-  --shadow-xl: 0 24px 48px -12px rgb(16 20 27 / 0.22), 0 8px 16px -8px rgb(16 20 27 / 0.08);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  --shadow-sm: 0 1px 2px rgb(20 26 18 / 0.05);
+  --shadow: 0 1px 3px rgb(20 26 18 / 0.07), 0 1px 2px rgb(20 26 18 / 0.04);
+  --shadow-md: 0 6px 16px -6px rgb(20 26 18 / 0.10), 0 2px 4px -2px rgb(20 26 18 / 0.05);
+  --shadow-lg: 0 16px 32px -12px rgb(20 26 18 / 0.16), 0 4px 8px -4px rgb(20 26 18 / 0.06);
+  --shadow-xl: 0 28px 56px -16px rgb(20 26 18 / 0.24), 0 8px 16px -8px rgb(20 26 18 / 0.08);
 }
 
 @theme inline {
-  --color-firefli: #C25E10; /* Crewbase deep orange (was Firefli purple) */
+  --color-firefli: #0d7a4f; /* Crewbase green (was orange, and Firefli purple before that) */
   --color-primary: rgb(var(--group-theme));
 }

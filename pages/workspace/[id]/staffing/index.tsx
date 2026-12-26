@@ -61,7 +61,7 @@ const StaffingOverview: pageWithLayout = () => {
                     return (
                       <div key={h.id}>
                         <div className="flex justify-between text-sm"><span className="font-medium text-zinc-900 dark:text-white">{h.roleName}</span><span className={`tabular-nums ${h.belowMinimum ? "font-semibold text-red-600 dark:text-red-400" : "text-zinc-500"}`}>{h.current} / {h.target}</span></div>
-                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700"><div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: h.belowMinimum ? "#EF4444" : h.gap > 0 ? "#F28C28" : "#10B981" }} /></div>
+                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700"><div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: h.belowMinimum ? "#EF4444" : h.gap > 0 ? "#17925F" : "#10B981" }} /></div>
                         {h.gap > 0 && <p className="mt-0.5 text-xs text-zinc-500">{h.gap} more needed{h.belowMinimum ? " · below the minimum" : ""}</p>}
                       </div>
                     );

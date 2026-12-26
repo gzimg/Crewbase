@@ -35,7 +35,7 @@ const Button: FC<Props> = ({
         `ml-auto inline-flex items-center justify-center gap-2 font-medium ${
           compact ? "h-9 px-3.5" : "h-10 px-5"
         } rounded-lg text-sm text-white shadow-sm ring-1 ring-inset ring-black/10 ${
-          workspace ? "bg-primary hover:brightness-110" : "bg-[#D66C18] hover:bg-[#c05f12]"
+          workspace ? "bg-primary hover:brightness-110" : "bg-[#0D7A4F] hover:bg-[#c05f12]"
         } disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`,
         classoverride
       )}

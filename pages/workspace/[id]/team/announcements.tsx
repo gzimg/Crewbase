@@ -40,7 +40,7 @@ const Announcements: pageWithLayout = () => {
         {sorted.map((a) => {
           const read = (a.readBy || []).includes(t.me.id);
           return (
-            <Card key={a.id} className={a.pinned ? "border-[color:var(--group-theme,#F28C28)]" : ""}>
+            <Card key={a.id} className={a.pinned ? "border-[color:var(--group-theme,#17925F)]" : ""}>
               <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 {a.pinned && <span className="rounded bg-amber-100 px-1.5 py-0.5 font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Pinned</span>}
                 {a.important && <span className="rounded bg-red-100 px-1.5 py-0.5 font-medium text-red-800 dark:bg-red-900/40 dark:text-red-200">Important</span>}

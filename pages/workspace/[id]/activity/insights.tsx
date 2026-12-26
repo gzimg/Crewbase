@@ -49,7 +49,7 @@ const Insights: pageWithLayout = () => {
               {[3, 2, 1, 0].map((i) => (
                 <div key={i} className="flex flex-1 flex-col items-center gap-2">
                   <span className="text-xs tabular-nums text-zinc-500">{fmt(data.totals[i])}</span>
-                  <div className="w-full rounded-t-lg" style={{ height: `${Math.max(4, (data.totals[i] / max) * 110)}px`, backgroundColor: i === 0 ? "#F28C28" : "#A1A1AA" }} />
+                  <div className="w-full rounded-t-lg" style={{ height: `${Math.max(4, (data.totals[i] / max) * 110)}px`, backgroundColor: i === 0 ? "#17925F" : "#A1A1AA" }} />
                   <span className="text-xs text-zinc-500">{i === 0 ? "This week" : i === 1 ? "Last week" : `${i} weeks ago`}</span>
                 </div>
               ))}

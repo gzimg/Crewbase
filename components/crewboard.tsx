@@ -66,7 +66,7 @@ export default function CrewBoard() {
               {week.map((h, i) => (
                 <div key={i} className="flex h-full flex-1 flex-col justify-end">
                   <div
-                    className={`w-full rounded-[3px] ${i === 5 ? "bg-[#D66C18]" : "bg-zinc-700"}`}
+                    className={`w-full rounded-[3px] ${i === 5 ? "bg-[#0D7A4F]" : "bg-zinc-700"}`}
                     style={{ height: `${h}%` }}
                   />
                 </div>

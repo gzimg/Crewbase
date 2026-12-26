@@ -27,7 +27,7 @@ const Color: FC<props> = ({ triggerToast, isSidebarExpanded }) => {
   const [selectedColor, setSelectedColor] = useState<string>(
     workspace?.groupTheme || ""
   );
-  const [customColor, setCustomColor] = useState<string>("#d66c18");
+  const [customColor, setCustomColor] = useState<string>("#0d7a4f");
   const [colorPickerTimeout, setColorPickerTimeout] = useState<NodeJS.Timeout | null>(null);
   const isFirefliApp = true;
 
@@ -243,7 +243,7 @@ function getRGBFromTailwindColor(tw: any): string {
   const colorName = tw.replace("bg-", "");
 
   if (colorName === "firefli") {
-    return "214, 108, 24";
+    return "13, 122, 79";
   }
 
   if (colorName.startsWith("custom-")) {
@@ -255,7 +255,7 @@ function getRGBFromTailwindColor(tw: any): string {
   }
 
   const colorMap: Record<string, string> = {
-    "firefli": "214, 108, 24",
+    "firefli": "13, 122, 79",
     "blue-500": "59, 130, 246",
     "red-500": "239, 68, 68",
     "red-700": "185, 28, 28",

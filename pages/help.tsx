@@ -23,7 +23,7 @@ const faqs: { section: string; items: Faq[] }[] = [
       { q: "How does activity tracking work?", tags: "hours script game roblox", a: <>A workspace admin downloads the activity script from workspace settings and puts it in ServerScriptService in the group’s game. HTTP requests must be turned on in the game’s settings. When staff play, their time is sent to Crewbase and counted towards their quota.</> },
       { q: "Can I move my account to a new Roblox account?", tags: "transfer move change roblox account alt new account lost", a: <>Yes. Go to <Link href="/account">Your account → Move to a new Roblox account</Link>. You’ll prove you own the new account by adding a short phrase to its Roblox profile, then everything moves over: workspaces, roles, activity, records, Discord link and more. Lost access to your old account? <Link href="/report">Send a report</Link> and Crewbase staff can help.</> },
       { q: "Is there a Discord bot?", tags: "discord bot slash commands", a: <>Yes. See the <Link href="/bot">Discord bot page</Link> to add it to your server and link it to your workspace.</> },
-      { q: "Is there a quick way to get around?", tags: "shortcut keyboard search", a: <>Press <kbd className="rounded border border-zinc-600 px-1">Ctrl</kbd> + <kbd className="rounded border border-zinc-600 px-1">K</kbd> (or <kbd className="rounded border border-zinc-600 px-1">⌘</kbd> + <kbd className="rounded border border-zinc-600 px-1">K</kbd> on a Mac) anywhere in the app to jump to any page or workspace.</> },
+      { q: "Is there a quick way to get around?", tags: "shortcut keyboard search", a: <>Press <kbd className="rounded border border-zinc-300 dark:border-zinc-600 px-1">Ctrl</kbd> + <kbd className="rounded border border-zinc-300 dark:border-zinc-600 px-1">K</kbd> (or <kbd className="rounded border border-zinc-300 dark:border-zinc-600 px-1">⌘</kbd> + <kbd className="rounded border border-zinc-300 dark:border-zinc-600 px-1">K</kbd> on a Mac) anywhere in the app to jump to any page or workspace.</> },
       { q: "Who can see my information?", tags: "privacy visible", a: <>People in your workspace, depending on the roles and permissions its owner sets up, plus a small Crewbase site staff team for support and safety. Read the full <Link href="/privacy">Privacy Policy</Link>.</> },
       { q: "Something’s not working. What do I do?", tags: "bug broken error", a: <>Check the <Link href="/status">status page</Link> first. If everything looks fine there, <Link href="/report">report the problem</Link> with what you were doing when it happened.</> },
     ],
@@ -54,28 +54,28 @@ export default function HelpPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search for an answer…"
-        className="h-12 w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 text-white placeholder:text-zinc-500 focus:border-[#F28C28] focus:outline-none"
+        className="h-12 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 text-zinc-950 dark:text-white placeholder:text-zinc-500 focus:border-[#17925F] focus:outline-none"
       />
       {visible.length === 0 && (
-        <p className="mt-8 text-zinc-400">No answers match that. Try different words, or <Link href="/report" className="underline">ask Crewbase staff</Link>.</p>
+        <p className="mt-8 text-zinc-600 dark:text-zinc-400">No answers match that. Try different words, or <Link href="/report" className="underline">ask Crewbase staff</Link>.</p>
       )}
       {visible.map((s) => (
         <section key={s.section} className="mt-10">
-          <h2 className="text-xs font-medium text-zinc-400">{s.section}</h2>
-          <div className="mt-3 divide-y divide-zinc-700/70 overflow-hidden rounded-2xl border border-zinc-700/70 bg-zinc-800">
+          <h2 className="text-xs font-medium text-zinc-600 dark:text-zinc-400">{s.section}</h2>
+          <div className="mt-3 divide-y divide-zinc-900/10 dark:divide-zinc-700/70 overflow-hidden rounded-2xl border border-zinc-900/10 dark:border-zinc-700/70 bg-white dark:bg-zinc-800">
             {s.items.map((f) => (
               <details key={f.q} className="group px-6 py-4" open={!!q}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-zinc-100">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-zinc-900 dark:text-zinc-100">
                   {f.q}
                   <span className="text-zinc-500 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
                 </summary>
-                <div className="mt-3 leading-relaxed text-zinc-400 [&_a]:text-white [&_a]:underline">{f.a}</div>
+                <div className="mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400 [&_a]:text-white [&_a]:underline">{f.a}</div>
               </details>
             ))}
           </div>
         </section>
       ))}
-      <div className="mt-12 rounded-2xl border border-zinc-700/70 bg-zinc-800 p-6">
+      <div className="mt-12 rounded-2xl border border-zinc-900/10 dark:border-zinc-700/70 bg-white dark:bg-zinc-800 p-6">
         <p className="font-semibold">Still stuck?</p>
         {process.env.NEXT_PUBLIC_DISCORD_INVITE && (
           <a
@@ -87,9 +87,9 @@ export default function HelpPage() {
             Get help on our Discord
           </a>
         )}
-        <p className="mt-3 text-zinc-400">
-          Or <Link href="/report" className="text-white underline">send a report</Link> to Crewbase staff
-          {LEGAL.contactEmail && <> or email <a href={`mailto:${LEGAL.contactEmail}`} className="text-white underline">{LEGAL.contactEmail}</a></>}.
+        <p className="mt-3 text-zinc-600 dark:text-zinc-400">
+          Or <Link href="/report" className="text-zinc-950 dark:text-white underline">send a report</Link> to Crewbase staff
+          {LEGAL.contactEmail && <> or email <a href={`mailto:${LEGAL.contactEmail}`} className="text-zinc-950 dark:text-white underline">{LEGAL.contactEmail}</a></>}.
         </p>
       </div>
     </PublicLayout>

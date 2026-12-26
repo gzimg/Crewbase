@@ -72,7 +72,7 @@ const Departments: pageWithLayout = () => {
       <Head><title>Departments</title></Head>
       <div className="mb-2 flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F28C28]/10"><Ph.Buildings size={24} weight="duotone" color="#F28C28" aria-hidden="true" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#17925F]/10"><Ph.Buildings size={24} weight="duotone" color="#17925F" aria-hidden="true" /></span>
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Departments</h1>
             <p className="text-sm text-zinc-500 dark:text-zinc-400">Give groups of people extra permissions, on top of their role.</p>
@@ -194,7 +194,7 @@ const Departments: pageWithLayout = () => {
                           <li key={key}>
                             <label className="flex cursor-pointer items-center justify-between gap-3 px-3 py-2 text-sm text-zinc-800 dark:text-zinc-200">
                               {label}
-                              <input type="checkbox" role="switch" checked={on} onChange={() => setEditing({ ...editing, permissions: on ? editing.permissions.filter((p) => p !== key) : [...editing.permissions, key] })} className="h-4 w-4 accent-[#F28C28]" />
+                              <input type="checkbox" role="switch" checked={on} onChange={() => setEditing({ ...editing, permissions: on ? editing.permissions.filter((p) => p !== key) : [...editing.permissions, key] })} className="h-4 w-4 accent-[#17925F]" />
                             </label>
                           </li>
                         );

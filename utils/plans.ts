@@ -64,7 +64,7 @@ export const DEFAULT_PLAN_CONFIG: PlanConfig = {
     pro: {
       name: "Pro",
       tagline: "For large communities that run on Crewbase.",
-      color: "#F28C28",
+      color: "#17925F",
       limits: { members: 2000, evidenceFiles: 10000, evidenceFileMb: 25, apiKeys: 20 },
       features: ["discord", "api", "bloxlink", "priority_support", "custom_badges"],
     },

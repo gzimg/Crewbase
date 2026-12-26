@@ -1,35 +1,30 @@
 import Head from "next/head";
 import Link from "next/link";
 import { LEGAL } from "@/utils/legal";
+import PublicNav from "@/components/publicnav";
 
 
 /** Shared layout for the Terms of Service and Privacy Policy pages. */
 export default function LegalLayout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-300 antialiased">
+    <div className="min-h-screen bg-[#f5f6f3] text-zinc-700 antialiased dark:bg-zinc-950 dark:text-zinc-300">
       <Head>
         <title>{`${title} - Crewbase`}</title>
       </Head>
-      <header className="border-b border-white/[0.06]">
-        <nav className="mx-auto flex h-16 max-w-3xl items-center justify-between px-6">
-          <Link href="/" aria-label="Crewbase home">
-            <img src="/wlogo.svg" alt="Crewbase" className="h-6 w-auto" />
-          </Link>
-          <div className="flex gap-5 text-sm">
-            <Link href="/terms" className="text-zinc-400 hover:text-white">Terms</Link>
-            <Link href="/privacy" className="text-zinc-400 hover:text-white">Privacy</Link>
-          </div>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-3xl px-6 py-14">
-        <h1 className="text-4xl font-semibold tracking-[-0.03em] text-white">{title}</h1>
-        <p className="mt-3 text-sm text-zinc-500">Effective {LEGAL.effectiveDate}</p>
-        <div className="legal-body mt-10 space-y-5 text-[15px] leading-relaxed [&_a]:text-white [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mt-12 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-white [&_h3]:mt-6 [&_h3]:font-medium [&_h3]:text-white [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-white [&_ul]:space-y-2">
+      <PublicNav />
+      <main className="mx-auto max-w-3xl px-5 pb-20 pt-10 sm:pt-16">
+        <h1 className="text-5xl font-extrabold leading-[1] tracking-[-0.04em] text-zinc-950 dark:text-white">{title}</h1>
+        <p className="mt-4 text-sm text-zinc-500">Effective {LEGAL.effectiveDate}</p>
+        <div className="legal-body mt-10 space-y-5 rounded-[28px] bg-white p-7 text-[15px] leading-relaxed ring-1 ring-zinc-900/5 sm:p-10 dark:bg-zinc-900 dark:ring-white/[0.06] [&_a]:font-medium [&_a]:text-crew-700 [&_a]:underline [&_a]:underline-offset-2 dark:[&_a]:text-crew-300 [&_h2]:mt-12 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-zinc-950 dark:[&_h2]:text-white [&_h3]:mt-6 [&_h3]:font-semibold [&_h3]:text-zinc-900 dark:[&_h3]:text-white [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_strong]:text-zinc-900 dark:[&_strong]:text-white [&_ul]:space-y-2">
           {children}
         </div>
+        <div className="mt-6 flex gap-2 text-sm">
+          <Link href="/terms" className="rounded-full border border-zinc-900/10 px-4 py-2 font-medium text-zinc-700 hover:bg-white dark:border-white/10 dark:text-zinc-300 dark:hover:bg-zinc-900">Terms of Service</Link>
+          <Link href="/privacy" className="rounded-full border border-zinc-900/10 px-4 py-2 font-medium text-zinc-700 hover:bg-white dark:border-white/10 dark:text-zinc-300 dark:hover:bg-zinc-900">Privacy Policy</Link>
+        </div>
       </main>
-      <footer className="border-t border-white/[0.06]">
-        <p className="mx-auto max-w-3xl px-6 py-8 text-xs text-zinc-500">
+      <footer className="border-t border-zinc-900/10 dark:border-white/[0.06]">
+        <p className="mx-auto max-w-6xl px-5 py-8 text-xs text-zinc-500">
           Crewbase is an independent hobby project. It is not affiliated with, endorsed by or sponsored by Roblox Corporation
           or Discord Inc. See our <Link href="/credits" className="underline">credits</Link>.
         </p>

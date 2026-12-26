@@ -36,19 +36,19 @@ const OPEN_SOURCE: Credit[] = [
 function Section({ title, intro, items }: { title: string; intro?: React.ReactNode; items: Credit[] }) {
   return (
     <section className="mt-12 first:mt-0">
-      <h2 className="text-xl font-semibold text-white">{title}</h2>
-      {intro && <p className="mt-2 max-w-2xl text-zinc-400">{intro}</p>}
-      <ul className="mt-4 divide-y divide-zinc-800 overflow-hidden rounded-xl border border-zinc-800">
+      <h2 className="text-xl font-semibold text-zinc-950 dark:text-white">{title}</h2>
+      {intro && <p className="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">{intro}</p>}
+      <ul className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
         {items.map((c) => (
           <li key={c.name} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:gap-6">
-            <span className="w-48 shrink-0 font-medium text-white">
+            <span className="w-48 shrink-0 font-medium text-zinc-950 dark:text-white">
               {c.href ? (
                 <a href={c.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">{c.name}</a>
               ) : (
                 c.name
               )}
             </span>
-            <span className="text-zinc-400">{c.what}</span>
+            <span className="text-zinc-600 dark:text-zinc-400">{c.what}</span>
           </li>
         ))}
       </ul>
@@ -65,9 +65,9 @@ export default function CreditsPage() {
         intro={
           <>
             Crewbase continues the work of these open-source projects. Like them, it’s licensed under the{" "}
-            <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">GNU GPL-3.0</a>, and
+            <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener noreferrer" className="text-zinc-950 dark:text-white underline underline-offset-4">GNU GPL-3.0</a>, and
             our{" "}
-            <a href={LEGAL.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">source code</a> is public.
+            <a href={LEGAL.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-zinc-950 dark:text-white underline underline-offset-4">source code</a> is public.
           </>
         }
         items={BUILT_ON}

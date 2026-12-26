@@ -478,7 +478,7 @@ const Sidebar: NextPage = () => {
       <aside
         className={clsx(
           "h-full flex flex-col pointer-events-auto",
-          "bg-white dark:bg-zinc-950 border-r border-zinc-200/80 dark:border-zinc-800/80",
+          "bg-[#f5f6f3] dark:bg-zinc-950 border-r border-zinc-900/[0.06] dark:border-white/[0.06]",
           "w-[60px] min-w-[60px]",
         )}
       >
@@ -504,15 +504,14 @@ const Sidebar: NextPage = () => {
                           }
                         }}
                         className={clsx(
-                          "relative rounded-lg flex items-center justify-center w-10 h-10",
+                          "relative rounded-full flex items-center justify-center w-10 h-10",
                           isActive
-                            ? "bg-primary/10 text-primary"
-                            : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/80",
+                            ? "bg-primary text-white shadow-[0_6px_14px_-6px_rgb(var(--group-theme)/0.8)]"
+                            : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-800/80",
                         )}
                         aria-label={section.name}
                         aria-current={isActive ? "page" : undefined}
                       >
-                        {isActive && <span aria-hidden className="absolute -left-[10px] top-2 bottom-2 w-[3px] rounded-r-full bg-primary" />}
                         {isHugeIcon ? (
                           <HugeiconsIcon icon={section.icon as IconSvgElement} className="w-5 h-5" strokeWidth={1.5} />
                         ) : (
@@ -553,10 +552,10 @@ const Sidebar: NextPage = () => {
                     }
                   }}
                   className={clsx(
-                    "rounded-lg flex items-center justify-center w-10 h-10",
+                    "rounded-full flex items-center justify-center w-10 h-10",
                     isSettingsActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800/80",
+                      ? "bg-primary text-white shadow-[0_6px_14px_-6px_rgb(var(--group-theme)/0.8)]"
+                      : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-white dark:hover:bg-zinc-800/80",
                   )}
                 >
                   <HugeiconsIcon icon={Settings01Icon} className="w-5 h-5" strokeWidth={1.5} />

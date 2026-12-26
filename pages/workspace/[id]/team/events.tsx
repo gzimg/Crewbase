@@ -3,7 +3,7 @@ import workspace from "@/layouts/workspace";
 import { pageWithLayout } from "@/layoutTypes";
 import { TeamShell, useTeam, Card, Empty, inputClass, btn, btnPrimary } from "@/components/team/teamkit";
 
-const COLORS = ["#F28C28", "#3B82F6", "#10B981", "#A855F7", "#EF4444", "#EAB308"];
+const COLORS = ["#17925F", "#3B82F6", "#10B981", "#A855F7", "#EF4444", "#EAB308"];
 
 function toLocalInput(d: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");

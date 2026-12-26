@@ -67,7 +67,7 @@ const Candidates: pageWithLayout = () => {
                 {list.map((x) => {
                   const yes = (x.scorecards || []).filter((s: any) => s.recommendation.includes("yes")).length;
                   return (
-                    <button key={x.id} onClick={() => setSelected(x.id)} className={`w-full rounded-xl border bg-white p-2.5 text-left text-sm dark:bg-zinc-800 ${selected === x.id ? "border-[#F28C28]" : "border-zinc-200 dark:border-zinc-700"}`}>
+                    <button key={x.id} onClick={() => setSelected(x.id)} className={`w-full rounded-xl border bg-white p-2.5 text-left text-sm dark:bg-zinc-800 ${selected === x.id ? "border-[#17925F]" : "border-zinc-200 dark:border-zinc-700"}`}>
                       <p className="font-medium text-zinc-900 dark:text-white">{x.username}</p>
                       <p className="truncate text-xs text-zinc-500">{x.positionTitle || "No position"}</p>
                       {(x.scorecards || []).length > 0 && <p className="mt-1 text-xs text-zinc-500">👍 {yes}/{x.scorecards.length} scorecards</p>}

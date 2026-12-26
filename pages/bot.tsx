@@ -20,25 +20,25 @@ export default function BotPage() {
             Add to Discord
           </a>
         ) : (
-          <p className="text-zinc-400">{info ? "The bot isn’t available yet. Check back soon." : "Loading…"}</p>
+          <p className="text-zinc-600 dark:text-zinc-400">{info ? "The bot isn’t available yet. Check back soon." : "Loading…"}</p>
         )}
-        <Link href="/help" className="font-medium text-white underline underline-offset-4">Need help?</Link>
+        <Link href="/help" className="font-medium text-zinc-950 dark:text-white underline underline-offset-4">Need help?</Link>
       </div>
 
-      <h2 className="mt-12 text-xl font-semibold text-white">Setting it up</h2>
-      <ol className="mt-4 list-decimal space-y-3 pl-5 text-zinc-400 marker:text-zinc-500">
-        <li><span className="text-white">Add the bot</span> to your server with the button above.</li>
-        <li><span className="text-white">Get a link code</span> in your Crewbase workspace under <strong className="text-white">Team → Settings</strong> (workspace managers).</li>
-        <li><span className="text-white">Run /link</span> in your server and paste the code. You need the Manage Server permission.</li>
-        <li><span className="text-white">Staff add their Discord ID</span> to their Crewbase workspace profile, so the bot knows who they are.</li>
+      <h2 className="mt-12 text-xl font-semibold text-zinc-950 dark:text-white">Setting it up</h2>
+      <ol className="mt-4 list-decimal space-y-3 pl-5 text-zinc-600 dark:text-zinc-400 marker:text-zinc-500">
+        <li><span className="text-zinc-950 dark:text-white">Add the bot</span> to your server with the button above.</li>
+        <li><span className="text-zinc-950 dark:text-white">Get a link code</span> in your Crewbase workspace under <strong className="text-zinc-950 dark:text-white">Team → Settings</strong> (workspace managers).</li>
+        <li><span className="text-zinc-950 dark:text-white">Run /link</span> in your server and paste the code. You need the Manage Server permission.</li>
+        <li><span className="text-zinc-950 dark:text-white">Staff add their Discord ID</span> to their Crewbase workspace profile, so the bot knows who they are.</li>
       </ol>
 
-      <h2 className="mt-12 text-xl font-semibold text-white">Commands</h2>
-      <dl className="mt-4 divide-y divide-zinc-800 overflow-hidden rounded-xl border border-zinc-800">
+      <h2 className="mt-12 text-xl font-semibold text-zinc-950 dark:text-white">Commands</h2>
+      <dl className="mt-4 divide-y divide-zinc-200 dark:divide-zinc-800 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-800">
         {(info?.commands || []).map((c) => (
           <div key={c.name} className="flex flex-col gap-1 px-5 py-3 sm:flex-row sm:gap-6">
-            <dt className="w-32 shrink-0 font-mono text-white">/{c.name}</dt>
-            <dd className="text-zinc-400">{c.description}</dd>
+            <dt className="w-32 shrink-0 font-mono text-zinc-950 dark:text-white">/{c.name}</dt>
+            <dd className="text-zinc-600 dark:text-zinc-400">{c.description}</dd>
           </div>
         ))}
       </dl>

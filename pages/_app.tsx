@@ -68,14 +68,6 @@ function ThemeHandler() {
     document.documentElement.classList.add(theme as string);
   }, [theme]);
 
-  useEffect(() => {
-    const stored = localStorage.getItem("theme");
-    if (stored) return; // user has an explicit preference, don't override
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = (e: MediaQueryListEvent) => setTheme(e.matches ? "dark" : "light");
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, [setTheme]);
 
   return null;
 }
@@ -84,7 +76,7 @@ function ColorThemeHandler() {
   const [workspace] = useRecoilState(workspacestate);
 
   useEffect(() => {
-    const defaultColor = "214, 108, 24";
+    const defaultColor = "13, 122, 79";
 
     if (
       workspace &&
@@ -102,7 +94,7 @@ function ColorThemeHandler() {
 }
 
 function getRGBFromTailwindColor(tw: any): string {
-  const fallback = "214, 108, 24"; // firefli blue
+  const fallback = "13, 122, 79"; // firefli blue
 
   if (!tw || typeof tw !== "string") {
     if (tw !== null && tw !== undefined) {
@@ -114,11 +106,11 @@ function getRGBFromTailwindColor(tw: any): string {
   const colorName = tw.replace("bg-", "");
 
   if (colorName === "firefli") {
-    return "214, 108, 24";
+    return "13, 122, 79";
   }
 
   const colorMap: Record<string, string> = {
-    "firefli": "214, 108, 24",
+    "firefli": "13, 122, 79",
     "blue-500": "59, 130, 246",
     "red-500": "239, 68, 68",
     "red-700": "185, 28, 28",

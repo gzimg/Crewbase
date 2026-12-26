@@ -49,7 +49,7 @@ export default function AccountTransfer() {
     <ol className="mb-5 flex flex-wrap items-center gap-2 text-xs" aria-label="Progress">
       {["Choose account", "Prove it’s yours", "Confirm"].map((label, i) => (
         <li key={label} className="flex items-center gap-2">
-          <span className={`flex h-6 w-6 items-center justify-center rounded-full font-semibold ${step > i + 1 ? "bg-emerald-500 text-white" : step === i + 1 ? "bg-[#F28C28] text-zinc-900" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-700"}`}>{step > i + 1 ? "✓" : i + 1}</span>
+          <span className={`flex h-6 w-6 items-center justify-center rounded-full font-semibold ${step > i + 1 ? "bg-emerald-500 text-white" : step === i + 1 ? "bg-[#17925F] text-zinc-900" : "bg-zinc-200 text-zinc-500 dark:bg-zinc-700"}`}>{step > i + 1 ? "✓" : i + 1}</span>
           <span className={step === i + 1 ? "font-medium text-zinc-900 dark:text-white" : "text-zinc-500"}>{label}</span>
           {i < 2 && <ArrowRight size={12} className="text-zinc-400" aria-hidden="true" />}
         </li>
