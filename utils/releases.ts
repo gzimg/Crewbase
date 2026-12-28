@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-28-new-wall",
+    at: "2026-12-22T00:53:04.000Z",
+    tag: "improved",
+    title: "A rebuilt wall",
+    body: "The wall has been rebuilt from scratch for Crewbase. It now loads 20 posts at a time with a Show older posts button, instead of every post ever written, so it opens quickly however long your workspace has been going. Photos are shrunk before they upload, stored as files and open full size when you tap them, and you can paste or drag a photo straight into a post. Reactions show who reacted when you hover, posting works with Ctrl or Cmd and Enter, and adding a photo now counts the permissions from all of your roles.",
+  },
+  {
     id: "2026-12-24-new-look",
     at: "2026-12-22T22:28:55.000Z",
     tag: "new",

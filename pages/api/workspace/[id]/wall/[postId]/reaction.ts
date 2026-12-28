@@ -1,101 +1,37 @@
-import type { NextApiRequest, NextApiResponse } from "next";
 import prisma from "@/utils/database";
-import { withPermissionCheck } from "@/utils/permissionsManager";
-import { logAudit } from "@/utils/logs";
+import { sessionRoute, fail, intParam } from "@/lib/sessions/route";
+import { listPosts } from "@/lib/wall/feed";
 
-type Data = {
-  success: boolean;
-  error?: string;
-  reaction?: {
-    emoji: string;
-    reacted: boolean;
-    count: number;
-  };
-};
+/**
+ * React to a post. Rewritten for Crewbase.
+ * POST { emoji } → { success, reactions }
+ * One reaction per person per post: the same emoji again takes it away, a
+ * different one swaps it. Needs React on wall.
+ */
+const EMOJI = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator})/u;
 
-export default withPermissionCheck(handler, "react_wall");
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      if (!access.isAdmin && !access.permissions.has("react_wall")) fail(403, "You can't react on the wall");
+      const postId = intParam(req.query.postId, "post", 1, 2147483647);
+      const emoji = typeof req.body?.emoji === "string" ? req.body.emoji.trim() : "";
+      if (!emoji || emoji.length > 16 || !EMOJI.test(emoji)) fail(400, "Pick an emoji");
 
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ success: false, error: "Method not allowed" });
-  }
+      const post = await prisma.wallPost.findFirst({ where: { id: postId, workspaceGroupId: BigInt(workspaceId) }, select: { id: true } });
+      if (!post) fail(404, "Post not found");
 
-  const workspaceGroupId = Number(req.query.id);
-  const postId = Number(req.query.postId);
-  const userId = req.session.userid;
-  const emojiRaw = req.body?.emoji;
-  const emoji = typeof emojiRaw === "string" ? emojiRaw.trim() : "";
-
-  if (!Number.isFinite(workspaceGroupId) || !Number.isFinite(postId) || !userId) {
-    return res.status(400).json({ success: false, error: "Invalid request" });
-  }
-
-  if (!emoji || emoji.length > 6) {
-    return res.status(400).json({ success: false, error: "Invalid emoji" });
-  }
-
-  const post = await prisma.wallPost.findUnique({
-    where: { id: postId },
-    select: { id: true, workspaceGroupId: true },
-  });
-
-  if (!post || Number(post.workspaceGroupId) !== workspaceGroupId) {
-    return res.status(404).json({ success: false, error: "Post not found" });
-  }
-
-  const existingReaction = await prisma.wallPostReaction.findUnique({
-    where: {
-      wallPostId_userId: {
-        wallPostId: postId,
-        userId: BigInt(userId),
-      },
-    },
-    select: { id: true, emoji: true },
-  });
-
-  let reacted = true;
-
-  if (existingReaction) {
-    if (existingReaction.emoji === emoji) {
-      await prisma.wallPostReaction.delete({
-        where: { id: existingReaction.id },
+      const existing = await prisma.wallPostReaction.findUnique({
+        where: { wallPostId_userId: { wallPostId: postId, userId } },
+        select: { id: true, emoji: true },
       });
-      reacted = false;
-    } else {
-      await prisma.wallPostReaction.update({
-        where: { id: existingReaction.id },
-        data: { emoji },
-      });
-    }
-  } else {
-    await prisma.wallPostReaction.create({
-      data: {
-        wallPostId: postId,
-        userId: BigInt(userId),
-        emoji,
-      },
-    });
-  }
+      if (existing && existing.emoji === emoji) await prisma.wallPostReaction.delete({ where: { id: existing.id } });
+      else if (existing) await prisma.wallPostReaction.update({ where: { id: existing.id }, data: { emoji } });
+      else await prisma.wallPostReaction.create({ data: { wallPostId: postId, userId, emoji } });
 
-  const count = await prisma.wallPostReaction.count({
-    where: {
-      wallPostId: postId,
-      emoji,
+      const { posts } = await listPosts(workspaceId, userId, { ids: [postId] });
+      return res.status(200).json({ success: true, reactions: posts[0]?.reactions ?? [] });
     },
-  });
-
-  logAudit(workspaceGroupId, Number(userId), "wall.post.react", `wallpost:${postId}`, {
-    postId,
-    emoji,
-    action: reacted ? "added" : "removed",
-  }).catch(() => {});
-
-  return res.status(200).json({
-    success: true,
-    reaction: {
-      emoji,
-      reacted,
-      count,
-    },
-  });
-}
+  },
+  { rateLimit: { max: 60, windowMs: 60_000 } }
+);
