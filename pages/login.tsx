@@ -11,7 +11,7 @@ import axios from "axios";
 import Input from "@/components/input";
 import Link from "next/link";
 import DiscordLoginButton from "@/components/discordlogin";
-import CrewBoard from "@/components/crewboard";
+import BlockField from "@/components/blockfield";
 import { preloadWorkspace, workspaceHome, workspaceIdFromPath } from "@/lib/workspacePreload";
 import ThemeToggle from "@/components/ThemeToggle";
 import { Dialog } from "@headlessui/react";
@@ -49,6 +49,10 @@ const Login: NextPage = () => {
 
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
+  // The landing page's "Create an account" link opens the sign-up tab
+  useEffect(() => {
+    if (router.isReady && router.query.mode === "signup" && !oauthOnly) setMode("signup");
+  }, [router.isReady, router.query.mode, oauthOnly]);
   const [signupStep, setSignupStep] = useState<0 | 1 | 2>(0);
   const [verificationCode, setVerificationCode] = useState("");
   const [verificationError, setVerificationError] = useState<string | null>(
@@ -350,14 +354,15 @@ const Login: NextPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="min-h-screen bg-[#f5f6f3] dark:bg-[#0c0f0d] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
       <div className="relative flex min-h-screen flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Crewbase home">
-            <img src="/logo.svg" alt="Crewbase" className="h-7 w-auto dark:hidden" />
-            <img src="/wlogo.svg" alt="Crewbase" className="hidden h-7 w-auto dark:block" />
+          <Link href="/" aria-label="Crewbase home" className="flex items-center gap-2.5 text-zinc-950 dark:text-white">
+            <img src="/crewbase-mark.svg" alt="" className="h-8 w-8 dark:hidden" />
+            <img src="/crewbase-mark-white.svg" alt="" className="hidden h-8 w-8 dark:block" />
+            <span className="font-display text-xl font-extrabold tracking-tight">Crewbase</span>
           </Link>
-          <ThemeToggle />
+          <ThemeToggle round />
         </div>
         <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-10">
             <div className="w-full">
@@ -464,10 +469,10 @@ const Login: NextPage = () => {
                               <div className="text-center">
                                 <div className="relative">
                                   <div className="absolute inset-0 flex items-center">
-                                    <span className="w-full border-t border-zinc-300 dark:border-zinc-600" />
+                                    <span className="w-full border-t border-zinc-900/10 dark:border-white/10" />
                                   </div>
                                   <div className="relative flex justify-center text-xs uppercase">
-                                    <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+                                    <span className="bg-[#f5f6f3] px-3 text-zinc-500 dark:bg-[#0c0f0d] dark:text-zinc-400">
                                       Or
                                     </span>
                                   </div>
@@ -481,12 +486,12 @@ const Login: NextPage = () => {
                                     (window.location.href = "/api/auth/roblox/start")
                                   }
                                   disabled={loading}
-                                  className="w-full flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                  className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-crew-500 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-crew-600 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <img
                                     src="/roblox.svg"
                                     alt="Roblox"
-                                    className="mr-2 h-5 w-5 invert dark:invert-0"
+                                    className="h-[18px] w-[18px] brightness-0 invert"
                                   />
                                   Continue with Roblox
                                 </button>
@@ -509,12 +514,12 @@ const Login: NextPage = () => {
                           (window.location.href = "/api/auth/roblox/start")
                         }
                         disabled={loading}
-                        className="w-full flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                        className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-crew-500 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-crew-600 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <img
                           src="/roblox.svg"
                           alt="Roblox"
-                          className="mr-2 h-5 w-5 invert dark:invert-0"
+                          className="h-[18px] w-[18px] brightness-0 invert"
                         />
                         Continue with Roblox
                       </button>
@@ -590,10 +595,10 @@ const Login: NextPage = () => {
                             <div className="mt-4">
                               <div className="relative">
                                 <div className="absolute inset-0 flex items-center">
-                                  <span className="w-full border-t border-zinc-300 dark:border-zinc-600" />
+                                  <span className="w-full border-t border-zinc-900/10 dark:border-white/10" />
                                 </div>
                                 <div className="relative flex justify-center text-xs uppercase">
-                                  <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+                                  <span className="bg-[#f5f6f3] px-3 text-zinc-500 dark:bg-[#0c0f0d] dark:text-zinc-400">
                                     Or
                                   </span>
                                 </div>
@@ -608,12 +613,12 @@ const Login: NextPage = () => {
                                 (window.location.href = "/api/auth/roblox/start")
                               }
                               disabled={loading}
-                              className="w-full flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                              className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-crew-500 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-crew-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <img
                                 src="/roblox.svg"
                                 alt="Roblox"
-                                className="mr-2 h-5 w-5 invert dark:invert-0"
+                                className="h-[18px] w-[18px] brightness-0 invert"
                               />
                               Sign up with Roblox
                             </button>
@@ -712,10 +717,10 @@ const Login: NextPage = () => {
                               <div className="mt-4">
                                 <div className="relative">
                                   <div className="absolute inset-0 flex items-center">
-                                    <span className="w-full border-t border-zinc-300 dark:border-zinc-600" />
+                                    <span className="w-full border-t border-zinc-900/10 dark:border-white/10" />
                                   </div>
                                   <div className="relative flex justify-center text-xs uppercase">
-                                    <span className="bg-white px-2 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+                                    <span className="bg-[#f5f6f3] px-3 text-zinc-500 dark:bg-[#0c0f0d] dark:text-zinc-400">
                                       Or
                                     </span>
                                   </div>
@@ -730,12 +735,12 @@ const Login: NextPage = () => {
                                       "/api/auth/roblox/start")
                                   }
                                   disabled={loading}
-                                  className="w-full flex items-center justify-center rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 shadow-sm transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                                  className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-crew-500 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-crew-600 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                   <img
                                     src="/roblox.svg"
                                     alt="Roblox"
-                                    className="mr-2 h-5 w-5"
+                                    className="h-[18px] w-[18px] brightness-0 invert"
                                   />
                                   Sign up with Roblox
                                 </button>
@@ -814,7 +819,12 @@ const Login: NextPage = () => {
           <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-zinc-800 dark:hover:text-zinc-300">Source code</a>
         </p>
       </div>
-      <CrewBoard />
+      {/* The Crewbase block field, as on the landing page */}
+      <div className="relative hidden overflow-hidden lg:block" aria-hidden="true">
+        <BlockField look={theme === "light" ? "light" : "dark"} />
+        <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#f5f6f3] to-transparent dark:from-[#0c0f0d]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#f5f6f3] to-transparent dark:from-[#0c0f0d]" />
+      </div>
     </div>
   );
 };

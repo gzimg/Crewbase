@@ -37,7 +37,7 @@ export default function DatabaseErrorPage() {
           align-items: center;
           padding: 24px;
           font-family: system-ui, sans-serif;
-          background: linear-gradient(to bottom, #18181b, #09090b, #18181b);
+          background: #0c0f0d;
         }
 
         .db-card {

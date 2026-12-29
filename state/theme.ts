@@ -5,8 +5,8 @@ const getInitialTheme = (): "light" | "dark" => {
 		const stored = localStorage.getItem("theme");
 		if (stored === "dark" || stored === "light") return stored;
 	}
-	// Crewbase is light by default; dark mode is one click away and remembered
-	return "light";
+	// Crewbase is dark by default, like the landing page; light is one click away and remembered
+	return "dark";
 };
 
 const __global = globalThis as any;

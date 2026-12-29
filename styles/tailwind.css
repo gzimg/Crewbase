@@ -9,7 +9,7 @@
 
 /*
   Crewbase design tokens (2026 redesign).
-  Light by default, with roomy rounded shapes and bold headings. The whole site
+  Dark by default (green-black, like the landing page), with roomy rounded shapes and bold headings. The whole site
   uses Tailwind's zinc and gray scales, so retuning them here restyles every page:
   a cool "chalk" neutral with a faint green cast, to sit with the green brand colour.
 */
@@ -25,9 +25,9 @@
   --color-zinc-500: #676c63;
   --color-zinc-600: #4b5049;
   --color-zinc-700: #343832;
-  --color-zinc-800: #232622;
-  --color-zinc-900: #191b18;
-  --color-zinc-950: #101210;
+  --color-zinc-800: #1d2420;
+  --color-zinc-900: #141915;
+  --color-zinc-950: #0c0f0d;
 
   --color-gray-50: #f5f6f3;
   --color-gray-100: #ebede8;
@@ -37,9 +37,9 @@
   --color-gray-500: #676c63;
   --color-gray-600: #4b5049;
   --color-gray-700: #343832;
-  --color-gray-800: #232622;
-  --color-gray-900: #191b18;
-  --color-gray-950: #101210;
+  --color-gray-800: #1d2420;
+  --color-gray-900: #141915;
+  --color-gray-950: #0c0f0d;
 
   /* Crewbase green ("on shift"), for marketing pages and the default workspace colour */
   --color-crew-50: #ecf8f2;

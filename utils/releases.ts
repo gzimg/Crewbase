@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-29-new-look",
+    at: "2026-12-22T06:04:35.000Z",
+    tag: "improved",
+    title: "A new landing page and a new look",
+    body: "Crewbase has a brand-new landing page, built around a field of green building blocks where the glowing ones are staff on shift. The rest of the site now matches it: Crewbase is dark by default in deep green-black, with one light/dark switch that works everywhere and remembers your choice. Public pages, sign-in and the error pages share the new style, the Roblox sign-in button is easier to spot, and the full tour of what Crewbase does now has its own Features page.",
+  },
+  {
     id: "2026-12-28-new-wall",
     at: "2026-12-22T00:53:04.000Z",
     tag: "improved",

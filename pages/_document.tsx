@@ -2,7 +2,7 @@ import { Html, Head, Main, NextScript } from "next/document";
 
 export default function Document() {
   return (
-    <Html lang="en" className="light">
+    <Html lang="en" className="dark">
       <Head>
         <meta
           httpEquiv="Content-Security-Policy"
@@ -36,12 +36,12 @@ export default function Document() {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Crewbase" />
-        <meta name="theme-color" content="#f5f6f3" />
-        {/* Apply a saved dark-mode choice before the page draws, so it doesn't flash */}
+        <meta name="theme-color" content="#0c0f0d" />
+        {/* Apply a saved light-mode choice before the page draws, so it doesn't flash */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{if(localStorage.getItem('theme')==='dark'){var d=document.documentElement;d.classList.remove('light');d.classList.add('dark')}}catch(e){}",
+              "try{if(localStorage.getItem('theme')==='light'){var d=document.documentElement;d.classList.remove('dark');d.classList.add('light')}}catch(e){}",
           }}
         />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
