@@ -1,64 +1,59 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma, { SessionType, document } from '@/utils/database';
-import { logAudit } from '@/utils/logs';
-import { sanitizeJSON } from '@/utils/sanitise';
-import { withSessionRoute } from '@/lib/withSession'
-import { withPermissionCheck } from '@/utils/permissionsManager'
+import prisma from "@/utils/database";
+import { sessionRoute, fail, textParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { docsAccess, cleanAudience, plain } from "@/lib/docs/access";
+import { cleanContent, ContentError } from "@/lib/docs/content";
 
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-type Data = {
-	success: boolean
-	error?: string
-	session?: SessionType
-	document?: document
-}
+/**
+ * Create a doc. Rewritten for Crewbase.
+ * POST { name, kind: "written" | "markdown" | "link", content, roles[], departments[], folderId? } → { success, document }
+ * Needs Create docs.
+ */
+export const config = { api: { bodyParser: { sizeLimit: "3mb" } } };
 
-export default withPermissionCheck(handler, 'create_docs');
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      const docs = await docsAccess(access);
+      if (!docs.canCreate) fail(403, "You don't have permission to create docs");
+      const body = req.body || {};
+      const name = textParam(body.name, "Title", 120).trim();
+      if (!name) fail(400, "Give this doc a title");
+      let content;
+      try {
+        content = cleanContent(body.kind, body.content);
+      } catch (e) {
+        if (e instanceof ContentError) fail(400, e.message);
+        throw e;
+      }
+      const audience = await cleanAudience(workspaceId, body.roles, body.departments);
+      let folder: { id: string } | null = null;
+      if (body.folderId) {
+        folder = await prisma.documentContainer.findFirst({ where: { id: String(body.folderId), workspaceGroupId: BigInt(workspaceId) }, select: { id: true } });
+        if (!folder) fail(404, "That folder no longer exists");
+      }
 
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const { name, content, roles, departments } = req.body;
-	if (!name) return res.status(400).json({ success: false, error: 'Document name is required' });
-	const hasRoles = Array.isArray(roles) && roles.length > 0;
-	const hasDepartments = Array.isArray(departments) && departments.length > 0;
-	if (!hasRoles && !hasDepartments) return res.status(400).json({ success: false, error: 'At least one role or department must be selected' });
-	if (content && typeof content === 'object' && (content as any).external) {
-		const url = (content as any).url;
-		if (!url || typeof url !== 'string') return res.status(400).json({ success: false, error: 'External URL required' });
-		if (!url.startsWith('https://')) return res.status(400).json({ success: false, error: 'External URL must use https://' });
-	}
-	const { id } = req.query;
-	if (!id) return res.status(400).json({ success: false, error: 'Missing required fields' });
-	
-	let saveContent = content;
-	if (content && typeof content === 'object' && !(content as any).external) {
-		saveContent = sanitizeJSON(content);
- 	}
-
-	const document = await prisma.document.create({
-		data: {
-			workspaceGroupId: parseInt(id as string),
-			name,
-			ownerId: BigInt(req.session.userid),
-			content: saveContent,
-			roles: {
-				connect: roles ? roles.map((role: string) => ({ id: role })) : []
-			},
-			departments: {
-				connect: departments ? departments.map((department: string) => ({ id: department })) : []
-			}
-		}
-	});
-	try {
-		await logAudit(parseInt(id as string), Number(req.session.userid), 'document.create', `document:${document.id}`, { id: document.id, name, roles, departments });
-	} catch (e) {
-		// ignore
-	}
-
-	res.status(200).json({ success: true, document: JSON.parse(JSON.stringify(document, (key, value) => (typeof value === 'bigint' ? value.toString() : value))) });
-}
+      const document = await prisma.document.create({
+        data: {
+          workspaceGroupId: workspaceId,
+          ownerId: userId,
+          name,
+          content: content as any,
+          roles: { connect: audience.roles.map((r) => ({ id: r.id })) },
+          departments: { connect: audience.departments.map((d) => ({ id: d.id })) },
+          ...(folder ? { containers: { connect: { id: folder.id } } } : {}),
+        },
+        select: { id: true, name: true, createdAt: true, updatedAt: true },
+      });
+      await audit(workspaceId, userId, "document.create", `document:${document.id}`, {
+        id: document.id,
+        name,
+        kind: body.kind,
+        roles: audience.roles.map((r) => r.name),
+        departments: audience.departments.map((d) => d.name),
+      });
+      return res.status(200).json({ success: true, document: plain(document) });
+    },
+  },
+  { rateLimit: { max: 20, windowMs: 60_000, message: "You're creating docs too quickly. Wait a moment and try again." } }
+);

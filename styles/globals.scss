@@ -6,6 +6,12 @@
   min-height: 320px;
   outline: none;
 }
+/* The caret already shows where you're typing, so the writing area skips the focus outline */
+.ProseMirror:focus,
+.ProseMirror:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
   float: left;

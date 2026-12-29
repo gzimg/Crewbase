@@ -1,46 +1,22 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { getConfig, setConfig } from '@/utils/configEngine'
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { withSessionRoute } from '@/lib/withSession'
+import { getConfig, setConfig } from "@/utils/configEngine";
+import { sessionRoute, fail } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
 
-type Data = {
-  success: boolean
-  error?: string
-  value?: any
-}
-
-export default withSessionRoute(handler);
-
-async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse<Data>
-) {
-  const userId = (req as any).session?.userid;
-  if (!userId) {
-    return res.status(401).json({ success: false, error: 'Unauthorized' });
-  }
-
-  if (req.method === 'GET') {
-    const config = await getConfig('guides', parseInt(req.query.id as string));
-    if (!config) {
-      return res.status(404).json({ success: false, error: 'Not found' });
-    }
-    return res.status(200).json({ success: true, value: config });
-  }
-
-  if (req.method === 'PATCH') {
-    return withPermissionCheck(async (req: NextApiRequest, res: NextApiResponse<Data>) => {
-      await setConfig('guides', {
-        enabled: req.body.enabled
-      }, parseInt(req.query.id as string));
-      try {
-        const { logAudit } = await import('@/utils/logs');
-        await logAudit(parseInt(req.query.id as string), (req as any).session?.userid || null, 'settings.update', 'guides', { enabled: req.body.enabled });
-      } catch (e) {}
-      return res.status(200).json({ success: true });
-    }, 'manage_features')(req, res);
-  }
-
-  return res.status(405).json({ success: false, error: 'Method not allowed' });
-}
+/**
+ * Turn the Docs area on or off. Rewritten for Crewbase.
+ * GET → { success, value: { enabled } }
+ * PATCH { enabled: boolean } → { success }   needs Manage features
+ */
+export default sessionRoute({
+  GET: async ({ res, workspaceId }) => {
+    const config = await getConfig("guides", workspaceId);
+    return res.status(200).json({ success: true, value: { enabled: config?.enabled ?? true } });
+  },
+  PATCH: async ({ req, res, workspaceId, userId, access }) => {
+    if (!access.isAdmin && !access.permissions.has("manage_features")) fail(403, "You don't have permission to change features");
+    if (typeof req.body?.enabled !== "boolean") fail(400, "Choose on or off");
+    await setConfig("guides", { enabled: req.body.enabled }, workspaceId);
+    await audit(workspaceId, userId, "settings.update", "guides", { enabled: req.body.enabled });
+    return res.status(200).json({ success: true });
+  },
+});

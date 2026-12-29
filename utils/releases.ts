@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-29-docs-rebuilt",
+    at: "2026-12-22T20:48:11.000Z",
+    tag: "improved",
+    title: "Docs, rebuilt",
+    body: "Docs has been rebuilt from scratch for Crewbase. There's a new editor with checklists, images, links and a toolbar that follows what you're writing, and Ctrl or Cmd and S saves. Docs have folders, search and stars, long docs get an On this page list, and older markdown docs can be switched to the new editor in one click. Sharing is tighter too: folders only list the docs you're allowed to read, the home page widget now respects departments, and roles from other workspaces can no longer be attached to a doc.",
+  },
+  {
     id: "2026-12-29-new-look",
     at: "2026-12-22T06:04:35.000Z",
     tag: "improved",

@@ -1,473 +1,225 @@
 import type { pageWithLayout } from "@/layoutTypes";
-import { loginState, workspacestate } from "@/state";
-import Workspace from "@/layouts/workspace";
-import { useState, useMemo, useEffect } from "react";
-import prisma from "@/utils/database";
-import { useRecoilState } from "recoil";
-import axios from "axios";
-import Button from "@/components/button";
-import { withPermissionCheckSsr } from "@/utils/permissionsManager";
-import { GetServerSideProps } from "next";
+import type { GetServerSideProps } from "next";
+import Head from "next/head";
+import Link from "next/link";
+import { Fragment, useState } from "react";
 import { useRouter } from "next/router";
-import ReactMarkdown from "react-markdown";
-import rehypeSanitize from "rehype-sanitize";
-import {
-  IconArrowLeft,
-  IconTrash,
-  IconClock,
-  IconUser,
-  IconEdit,
-  IconExternalLink,
-  IconAlertTriangle,
-} from "@tabler/icons-react";
-import { Toaster, toast } from "react-hot-toast";
-import clsx from "clsx";
-import { motion } from "framer-motion";
+import axios from "axios";
+import moment from "moment";
+import toast, { Toaster } from "react-hot-toast";
+import { Dialog, Transition } from "@headlessui/react";
+import { IconArrowLeft, IconPencil, IconTrash, IconLink, IconExternalLink, IconFolder, IconUsers, IconClock } from "@tabler/icons-react";
+import Workspace from "@/layouts/workspace";
+import prisma from "@/utils/database";
+import { withPermissionCheckSsr } from "@/utils/permissionsManager";
+import { docsPage } from "@/lib/docs/ssr";
+import { docWhere, folderWhere, plain } from "@/lib/docs/access";
+import { kindOf, linkOf, readingMinutes, type DocKind } from "@/lib/docs/content";
+import DocContent, { outlineOf } from "@/components/docs/render";
 
-const SAFE_TEXT_ALIGNMENTS = new Set(["left", "right", "center", "justify"]);
-
-function escapeHtml(str: string): string {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;");
-}
-function safeHref(href: string): string {
-  try {
-    const url = new URL(href);
-    if (url.protocol === "http:" || url.protocol === "https:") return href;
-  } catch {
-    if (/^\/[^/]/.test(href)) return href;
-  }
-  return "#";
-}
-function marksToHtml(text: string, marks: any[] = []): string {
-  return marks.reduce((acc, mark) => {
-    switch (mark.type) {
-      case "bold": return `<strong>${acc}</strong>`;
-      case "italic": return `<em>${acc}</em>`;
-      case "underline": return `<u>${acc}</u>`;
-      case "code": return `<code>${acc}</code>`;
-      case "strike": return `<s>${acc}</s>`;
-      case "link": {
-        const href = safeHref(mark.attrs?.href || "");
-        // Escape the link so quotes in it can't break out of the attribute
-        return `<a href="${escapeHtml(href)}" rel="noopener noreferrer">${acc}</a>`;
-      }
-      default: return acc;
-    }
-  }, escapeHtml(text));
-}
-function nodeToHtml(node: any): string {
-  if (!node) return "";
-  if (node.type === "text") return marksToHtml(node.text ?? "", node.marks ?? []);
-  const children = (node.content ?? []).map(nodeToHtml).join("");
-  const align = node.attrs?.textAlign;
-  const style = (align && SAFE_TEXT_ALIGNMENTS.has(String(align))) ? ` style="text-align: ${align}"` : "";
-  switch (node.type) {
-    case "doc": return children;
-    case "paragraph": return `<p${style}>${children || "<br>"}</p>`;
-    case "heading": {
-      // Only allow real heading levels, so the level can't be used to inject HTML
-      const l = Math.min(6, Math.max(1, parseInt(String(node.attrs?.level ?? 1), 10) || 1));
-      return `<h${l}${style}>${children}</h${l}>`;
-    }
-    case "bulletList": return `<ul>${children}</ul>`;
-    case "orderedList": return `<ol start="${parseInt(String(node.attrs?.start ?? 1), 10) || 1}">${children}</ol>`;
-    case "listItem": return `<li>${children}</li>`;
-    case "blockquote": return `<blockquote>${children}</blockquote>`;
-    case "codeBlock": return `<pre><code>${children}</code></pre>`;
-    case "image": {
-      const src = escapeHtml(node.attrs?.src ?? "");
-      const alt = escapeHtml(node.attrs?.alt ?? "");
-      const title = node.attrs?.title ? ` title="${escapeHtml(node.attrs.title)}"` : "";
-      const rawWidth = node.attrs?.width;
-      const width = (rawWidth !== undefined && rawWidth !== null && /^\d+(\.\d+)?(%|px|em|rem)?$/.test(String(rawWidth)))
-        ? ` width="${escapeHtml(String(rawWidth))}"`
-        : "";
-      return src ? `<img src="${src}" alt="${alt}"${title}${width} />` : "";
-    }
-    case "hardBreak": return "<br>";
-    case "horizontalRule": return "<hr>";
-    default: return children;
-  }
-}
-function tiptapJsonToHtml(content: any): string {
-  if (!content || typeof content !== "object") return "";
-  return nodeToHtml(content);
-}
-
-const BG_COLORS = [
-  "bg-amber-200",
-  "bg-red-300",
-  "bg-lime-200",
-  "bg-emerald-300",
-  "bg-rose-200",
-  "bg-green-100",
-  "bg-teal-200",
-  "bg-yellow-200",
-  "bg-red-100",
-  "bg-green-300",
-  "bg-lime-300",
-  "bg-emerald-200",
-  "bg-rose-300",
-  "bg-amber-300",
-  "bg-red-200",
-  "bg-green-200",
-];
-
-
-function getRandomBg(userid: string, username?: string) {
-  const key = `${userid ?? ""}:${username ?? ""}`;
-  let hash = 5381;
-  for (let i = 0; i < key.length; i++) {
-    hash = ((hash << 5) - hash) ^ key.charCodeAt(i);
-  }
-  const index = (hash >>> 0) % BG_COLORS.length;
-  return BG_COLORS[index];
-}
+/** One doc. Rewritten for Crewbase. */
 
 type Props = {
-  document: any;
+  doc: {
+    id: string;
+    name: string;
+    kind: DocKind;
+    content: unknown;
+    createdAt: string;
+    updatedAt: string;
+    owner: { userid: string; username: string | null; picture: string | null } | null;
+    roles: { id: string; name: string }[];
+    departments: { id: string; name: string }[];
+    folders: { id: string; name: string }[];
+  };
   canEdit: boolean;
   canDelete: boolean;
+  manages: boolean;
 };
 
-export const getServerSideProps: GetServerSideProps = withPermissionCheckSsr(
-  async (context) => {
-    const { gid } = context.query;
-    if (!gid) return { notFound: true };
-    const user = await prisma.user.findUnique({
-      where: {
-        userid: BigInt(context.req.session.userid),
-      },
-      include: {
-        roles: {
-          where: {
-            workspaceGroupId: parseInt(context.query.id as string),
-          },
-        },
-        workspaceMemberships: {
-          where: {
-            workspaceGroupId: parseInt(context.query.id as string),
-          },
-          include: {
-            departmentMembers: {
-              include: {
-                department: true,
-              },
-            },
-          },
-        },
-      },
-    });
-    const guide = await prisma.document
-      .findUnique({
-        where: {
-          id: gid as string,
-        },
-        include: {
-          owner: {
-            select: {
-              userid: true,
-              username: true,
-              picture: true,
-            },
-          },
-          roles: true,
-          departments: true,
-        },
-      })
-      .catch(() => null);
-    if (!guide) return { notFound: true };
-    const userRoles = user?.roles || [];
-    const membership = user?.workspaceMemberships?.[0];
-    const isAdmin = membership?.isAdmin || false;
-    const userDepartmentIds = (membership?.departmentMembers || []).map((dm: any) => dm.department.id);
-    const isOwner = userRoles.some((r: any) => r.isOwnerRole);
-    const canEdit = isAdmin || userRoles.some((r: any) => r.permissions?.includes("edit_docs"));
-    const canDelete = isAdmin || userRoles.some((r: any) => r.permissions?.includes("delete_docs"));
-    const canManageDocs = canEdit || canDelete || userRoles.some((r: any) => r.permissions?.includes("create_docs"));
-    const hasRoleAccess = guide.roles.some((gr: any) =>
-      userRoles.some((ur: any) => ur.id === gr.id)
-    );
-    const hasDepartmentAccess = userDepartmentIds.length > 0 && guide.departments.some((gd: any) =>
-      userDepartmentIds.includes(gd.id)
-    );
+export const getServerSideProps: GetServerSideProps = withPermissionCheckSsr(async (ctx) => {
+  const who = await docsPage(ctx as any);
+  if (!who) return { notFound: true };
+  const id = String(ctx.query.gid || "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { notFound: true };
+  const row = await prisma.document.findFirst({
+    where: docWhere(who.workspaceId, who.docs, { id }),
+    select: {
+      id: true,
+      name: true,
+      content: true,
+      createdAt: true,
+      updatedAt: true,
+      owner: { select: { userid: true, username: true, picture: true } },
+      roles: { select: { id: true, name: true } },
+      departments: { select: { id: true, name: true } },
+      containers: { where: folderWhere(who.workspaceId, who.docs), select: { id: true, name: true } },
+    },
+  });
+  if (!row) return { notFound: true };
+  const { containers, ...rest } = row;
+  return {
+    props: {
+      doc: plain({ ...rest, kind: kindOf(row.content), folders: containers }),
+      canEdit: who.docs.canEdit,
+      canDelete: who.docs.canDelete,
+      manages: who.docs.manages,
+    },
+  };
+});
 
-    if (!isOwner && !canManageDocs && !hasRoleAccess && !hasDepartmentAccess) return { notFound: true };
-
-    return {
-      props: {
-        document: JSON.parse(
-          JSON.stringify(guide, (key, value) =>
-            typeof value === "bigint" ? value.toString() : value
-          )
-        ),
-        canEdit,
-        canDelete,
-      },
-    };
-  }
-);
-
-const Settings: pageWithLayout<Props> = ({ document, canEdit, canDelete }) => {
-  const [login, setLogin] = useRecoilState(loginState);
-  const [workspace, setWorkspace] = useRecoilState(workspacestate);
+const DocPage: pageWithLayout<Props> = ({ doc, canEdit, canDelete, manages }) => {
   const router = useRouter();
-  const [wallMessage, setWallMessage] = useState("");
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showExternalLinkModal, setShowExternalLinkModal] = useState(false);
-  const [pendingUrl, setPendingUrl] = useState<string | null>(null);
-  const friendlyDate = `${new Date(
-    document.createdAt
-  ).toLocaleDateString()} at ${new Date(
-    document.createdAt
-  ).toLocaleTimeString()}`;
+  const ws = router.query.id as string;
+  const [confirm, setConfirm] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const url = linkOf(doc.content);
+  const outline = doc.kind === "written" ? outlineOf(doc.content) : [];
+  const host = url ? (() => { try { return new URL(url).host; } catch { return url; } })() : "";
 
-  const output = useMemo(() => {
+  const copyLink = async () => {
     try {
-      if (typeof document.content === "string") {
-        return { type: "markdown", content: document.content };
-      }
-      if (document.content && (document.content as any).external) {
-        return { type: "external", content: document.content };
-      }
-      const html = tiptapJsonToHtml(document.content);
-      return { type: "html", content: html };
-    } catch (e) {
-      return { type: "markdown", content: String(document.content) };
+      await navigator.clipboard.writeText(window.location.href.split("#")[0]);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Couldn't copy the link");
     }
-  }, [document.content]);
-
-  useEffect(() => {
+  };
+  const remove = async () => {
+    setLeaving(true);
     try {
-      if (output?.type === "external") {
-        const target = `/workspace/${workspace.groupId}/docs`;
-        if (router.asPath !== target) {
-          router.replace(target);
-        }
-      }
-    } catch (e) {
-      // smyw
+      await axios.post(`/api/workspace/${ws}/guides/${doc.id}/delete`);
+      toast.success("Doc deleted");
+      router.push(`/workspace/${ws}/docs`);
+    } catch (e: any) {
+      setLeaving(false);
+      setConfirm(false);
+      toast.error(e?.response?.data?.error || "Couldn't delete this doc");
     }
-  }, [output, router, workspace.groupId]);
-
-  const deleteDoc = async () => {
-    await axios.post(
-      `/api/workspace/${workspace.groupId}/guides/${document.id}/delete`,
-      {},
-      {}
-    );
-    toast.success("Deleted");
-    router.push(`/workspace/${workspace.groupId}/docs`);
   };
 
-  const confirmDelete = async () => {
-    await deleteDoc();
-    setShowDeleteModal(false);
-  };
-
-  const handleExternalLink = (url: string) => {
-    setPendingUrl(url);
-    setShowExternalLinkModal(true);
-  };
-
-  const proceedWithLink = () => {
-    if (pendingUrl) {
-      window.open(pendingUrl, "_blank");
-    }
-    setShowExternalLinkModal(false);
-    setPendingUrl(null);
-  };
-
-  const cancelLink = () => {
-    setShowExternalLinkModal(false);
-    setPendingUrl(null);
-  };
+  const edited = moment(doc.updatedAt).diff(moment(doc.createdAt), "minutes") > 1;
 
   return (
-    <div className="pagePadding">
+    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
+      <Head>
+        <title>{`${doc.name} - Docs`}</title>
+      </Head>
       <Toaster position="bottom-center" />
-      <div className="w-full">
-        <div className="mb-8">
-          <div className="flex items-center gap-4 mb-6">
-            <button
-              onClick={() =>
-                router.push(`/workspace/${workspace.groupId}/docs`)
-              }
-              className="p-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg transition-colors"
-            >
-              <IconArrowLeft className="w-5 h-5 text-zinc-500" />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href={`/workspace/${ws}/docs`} className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-white">
+          <IconArrowLeft className="h-4 w-4" />
+          All docs
+        </Link>
+        <div className="flex items-center gap-1.5">
+          <button onClick={copyLink} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800">
+            <IconLink className="h-4 w-4" />
+            <span className="hidden sm:inline">Copy link</span>
+          </button>
+          {canDelete && (
+            <button onClick={() => setConfirm(true)} className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">
+              <IconTrash className="h-4 w-4" />
+              <span className="hidden sm:inline">Delete</span>
             </button>
-            <h1 className="text-4xl font-bold text-zinc-900 dark:text-white">
-              {document.name}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-6 text-sm text-zinc-500">
-            <div className="flex items-center gap-2">
-              <div
-                className={`h-5 w-5 rounded-full flex items-center justify-center overflow-hidden ${getRandomBg(
-                  document.owner?.userid?.toString() || ""
-                )}`}
-              >
-                <img
-                  src={document.owner?.picture || "/default-avatar.jpg"}
-                  alt={`${document.owner?.username}'s avatar`}
-                  className="h-5 w-5 object-cover rounded-full border-2 border-white dark:border-zinc-800"
-                />
-              </div>
-              <span>Created by {document.owner.username}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <IconClock className="w-4 h-4" />
-              <span>Last updated {friendlyDate}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-zinc-800 rounded-xl shadow-sm p-4 sm:p-6 md:p-8">
-          <div className="prose dark:prose-invert max-w-none">
-            {output.type === "html" && (
-              <div
-                dangerouslySetInnerHTML={{ __html: output.content }}
-                onClick={(e) => {
-                  const target = e.target as HTMLElement;
-                  const link = target.closest("a") as HTMLAnchorElement | null;
-                  if (link) {
-                    e.preventDefault();
-                    const href = link.getAttribute("href") || link.href;
-                    if (href && (href.startsWith("http://") || href.startsWith("https://"))) {
-                      handleExternalLink(href);
-                    }
-                  }
-                }}
-              />
-            )}
-            {output.type === "markdown" && (
-              <ReactMarkdown
-                rehypePlugins={[rehypeSanitize]}
-                components={{
-                  a: ({ node, href, children, ...props }: any) => {
-                    const isExternal =
-                      href &&
-                      (href.startsWith("http://") ||
-                        href.startsWith("https://"));
-                    return (
-                      <a
-                        {...props}
-                        href={href}
-                        onClick={(e) => {
-                          if (isExternal && href) {
-                            e.preventDefault();
-                            handleExternalLink(href);
-                          }
-                        }}
-                        className="text-primary hover:text-primary/80 underline"
-                      >
-                        {children}
-                      </a>
-                    );
-                  },
-                }}
-              >
-                {output.content}
-              </ReactMarkdown>
-            )}
-            {output.type === "external" && <div className=""></div>}
-          </div>
+          )}
+          {canEdit && (
+            <Link href={`/workspace/${ws}/docs/${doc.id}/edit`} className="inline-flex h-10 items-center gap-2 rounded-full bg-crew-500 px-5 text-sm font-semibold text-white hover:bg-crew-600">
+              <IconPencil className="h-4 w-4" />
+              Edit
+            </Link>
+          )}
         </div>
       </div>
-      {showDeleteModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-zinc-800 rounded-lg shadow-xl p-6 w-full max-w-sm text-center">
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-white mb-4">
-              Confirm Deletion
-            </h2>
-            <p className="text-sm text-zinc-600 dark:text-zinc-300">
-              Are you sure you want to delete this Document?</p> 
-            <p className="text-sm text-zinc-600 dark:text-zinc-300 mb-6">This action cannot be undone.</p>
-            <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setShowDeleteModal(false)}
-                className="px-4 py-2 rounded-md bg-zinc-100 dark:bg-zinc-700 hover:bg-zinc-200 dark:hover:bg-zinc-600 text-zinc-800 dark:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={confirmDelete}
-                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600"
-              >
-                Delete
-              </button>
+
+      <div className={`mt-6 grid gap-8 ${outline.length >= 3 ? "xl:grid-cols-[minmax(0,1fr)_240px]" : ""}`}>
+        <article className="min-w-0 rounded-[24px] bg-white px-5 py-8 shadow-sm ring-1 ring-zinc-900/5 sm:px-12 sm:py-10 dark:bg-zinc-900 dark:ring-white/[0.06]">
+          {doc.folders.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-2">
+              {doc.folders.map((f) => (
+                <Link key={f.id} href={`/workspace/${ws}/docs?folder=${f.id}`} className="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700">
+                  <IconFolder className="h-3.5 w-3.5" />
+                  {f.name}
+                </Link>
+              ))}
             </div>
+          )}
+          <h1 className="font-display text-[34px] font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-[44px] dark:text-white">{doc.name}</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-zinc-500 dark:text-zinc-400">
+            {doc.owner && (
+              <span className="inline-flex items-center gap-2">
+                {doc.owner.picture ? <img src={doc.owner.picture.replace("[id]", ws)} alt="" className="h-6 w-6 rounded-full bg-zinc-200 dark:bg-zinc-700" /> : null}
+                {doc.owner.username || "Unknown"}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5" title={moment(doc.updatedAt).format("LLLL")}>
+              <IconClock className="h-4 w-4" />
+              {edited ? `Updated ${moment(doc.updatedAt).fromNow()}` : `Written ${moment(doc.createdAt).fromNow()}`}
+            </span>
+            {doc.kind !== "link" && <span>{readingMinutes(doc.content)} min read</span>}
           </div>
-        </div>
-      )}
+          {manages && (
+            <p className="mt-3 inline-flex flex-wrap items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+              <IconUsers className="h-4 w-4" />
+              Shared with {[...doc.roles, ...doc.departments].map((x) => x.name).join(", ") || "nobody yet"}
+            </p>
+          )}
 
-      {showExternalLinkModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50 p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.18 }}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="external-link-title"
-            className="w-full max-w-md bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-800 overflow-hidden"
-          >
-            <div className="px-6 py-5 sm:px-8">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 mt-0.5">
-                  <div className="h-12 w-12 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md">
-                    <IconAlertTriangle size={24} />
-                  </div>
+          <div className="mt-8 border-t border-zinc-900/[0.06] pt-8 dark:border-white/[0.06]">
+            {doc.kind === "link" && url ? (
+              <div className="flex flex-col items-start gap-4 rounded-[20px] bg-zinc-50 p-6 sm:flex-row sm:items-center dark:bg-zinc-800/60">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-crew-500/15 text-crew-600 dark:text-crew-300">
+                  <IconExternalLink className="h-6 w-6" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-zinc-900 dark:text-white">This doc lives on {host}</p>
+                  <p className="mt-0.5 truncate text-sm text-zinc-500 dark:text-zinc-400">{url}</p>
                 </div>
-
-                <div className="flex-1">
-                  <h2
-                    id="external-link-title"
-                    className="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
-                  >
-                    External Link Warning
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-                    This is a link submitted by a member in this workspace.
-                    Links are not verified by Crewbase so please proceed at
-                    your own risk.
-                  </p>
-                </div>
+                <a href={url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-11 items-center gap-2 rounded-full bg-crew-500 px-5 text-sm font-semibold text-white hover:bg-crew-600">
+                  Open doc
+                  <IconExternalLink className="h-4 w-4" />
+                </a>
               </div>
+            ) : (
+              <DocContent content={doc.content} />
+            )}
+          </div>
+        </article>
 
-              <div className="mt-5 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={proceedWithLink}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary/95 active:bg-primary/90 text-white font-medium shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-primary/40"
-                >
-                  <IconExternalLink size={18} />
-                  Continue
-                </button>
+        {outline.length >= 3 && (
+          <nav aria-label="On this page" className="hidden self-start xl:sticky xl:top-6 xl:block">
+            <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">On this page</p>
+            <ul className="mt-3 space-y-1 border-l border-zinc-900/10 dark:border-white/10">
+              {outline.map((h) => (
+                <li key={h.id}>
+                  <a href={`#${h.id}`} className={`-ml-px block border-l border-transparent py-1 text-sm text-zinc-600 hover:border-crew-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white ${h.level >= 3 ? "pl-6" : "pl-4"}`}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
 
-                <button
-                  type="button"
-                  onClick={cancelLink}
-                  className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100/90"
-                >
-                  Cancel
-                </button>
+      <Transition show={confirm} as={Fragment}>
+        <Dialog onClose={() => !leaving && setConfirm(false)} className="relative z-50">
+          <div className="fixed inset-0 bg-black/40" aria-hidden="true" />
+          <div className="fixed inset-0 flex items-center justify-center p-4">
+            <Dialog.Panel className="w-full max-w-sm rounded-[22px] bg-white p-6 shadow-xl dark:bg-zinc-800">
+              <Dialog.Title className="text-lg font-semibold text-zinc-900 dark:text-white">Delete “{doc.name}”?</Dialog.Title>
+              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-300">It’s removed for everyone, and it can’t be brought back.</p>
+              <div className="mt-6 flex justify-end gap-2">
+                <button onClick={() => setConfirm(false)} disabled={leaving} className="rounded-full px-4 py-2 text-sm font-semibold text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-700">Cancel</button>
+                <button onClick={remove} disabled={leaving} className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60">Delete doc</button>
               </div>
-            </div>
-          </motion.div>
-        </div>
-      )}
+            </Dialog.Panel>
+          </div>
+        </Dialog>
+      </Transition>
     </div>
   );
 };
 
-Settings.layout = Workspace;
-
-export default Settings;
+DocPage.layout = Workspace;
+export default DocPage;

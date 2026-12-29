@@ -1,162 +1,66 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import { withPermissionCheck } from "@/utils/permissionsManager";
-import { logAudit } from "@/utils/logs";
 import prisma from "@/utils/database";
-import { sanitizeJSON } from "@/utils/sanitise";
+import { sessionRoute, fail, textParam, uuidParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { docsAccess, cleanAudience, plain } from "@/lib/docs/access";
+import { cleanContent, ContentError, kindOf } from "@/lib/docs/content";
 
-type Data = {
-  success: boolean;
-  error?: string;
-  document?: any;
-};
+/**
+ * Save changes to a doc. Rewritten for Crewbase.
+ * POST { name, kind, content, roles[], departments[] } → { success, document }
+ * Needs Edit docs. Policies can't be edited here.
+ */
+export const config = { api: { bodyParser: { sizeLimit: "3mb" } } };
 
-export default withPermissionCheck(handler, 'edit_docs');
-
-export async function handler(req: NextApiRequest, res: NextApiResponse<Data>) {
-  if (req.method !== "POST")
-    return res
-      .status(405)
-      .json({ success: false, error: "Method not allowed" });
-  if (!req.query.docid)
-    return res
-      .status(400)
-      .json({ success: false, error: "Document ID not provided" });
-  const { name, content, roles, departments } = req.body;
-  if (!name)
-    return res
-      .status(400)
-      .json({ success: false, error: "Document name is required" });
-  const hasRoles = Array.isArray(roles) && roles.length > 0;
-  const hasDepartments = Array.isArray(departments) && departments.length > 0;
-  if (!hasRoles && !hasDepartments)
-    return res
-      .status(400)
-      .json({ success: false, error: "At least one role or department must be selected" });
-  if (content && typeof content === "object" && (content as any).external) {
-    const url = (content as any).url;
-    if (!url || typeof url !== "string")
-      return res
-        .status(400)
-        .json({ success: false, error: "External URL required" });
-    if (!url.startsWith("https://"))
-      return res
-        .status(400)
-        .json({ success: false, error: "External URL must use https://" });
-  }
-  const workspaceId = parseInt(req.query.id as string);
-
-  try {
-    try {
-      const documentBefore = await prisma.document.findUnique({
-        where: { id: req.query.docid as string },
-        include: { 
-          roles: { select: { id: true, name: true } },
-          departments: { select: { id: true, name: true } }
-        },
+export default sessionRoute(
+  {
+    POST: async ({ req, res, workspaceId, userId, access }) => {
+      const docId = uuidParam(req.query.docid, "doc");
+      const docs = await docsAccess(access);
+      if (!docs.canEdit) fail(403, "You don't have permission to edit docs");
+      const before = await prisma.document.findFirst({
+        where: { id: docId, workspaceGroupId: BigInt(workspaceId), requiresAcknowledgment: false },
+        select: { id: true, name: true, content: true, roles: { select: { name: true } }, departments: { select: { name: true } } },
       });
-      if (!documentBefore || Number(documentBefore.workspaceGroupId) !== workspaceId) {
-        return res.status(404).json({
-          success: false,
-          error: "Document not found in this workspace",
-        });
-      }
+      if (!before) fail(404, "Doc not found");
 
-      let saveContent = content;
-      if (
-        content &&
-        typeof content === "object" &&
-        !(content as any).external
-      ) {
-        saveContent = sanitizeJSON(content);
+      const body = req.body || {};
+      const name = textParam(body.name, "Title", 120).trim();
+      if (!name) fail(400, "Give this doc a title");
+      let content;
+      try {
+        content = cleanContent(body.kind, body.content);
+      } catch (e) {
+        if (e instanceof ContentError) fail(400, e.message);
+        throw e;
       }
+      const audience = await cleanAudience(workspaceId, body.roles, body.departments);
 
-      const updated = await prisma.document.update({
-        where: { id: req.query.docid as string },
+      const document = await prisma.document.update({
+        where: { id: docId },
         data: {
           name,
-          content: saveContent,
-          roles: {
-            set: [],
-            connect: roles ? roles.map((role: string) => ({ id: role })) : [],
-          },
-          departments: {
-            set: [],
-            connect: departments ? departments.map((dept: string) => ({ id: dept })) : [],
-          },
+          content: content as any,
+          roles: { set: audience.roles.map((r) => ({ id: r.id })) },
+          departments: { set: audience.departments.map((d) => ({ id: d.id })) },
         },
-        include: { 
-          roles: { select: { id: true, name: true } },
-          departments: { select: { id: true, name: true } }
-        },
+        select: { id: true, name: true, createdAt: true, updatedAt: true },
       });
 
-      try {
-        const beforeDetails: any = {
-          id: documentBefore.id,
-          name: documentBefore.name,
-          roles: (documentBefore.roles || []).map((r: any) => r.name),
-          departments: (documentBefore.departments || []).map((d: any) => d.name),
-        };
-        if (
-          documentBefore.content &&
-          typeof documentBefore.content === "object" &&
-          (documentBefore.content as any).external
-        ) {
-          beforeDetails.url = (documentBefore.content as any).url;
-        }
-
-        const afterDetails: any = {
-          id: updated.id,
-          name: updated.name,
-          roles: (updated.roles || []).map((r: any) => r.name),
-          departments: (updated.departments || []).map((d: any) => d.name),
-        };
-        if (
-          updated.content &&
-          typeof updated.content === "object" &&
-          (updated.content as any).external
-        ) {
-          afterDetails.url = (updated.content as any).url;
-        }
-
-        await logAudit(
-          workspaceId,
-          Number(req.session.userid),
-          "document.update",
-          `document:${req.query.docid as string}`,
-          { before: beforeDetails, after: afterDetails }
-        );
-      } catch (e) {}
-
-      return res.status(200).json({
-        success: true,
-        document: JSON.parse(
-          JSON.stringify(updated, (key, value) =>
-            typeof value === "bigint" ? value.toString() : value
-          )
-        ),
+      const changed: string[] = [];
+      if (before!.name !== name) changed.push("title");
+      if (JSON.stringify(before!.content) !== JSON.stringify(content)) changed.push(kindOf(before!.content) === kindOf(content) ? "content" : "type");
+      const names = (xs: { name: string }[]) => xs.map((x) => x.name).sort().join(",");
+      if (names(before!.roles) !== names(audience.roles) || names(before!.departments) !== names(audience.departments)) changed.push("sharing");
+      await audit(workspaceId, userId, "document.update", `document:${docId}`, {
+        id: docId,
+        name,
+        ...(before!.name !== name ? { previousName: before!.name } : {}),
+        changed,
+        roles: audience.roles.map((r) => r.name),
+        departments: audience.departments.map((d) => d.name),
       });
-    } catch (e: any) {
-      if (e && e.message === "NOT_FOUND") {
-        return res.status(404).json({
-          success: false,
-          error: "Document not found in this workspace",
-        });
-      }
-      console.error(e);
-      return res
-        .status(500)
-        .json({ success: false, error: "Internal server error" });
-    }
-  } catch (e: any) {
-    if (e && e.message === "NOT_FOUND") {
-      return res.status(404).json({
-        success: false,
-        error: "Document not found in this workspace",
-      });
-    }
-    return res
-      .status(500)
-      .json({ success: false, error: "Internal server error" });
-  }
-}
+      return res.status(200).json({ success: true, document: plain(document) });
+    },
+  },
+  { rateLimit: { max: 40, windowMs: 60_000 } }
+);

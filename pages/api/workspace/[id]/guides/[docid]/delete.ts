@@ -1,33 +1,27 @@
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma from '@/utils/database';
-import { withPermissionCheck } from '@/utils/permissionsManager'
-import { logAudit } from '@/utils/logs'
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-type Data = {
-	success: boolean
-	error?: string
-}
+import prisma from "@/utils/database";
+import { sessionRoute, fail, uuidParam } from "@/lib/sessions/route";
+import { audit } from "@/lib/sessions/log";
+import { docsAccess } from "@/lib/docs/access";
+import { linkOf } from "@/lib/docs/content";
 
-export default withPermissionCheck(handler, 'delete_docs');
-
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'POST') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	if (!req.query.docid) return res.status(400).json({ success: false, error: 'Document ID not provided' });
-	const workspaceId = parseInt(req.query.id as string);
-	const doc = await prisma.document.findUnique({ where: { id: req.query.docid as string } });
-	if (!doc || Number(doc.workspaceGroupId) !== workspaceId) return res.status(404).json({ success: false, error: 'Document not found in this workspace' });
-	await prisma.document.delete({ where: { id: req.query.docid as string } });
-
-	try {
-		const details: any = { id: req.query.docid as string, name: doc.name };
-		if (doc.content && typeof doc.content === 'object' && (doc.content as any).external) details.url = (doc.content as any).url;
-		await logAudit(workspaceId, Number(req.session.userid), 'document.delete', `document:${doc.name}`, details);
-	} catch (e) {}
-
-	res.status(200).json({ success: true })
-}
+/**
+ * Delete a doc. Rewritten for Crewbase.
+ * POST → { success }
+ * Needs Delete docs. Policies are deleted from the policies area instead.
+ */
+export default sessionRoute({
+  POST: async ({ req, res, workspaceId, userId, access }) => {
+    const docId = uuidParam(req.query.docid, "doc");
+    const docs = await docsAccess(access);
+    if (!docs.canDelete) fail(403, "You don't have permission to delete docs");
+    const doc = await prisma.document.findFirst({
+      where: { id: docId, workspaceGroupId: BigInt(workspaceId), requiresAcknowledgment: false },
+      select: { id: true, name: true, content: true },
+    });
+    if (!doc) fail(404, "Doc not found");
+    await prisma.document.delete({ where: { id: docId } });
+    const url = linkOf(doc!.content);
+    await audit(workspaceId, userId, "document.delete", `document:${docId}`, { id: docId, name: doc!.name, ...(url ? { url } : {}) });
+    return res.status(200).json({ success: true });
+  },
+});

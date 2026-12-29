@@ -1,90 +1,22 @@
-import { mergeRoles } from "@/utils/mergeRoles";
-// Next.js API route support: https://nextjs.org/docs/api-routes/introduction
-import type { NextApiRequest, NextApiResponse } from 'next'
-import { fetchworkspace, getConfig, setConfig } from '@/utils/configEngine'
-import prisma, { SessionType, Session, document } from '@/utils/database';
-import { withSessionRoute } from '@/lib/withSession'
-import { withPermissionCheck } from '@/utils/permissionsManager'
+import prisma from "@/utils/database";
+import { sessionRoute } from "@/lib/sessions/route";
+import { docsAccess, docWhere, plain } from "@/lib/docs/access";
+import { kindOf, previewOf } from "@/lib/docs/content";
 
-import { getUsername, getThumbnail, getDisplayName } from '@/utils/userinfoEngine'
-type Data = {
-	success: boolean
-	error?: string
-	docs?: document[]
-}
-
-export default withPermissionCheck(handler);
-
-export async function handler(
-	req: NextApiRequest,
-	res: NextApiResponse<Data>
-) {
-	if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method not allowed' });
-	const id = parseInt(req.query.id as string);
-	const user = await prisma.user.findFirst({
-		where: {
-			userid: req.session.userid
-		},
-		include: {
-			roles: {
-				where: {
-					workspaceGroupId: id
-				}
-			},
-			workspaceMemberships: {
-				where: {
-					workspaceGroupId: id
-				}
-			}
-		}
-	});
-	if (!user?.roles?.length) return res.status(403).json({ success: false, error: 'You do not have permission to view this workspace.' });
-	
-	const membership = user.workspaceMemberships[0];
-	const isAdmin = membership?.isAdmin || false;
-	
-	if (mergeRoles(user.roles)!.permissions.includes('create_docs') || 
-	    mergeRoles(user.roles)!.permissions.includes('edit_docs') || 
-	    mergeRoles(user.roles)!.permissions.includes('delete_docs') || 
-	    isAdmin) {
-		const docs = await prisma.document.findMany({
-			where: {
-				workspaceGroupId: id,
-				requiresAcknowledgment: false
-			},
-			include: {
-				owner: {
-					select: { 
-						userid: true,
-						username: true,
-						picture: true
-					}
-				}
-			}
-		});
-		res.status(200).json({ success: true, docs: JSON.parse(JSON.stringify(docs, (key, value) => (typeof value === 'bigint' ? value.toString() : value))) })
-		return
-	}
-	const docs = await prisma.document.findMany({
-		where: {
-			workspaceGroupId: id,
-			requiresAcknowledgment: false,
-			roles: {
-				some: {
-					id: { in: user.roles.map((r: any) => r.id) }
-				}
-			}
-		},
-		include: {
-			owner: {
-				select: {
-					userid: true,
-					username: true,
-					picture: true,
-				}
-			}
-		}
-	})
-	
-	res.status(200).json({ success: true, docs: JSON.parse(JSON.stringify(docs, (key, value) => (typeof value === 'bigint' ? value.toString() : value))) })
-}
+/**
+ * The docs widget on the home page. Rewritten for Crewbase.
+ * GET → { success, docs }   the 6 most recently updated docs you can see, without their full content
+ */
+export default sessionRoute({
+  GET: async ({ res, workspaceId, access }) => {
+    const docs = await docsAccess(access);
+    const rows = await prisma.document.findMany({
+      where: docWhere(workspaceId, docs),
+      select: { id: true, name: true, content: true, updatedAt: true, owner: { select: { userid: true, username: true, picture: true } } },
+      orderBy: { updatedAt: "desc" },
+      take: 6,
+    });
+    const out = rows.map(({ content, ...r }) => ({ ...r, kind: kindOf(content), preview: previewOf(content, 100) }));
+    return res.status(200).json({ success: true, docs: plain(out) });
+  },
+});
