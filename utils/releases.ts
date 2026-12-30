@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2026-12-30-new-logo",
+    at: "2026-12-22T21:23:36.000Z",
+    tag: "improved",
+    title: "A new Crewbase logo",
+    body: "Crewbase has a new logo: two pieces locked together, in dark green and off-white. It's on every page, in the browser tab, on phone home screens and in Crewbase's messages.",
+  },
+  {
     id: "2026-12-29-docs-rebuilt",
     at: "2026-12-22T20:48:11.000Z",
     tag: "improved",
