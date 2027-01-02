@@ -26,6 +26,8 @@ const friendly = (e: any) => {
   if (/exceeded the (compute time|data transfer) quota/i.test(m)) return "The main database is over its monthly limit, so it can't be read right now.";
   if (/ECONNREFUSED|ENOTFOUND|ETIMEDOUT|Can't reach|timeout/i.test(m)) return `Couldn't connect: ${m}`;
   if (/password authentication failed/i.test(m)) return "The database password in the connection link is wrong.";
+  if (/EMAXCONNSESSION|max clients reached/i.test(m))
+    return "Supabase's session pooler is full (it allows only 15 connections). In Vercel, change BACKUP_DATABASE_URL to Supabase's transaction pooler link: the same link, but with port 6543 instead of 5432.";
   return m.slice(0, 300);
 };
 

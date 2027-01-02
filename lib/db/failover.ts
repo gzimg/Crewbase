@@ -61,8 +61,12 @@ export function poolConfig(url: string, opts: { backup: boolean; max: number }):
     // still encrypted.
     ssl: noSsl ? false : ca ? { ca, rejectUnauthorized: true } : { rejectUnauthorized: false },
     max: opts.max,
-    idleTimeoutMillis: 30000,
+    // Supabase's pooler only allows a limited number of connections shared by every
+    // running copy of the site, so backup connections are closed almost as soon as
+    // they're done with.
+    idleTimeoutMillis: 2000,
     connectionTimeoutMillis: 8000,
+    allowExitOnIdle: true,
   };
 }
 
@@ -82,7 +86,8 @@ function makeClients() {
   let backupPool: Pool | null = null;
   let backupBase: PrismaClient | null = null;
   if (BACKUP_URL) {
-    backupPool = new Pool(poolConfig(BACKUP_URL, { backup: true, max: process.env.VERCEL ? 3 : 10 }));
+    // One connection per running copy of the site: there can be many copies at once
+    backupPool = new Pool(poolConfig(BACKUP_URL, { backup: true, max: parseInt(process.env.BACKUP_POOL_MAX ?? (process.env.VERCEL ? "1" : "5")) }));
     backupBase = new PrismaClient({ adapter: new PrismaPg(backupPool) });
   }
   return { main, backupBase, mainPool, backupPool };
@@ -98,7 +103,10 @@ export const backupBase = clients.backupBase;
 
 let modeCache: { value: FailoverMode; at: number } | null = null;
 let stateCache: { value: FailoverState; at: number } | null = null;
-const CACHE_MS = 30_000;
+// How long each running copy trusts what it last read from the backup. While the
+// main database is healthy nothing here changes, so it's checked only every two
+// minutes; a copy that finds the main database down switches straight away anyway.
+const CACHE_MS = 120_000;
 
 async function readKey<T>(key: string): Promise<T | null> {
   if (!backupBase) return null;

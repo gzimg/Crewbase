@@ -8,6 +8,13 @@ export type Release = { id: string; at: string; tag: "new" | "improved" | "fixed
 
 export const RELEASES: Release[] = [
   {
+    id: "2027-01-01-backup-connections",
+    at: "2026-12-22T00:38:09.000Z",
+    tag: "fixed",
+    title: "Backup database connections",
+    body: "The backup database no longer runs out of connections. Each running copy of Crewbase now uses a single, short-lived connection to it and checks it far less often, and the Backup page explains exactly what to change if Supabase's connection limit is ever reached.",
+  },
+  {
     id: "2026-12-30-new-logo",
     at: "2026-12-22T21:23:36.000Z",
     tag: "improved",

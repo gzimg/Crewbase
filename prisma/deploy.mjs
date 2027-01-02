@@ -41,4 +41,17 @@ migrate(
 );
 
 // The backup database (BACKUP_DATABASE_URL) gets the same tables, so it's ready to copy into.
-migrate("backup", process.env.BACKUP_DATABASE_URL, { required: false });
+// Setting up tables needs a session connection. If BACKUP_DATABASE_URL is Supabase's
+// transaction pooler (port 6543), use the session pooler (port 5432) for this one step.
+const backupForMigrate = (() => {
+  const raw = process.env.BACKUP_DATABASE_URL;
+  if (!raw) return raw;
+  try {
+    const u = new URL(raw);
+    if (u.port === "6543" && u.hostname.endsWith("pooler.supabase.com")) u.port = "5432";
+    return u.toString();
+  } catch {
+    return raw;
+  }
+})();
+migrate("backup", backupForMigrate, { required: false });

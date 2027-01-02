@@ -28,7 +28,11 @@ async function handler(req: NextApiRequest, res: NextApiResponse) {
       const [mode, state, lastCopy] = await Promise.all([getMode(true), getState(true), getLastCopy()]);
       return res.status(200).json({ success: true, configured: true, mode, state, lastCopy, mainReachable, usingBackup: usingBackup() });
     } catch (e: any) {
-      return res.status(200).json({ success: true, configured: true, backupError: `Couldn't reach the backup database: ${e?.message || e}`, mainReachable });
+      const m = String(e?.message || e);
+      const backupError = /EMAXCONNSESSION|max clients reached/i.test(m)
+        ? "Supabase's session pooler is full: it allows only 15 connections, shared by every running copy of the site. In Vercel, change BACKUP_DATABASE_URL to Supabase's transaction pooler link (the same link with port 6543 instead of 5432), then redeploy."
+        : `Couldn't reach the backup database: ${m}`;
+      return res.status(200).json({ success: true, configured: true, backupError, mainReachable });
     }
   }
 
